@@ -77,15 +77,19 @@ service cloud.firestore {
       match /products/{productId} {
         allow read: if validApp(appId);
         allow create, delete: if validApp(appId) && isAdmin();
-        allow update: if validApp(appId) && (isAdmin() || buyerTakesStock(appId));
+        allow update: if validApp(appId) && (isAdmin() || buyerTakesStock(appId, productId));
       }
 
-      // A buyer may only LOWER stock, and only in the same commit that creates their order
-      // (proved through customers/{uid}). Two shapes:
-      //  - a product without colour quantities: `stock` goes down by 1..10, never below 0
-      //  - a product with colour quantities (`colorStock`, max 6 colours): every colour count
-      //    stays the same or goes down (never below 0), 1..10 pieces in total
-      function buyerTakesStock(appId) {
+      // A buyer may only LOWER stock, only in the same commit that creates their order
+      // (proved through customers/{uid}), and only by EXACTLY what that order's `stockTake` says
+      // (read with getAfter). The customers/{uid} rule proves stockTake matches the order's lines,
+      // so a product that is not in the order can't be touched (its take is 0 = no change allowed).
+      // stockTake keys: '<productId>' for a line without colour, '<productId>__<colorId>' with one
+      // (colorId = the colour's fixed id, or '#<position>' for an old colour that has no id yet).
+      //  - a product without colour quantities: `stock` goes down by its own take plus all its colours' takes
+      //  - a product with colour quantities (`colorStock`, max 6): each colour goes down by its own take
+      //  In both cases never below 0.
+      function buyerTakesStock(appId, productId) {
         let before = resource.data;
         let after = request.resource.data;
         let me = getAfter(customerPath(appId, request.auth.uid)).data;
@@ -94,29 +98,38 @@ service cloud.firestore {
           && after.lastOrderId is string
           && me.lastOrderAt == request.time
           && me.lastOrderId == after.lastOrderId
+          && takeMatches(before, after, keys,
+                         getAfter(orderPath(appId, after.lastOrderId)).data.stockTake, productId);
+      }
+      function takeMatches(b, a, keys, st, pid) {
+        return st is map
           && (keys.hasOnly(['stock', 'lastOrderId'])
-                ? stockDown(before.stock, after.stock)
-                : keys.hasOnly(['colorStock', 'lastOrderId'])
-                  && colorStockDown(before.colorStock, after.colorStock));
+                ? plainTake(b, a, st, pid, b.get('colors', []))
+                : keys.hasOnly(['colorStock', 'lastOrderId']) && 'colorStock' in keys
+                  && colorTake(b.colorStock, a.colorStock, st, pid, b.get('colors', [])));
       }
-      function stockDown(b, a) {
-        return b is number && a is int && a >= 0 && b - a >= 1 && b - a <= 10;
+      function colorKey(cs, i) {
+        return i < cs.size() && cs[i].get('id', '') != '' ? cs[i].id : '#' + string(i);
       }
-      function colorStockDown(b, a) {
-        return b is list && a is list && b.size() <= 6 && a.size() == b.size()
-          && slotDown(b, a, 0) && slotDown(b, a, 1) && slotDown(b, a, 2)
-          && slotDown(b, a, 3) && slotDown(b, a, 4) && slotDown(b, a, 5)
-          && taken(b, a) >= 1 && taken(b, a) <= 10;
+      function colorWant(st, pid, cs, i) {
+        return i < cs.size() ? st.get(pid + '__' + colorKey(cs, i), 0) : 0;
       }
-      function slotDown(b, a, i) {
-        return i >= b.size() || (a[i] is int && a[i] >= 0 && a[i] <= b[i]);
+      function plainTake(b, a, st, pid, cs) {
+        return cs is list
+          && a.stock is int && a.stock >= 0 && b.stock - a.stock >= 1
+          && b.stock - a.stock == st.get(pid, 0)
+               + colorWant(st, pid, cs, 0) + colorWant(st, pid, cs, 1) + colorWant(st, pid, cs, 2)
+               + colorWant(st, pid, cs, 3) + colorWant(st, pid, cs, 4) + colorWant(st, pid, cs, 5);
       }
-      function slotTaken(b, a, i) {
-        return i < b.size() ? b[i] - a[i] : 0;
+      function colorTake(bs, as, st, pid, cs) {
+        return bs is list && as is list && bs.size() <= 6 && as.size() == bs.size() && cs is list
+          && slotTake(bs, as, st, pid, cs, 0) && slotTake(bs, as, st, pid, cs, 1)
+          && slotTake(bs, as, st, pid, cs, 2) && slotTake(bs, as, st, pid, cs, 3)
+          && slotTake(bs, as, st, pid, cs, 4) && slotTake(bs, as, st, pid, cs, 5);
       }
-      function taken(b, a) {
-        return slotTaken(b, a, 0) + slotTaken(b, a, 1) + slotTaken(b, a, 2)
-          + slotTaken(b, a, 3) + slotTaken(b, a, 4) + slotTaken(b, a, 5);
+      function slotTake(bs, as, st, pid, cs, i) {
+        return i >= bs.size()
+          || (as[i] is int && as[i] >= 0 && bs[i] - as[i] == st.get(pid + '__' + colorKey(cs, i), 0));
       }
 
       // ---------- orders
@@ -136,7 +149,7 @@ service cloud.firestore {
                'orderNumber', 'customerName', 'customerPhone', 'governorate', 'address',
                'paymentMethod', 'items', 'productsTotal', 'shippingFee', 'grandTotal',
                'status', 'createdAtMs', 'createdAtText', 'uid', 'customerEmail',
-               'isGuest', 'promoApplied'
+               'isGuest', 'promoApplied', 'stockTake'
              ])
           // who (unitCost / costLocked / stockRestored etc. are impossible thanks to hasOnly)
           && o.uid == request.auth.uid
@@ -154,7 +167,10 @@ service cloud.firestore {
           && (!('promoApplied' in o) || o.promoApplied is bool)
           && (!('createdAtText' in o) || o.createdAtText.matches('^.{0,60}$'))
           // items & money (the admin panel re-checks every price against the catalog)
+          // each line's shape here; that stockTake matches the lines is checked by the customers/{uid}
+          // rule of this same commit (see orderLinesOk), which has its own 1000-expression budget
           && validItems(o.items)
+          && o.stockTake is map && o.stockTake.size() == o.items.size()
           && o.productsTotal >= 0 && o.productsTotal <= 5000
           && o.shippingFee >= 0 && o.shippingFee <= 50
           && o.grandTotal - o.productsTotal - o.shippingFee > -0.02
@@ -171,9 +187,11 @@ service cloud.firestore {
       // Kept lean on purpose: Firestore stops after 1000 evaluated expressions per request and
       // this runs once per item, so an order holds at most 10 lines (each line 1..10 pieces).
       // Comparing a non-number with > or < is an error = denied, so price needs no "is number".
+      // colorId = the chosen colour's fixed id ('#<position>' for an old colour without id, '' = no colour);
+      // a docId can't hold '__' (the stockTake key separator), so two lines' keys can't collide.
       function validItem(it) {
-        return it.keys().hasOnly(['docId', 'name', 'variant', 'qty', 'price'])
-          && it.qty is int && it.qty > 0 && it.qty < 11
+        return it.keys().hasOnly(['docId', 'name', 'variant', 'qty', 'price', 'colorId'])
+          && it.qty is int && it.qty > 0 && it.qty < 11 && !it.docId.matches('.*__.*')
           && it.price > 0 && it.price <= 1000;
       }
       function itemAt(items, i) {
@@ -284,10 +302,36 @@ service cloud.firestore {
       // an order created in this very commit, and at most once per orderGap().
       function throttleWriteOk(appId) {
         let d = request.resource.data;
+        let o = getAfter(orderPath(appId, d.lastOrderId)).data;
         return d.lastOrderAt == request.time
           && d.lastOrderId is string && d.lastOrderId.size() >= 1 && d.lastOrderId.size() <= 40
           && !exists(orderPath(appId, d.lastOrderId))
-          && existsAfter(orderPath(appId, d.lastOrderId));
+          && existsAfter(orderPath(appId, d.lastOrderId))
+          && orderLinesOk(o.items, o.stockTake);
+      }
+      // stockTake must hold exactly the order's lines: key '<docId>' (no colour) or '<docId>__<colorId>',
+      // value = that line's qty (the order rule already checked each line's shape and qty).
+      // The browser sorts the lines by (docId, colorId), so "each line is bigger than the one before"
+      // proves no two lines share a key; with stockTake.size() == items.size() (order rule) and every
+      // line's key in stockTake, stockTake has no other key (the order rule forbids '__' in a docId).
+      // Lives here (not in the order rule) because Firestore allows 1000 evaluated expressions per document.
+      function lineKey(it) {
+        return it.colorId == '' ? it.docId : it.docId + '__' + it.colorId;
+      }
+      function lineAfter(a, b) {
+        return a.docId < b.docId || (a.docId == b.docId && a.colorId < b.colorId);
+      }
+      function lineOk(it, st) {
+        return st.get(lineKey(it), 0) == it.qty;
+      }
+      function lineAt(items, st, i) {
+        return items.size() <= i || (lineOk(items[i], st) && (i == 0 || lineAfter(items[i - 1], items[i])));
+      }
+      function orderLinesOk(items, st) {
+        return items is list && items.size() <= 10 && st is map
+          && lineAt(items, st, 0) && lineAt(items, st, 1) && lineAt(items, st, 2) && lineAt(items, st, 3)
+          && lineAt(items, st, 4) && lineAt(items, st, 5) && lineAt(items, st, 6) && lineAt(items, st, 7)
+          && lineAt(items, st, 8) && lineAt(items, st, 9);
       }
       function throttleOkOnCreate(appId) {
         let d = request.resource.data;

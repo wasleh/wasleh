@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-7K91ZDMEQWReFCK9LsFvVdbm205gLrrlGLFLCXh9GA4=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-4pac9kbLrZ/UJtS7ffOJfFVgbI71D4pSK9s5DK+M/Y8=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -2456,6 +2456,7 @@
       [/^(\d) من 5$/, (m) => `${m[1]} of 5`],
       [/^المتوفر من هاللون (\d+) بس$/, (m) => `Only ${m[1]} left in this colour`],
       [/^الكمية المتبقية بالمخزون هي (\d+) فقط!$/, (m) => `Only ${m[1]} left in stock!`],
+      [/^الكمية المطلوبة من "([\s\S]+)" مش متوفرة حالياً\. قلّل الكمية أو احذفه من السلة\.$/, (m) => `Not enough "${m[1]}" in stock right now. Lower the amount or remove it from the cart.`],
       [/^الحد الأقصى المتوفر هو (\d+) قطع!$/, (m) => `Only ${m[1]} available!`],
       [/^الحد الأقصى (\d+) قطع من نفس المنتج بالطلب الواحد$/, (m) => `Up to ${m[1]} pieces of one product per order`],
       [/^الحد الأقصى (\d+) منتج بالطلب الواحد$/, (m) => `Up to ${m[1]} products per order`],
@@ -3592,23 +3593,71 @@
       return i > -1 ? colorLabel(p.colors[i]) : variant;
     }
 
-    // Stock change a new order makes on one product (what the customer's browser writes; the rules check it)
-    function stockTakeForOrder(p, lines) {
+    // ---- stockTake: what a new order takes from stock, written on the order (firestore.rules checks it) ----
+    // key '<productId>' for a line without colour, '<productId>__<colorId>' with one.
+    // colorId = the colour's fixed id, or '#<position>' for an old colour that has no id yet.
+    function colorKeyAt(p, idx) {
+      const c = (Array.isArray(p.colors) ? p.colors : [])[idx];
+      return c && c.id ? String(c.id) : '#' + idx;
+    }
+    function lineColorId(p, variant) {
+      if (!p) return '';
+      const idx = colorIndex(p, variant);
+      return idx > -1 ? colorKeyAt(p, idx) : '';
+    }
+    function stockKey(docId, colorId) { return colorId ? docId + '__' + colorId : docId; }
+    // Order lines from the cart: one line per product+colour, sorted by (docId, colorId) — the rules need that order
+    function buildOrderLines(cart) {
+      const byKey = new Map();
+      cart.forEach((item) => {
+        const p = item.isBundle ? null : appState.products.find((x) => x.docId === item.docId);
+        const docId = str(item.docId, 100).replace(/__+/g, '_');
+        const line = {
+          docId,
+          name: str(item.name, 150),
+          variant: str(item.variant, 60),
+          colorId: item.isBundle ? '' : lineColorId(p, item.variant),
+          qty: Math.min(MAX_ITEM_QTY, Math.max(1, Math.floor(item.qty))),
+          price: Number(Number(item.price).toFixed(3))
+        };
+        const k = stockKey(line.docId, line.colorId);
+        const same = byKey.get(k);
+        if (same) same.qty = Math.min(MAX_ITEM_QTY, same.qty + line.qty);
+        else byKey.set(k, line);
+      });
+      const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+      const items = [...byKey.values()].sort((x, y) => cmp(x.docId, y.docId) || cmp(x.colorId, y.colorId));
+      const stockTake = {};
+      items.forEach((i) => { stockTake[stockKey(i.docId, i.colorId)] = i.qty; });
+      return { items, stockTake };
+    }
+    function outOfStockError(p) {
+      const e = new Error('out of stock');
+      e.code = 'wasleh/out-of-stock';
+      e.productName = p.name;
+      return e;
+    }
+    // Exact stock change a new order makes on one product (raw = the product doc as stored).
+    // The rules allow exactly stockTake, nothing else. Returns null = leave the product as it is.
+    function stockTakeForOrder(p, raw, st) {
+      const want = (idx) => Number(st[p.docId + '__' + colorKeyAt(p, idx)]) || 0;
       if (isColorTracked(p)) {
-        if (p.colorStock.length > MAX_COLORS) return null;
-        const cs = [...p.colorStock];
-        let took = 0;
-        lines.forEach((l) => {
-          const idx = colorIndex(p, l.variant);
-          if (idx < 0) return;
-          const t = Math.min(Number(l.qty) || 0, cs[idx], MAX_ITEM_QTY - took);
-          if (t > 0) { cs[idx] -= t; took += t; }
-        });
-        return took > 0 ? { colorStock: cs } : null;
+        const before = Array.isArray(raw.colorStock) ? raw.colorStock : [];
+        if (before.length > MAX_COLORS || !before.every((n) => Number.isInteger(n))) return null;
+        const cs = before.map((n, idx) => n - want(idx));
+        if (cs.some((n) => n < 0)) throw outOfStockError(p);
+        return cs.some((n, idx) => n !== before[idx]) ? { colorStock: cs } : null;
       }
-      const total = lines.reduce((s, l) => s + (Number(l.qty) || 0), 0);
-      const take = Math.min(total, p.stock, MAX_ITEM_QTY);
-      return take > 0 ? { stock: p.stock - take } : null;
+      const nColors = Math.min(Array.isArray(p.colors) ? p.colors.length : 0, MAX_COLORS);
+      let take = Number(st[p.docId]) || 0;
+      for (let idx = 0; idx < nColors; idx++) take += want(idx);
+      if (take <= 0 || !Number.isInteger(raw.stock)) return null;
+      if (raw.stock < take) {
+        // stock the store shows (and so enforces) must cover the order; untracked stock is left alone, as before
+        if (appState.config.globalShowStock && p.showStock) throw outOfStockError(p);
+        return null;
+      }
+      return { stock: raw.stock - take };
     }
     // Cancel (sign 1) puts an order's pieces back, un-cancel (sign -1) takes them again — same colour
     function stockMoveForOrder(p, lines, sign) {
@@ -4514,15 +4563,17 @@
           const ref = doc(db, 'artifacts', appId, 'public', 'data', 'products', id);
           snaps.push({ id, ref, snap: await tx.get(ref) });
         }
-        // writes
-        tx.set(orderRef, orderPayload);
-        tx.set(custRef, { lastOrderAt: serverTimestamp(), lastOrderId: orderRef.id }, { merge: true });
+        // plain products lower `stock`; products with colour counts lower the chosen colours —
+        // by exactly the order's stockTake (worked out before any write, so a shortage aborts cleanly)
+        const updates = [];
         snaps.forEach(({ id, ref, snap }) => {
           if (!snap.exists()) return;
-          // plain products lower `stock`; products with colour counts lower the chosen colours
-          const upd = stockTakeForOrder(sanitizeProduct(snap.data(), id), linesByProduct[id]);
-          if (upd) tx.update(ref, { ...upd, lastOrderId: orderRef.id });
+          const upd = stockTakeForOrder(sanitizeProduct(snap.data(), id), snap.data(), orderPayload.stockTake);
+          if (upd) updates.push([ref, upd]);
         });
+        tx.set(orderRef, orderPayload);
+        tx.set(custRef, { lastOrderAt: serverTimestamp(), lastOrderId: orderRef.id }, { merge: true });
+        updates.forEach(([ref, upd]) => tx.update(ref, { ...upd, lastOrderId: orderRef.id }));
       });
       return orderRef.id;
     }
@@ -4601,13 +4652,7 @@
           governorate: custGov,
           address: custAddress,
           paymentMethod,
-          items: appState.cart.map((item) => ({
-            docId: str(item.docId, 100),
-            name: str(item.name, 150),
-            variant: str(item.variant, 60),
-            qty: Math.min(MAX_ITEM_QTY, Math.max(1, Math.floor(item.qty))),
-            price: Number(Number(item.price).toFixed(3))
-          })),
+          ...buildOrderLines(appState.cart), // items (each with its colorId) + stockTake
           productsTotal: Number(afterDiscount.toFixed(2)),
           shippingFee: Number(shippingFee.toFixed(2)),
           grandTotal: Number(grandTotal.toFixed(2)),
@@ -4664,7 +4709,9 @@
         document.getElementById('checkoutForm').reset();
       } catch (err) {
         console.error('Order submit error:', err);
-        if (err && err.code === 'permission-denied') {
+        if (err && err.code === 'wasleh/out-of-stock') {
+          showToast(`الكمية المطلوبة من "${err.productName}" مش متوفرة حالياً. قلّل الكمية أو احذفه من السلة.`);
+        } else if (err && err.code === 'permission-denied') {
           showToast('ما قدرنا نبعث الطلب. إذا بعثت طلب قبل شوي استنى دقيقة وجرّب، أو تأكد من المعلومات.');
         } else {
           showToast('حدث خطأ أثناء إرسال الطلب، حاول مرة ثانية.');
