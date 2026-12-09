@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!--
+    SECURITY: Content-Security-Policy.
+    The two inline script blocks on this page are allowed by their sha256 hash.
+    If you edit ANY inline script, the hash changes and the browser will block it:
+    run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-RkFNWvOD3h5lK5w0dW81V8AW3BAda7+SUACNMFw45fs=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
   <!-- Google Fonts: Cairo (Arabic) & Space Grotesk (Numbers/Tech) -->
@@ -1334,11 +1342,11 @@
             <div class="grid sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200 dark:border-white/10">
               <div>
                 <label class="block text-xs font-extrabold mb-1.5">رابط صفحة إنستغرام</label>
-                <input id="payInstaUrl" type="url" dir="ltr" placeholder="https://instagram.com/wasleh.jo" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-bold" />
+                <input id="payInstaUrl" type="url" pattern="https://.*" dir="ltr" placeholder="https://instagram.com/wasleh.jo" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-bold" />
               </div>
               <div>
                 <label class="block text-xs font-extrabold mb-1.5">رابط صفحة تيك توك</label>
-                <input id="payTiktokUrl" type="url" dir="ltr" placeholder="https://tiktok.com/@wasleh.jo" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-bold" />
+                <input id="payTiktokUrl" type="url" pattern="https://.*" dir="ltr" placeholder="https://tiktok.com/@wasleh.jo" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-bold" />
               </div>
             </div>
 
@@ -1524,11 +1532,11 @@
           <div class="grid sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-bold mb-1.5">الاسم الكامل *</label>
-              <input id="custName" type="text" required placeholder="مثال: أحمد الزعبي" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:border-brand" />
+              <input id="custName" type="text" required minlength="2" maxlength="60" autocomplete="name" placeholder="مثال: أحمد الزعبي" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:border-brand" />
             </div>
             <div>
               <label class="block text-xs font-bold mb-1.5">رقم الهاتف (واتساب) *</label>
-              <input id="custPhone" type="tel" required placeholder="079XXXXXXX" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:border-brand" />
+              <input id="custPhone" type="tel" required maxlength="16" inputmode="tel" autocomplete="tel" placeholder="079XXXXXXX" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:border-brand" />
             </div>
           </div>
 
@@ -1552,7 +1560,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold mb-1.5">المنطقة / الجامعة / أقرب معلم *</label>
-              <input id="custAddress" type="text" required placeholder="مثال: البوابة الرئيسية - الجامعة الأردنية" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:border-brand" />
+              <input id="custAddress" type="text" required minlength="3" maxlength="150" placeholder="مثال: البوابة الرئيسية - الجامعة الأردنية" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:border-brand" />
             </div>
           </div>
 
@@ -1748,11 +1756,11 @@
       <div class="space-y-3.5">
         <div>
           <label for="custEditName" class="block text-xs font-extrabold mb-1.5">الاسم</label>
-          <input id="custEditName" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-base font-bold focus:outline-none focus:border-brand" />
+          <input id="custEditName" type="text" maxlength="60" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-base font-bold focus:outline-none focus:border-brand" />
         </div>
         <div>
           <label for="custEditPhone" class="block text-xs font-extrabold mb-1.5">رقم الهاتف</label>
-          <input id="custEditPhone" type="tel" inputmode="tel" placeholder="079XXXXXXX" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-base font-bold focus:outline-none focus:border-brand" />
+          <input id="custEditPhone" type="tel" maxlength="16" inputmode="tel" placeholder="079XXXXXXX" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-base font-bold focus:outline-none focus:border-brand" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1761,7 +1769,7 @@
           </div>
           <div>
             <label for="custEditAddress" class="block text-xs font-extrabold mb-1.5">العنوان</label>
-            <input id="custEditAddress" type="text" class="w-full px-3 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-base font-bold focus:outline-none focus:border-brand" />
+            <input id="custEditAddress" type="text" maxlength="150" class="w-full px-3 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-base font-bold focus:outline-none focus:border-brand" />
           </div>
         </div>
         <div>
@@ -1806,13 +1814,31 @@
   <script type="module">
     // Real Firebase SDK v10.12.2 Integration (Connected to wasleh-37af8)
     let initializeApp, getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut;
-    let getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where;
+    let getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField;
+    const FIREBASE_SDK_BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
     async function loadFirebaseSdk() {
-      const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+      const base = FIREBASE_SDK_BASE;
       const [a, au, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
       ({ initializeApp } = a);
       ({ getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } = au);
-      ({ getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where } = fs);
+      ({ getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField } = fs);
+    }
+
+    // ---- Firebase App Check (reCAPTCHA). Proves requests come from YOUR site, not a script.
+    // 1) Firebase Console → App Check → register the web app with reCAPTCHA Enterprise
+    //    (or reCAPTCHA v3) and copy the SITE key here.  2) Watch the metrics for a few days,
+    //    then press "Enforce" for Cloud Firestore and Authentication.
+    // Leave siteKey empty to keep App Check off.
+    const APP_CHECK = { siteKey: '', enterprise: true };
+    async function initAppCheck(app) {
+      if (!APP_CHECK.siteKey) return;
+      try {
+        const ac = await import(FIREBASE_SDK_BASE + "firebase-app-check.js");
+        const Provider = APP_CHECK.enterprise ? ac.ReCaptchaEnterpriseProvider : ac.ReCaptchaV3Provider;
+        ac.initializeAppCheck(app, { provider: new Provider(APP_CHECK.siteKey), isTokenAutoRefreshEnabled: true });
+      } catch (e) {
+        console.error('App Check init error:', e);
+      }
     }
 
     const __firebase_config = JSON.stringify({
@@ -1892,9 +1918,11 @@
       promoPercent: 10,
       instagramUrl: 'https://instagram.com',
       tiktokUrl: 'https://tiktok.com',
-      adminPin: '1234',
       globalShowStock: true
     };
+    // The PIN exists ONLY for the offline preview (no Firebase). It is never written to Firestore:
+    // on the live site admins sign in with Google and the rules check the email.
+    const PREVIEW_ADMIN_PIN = '1234';
 
     const SEED_PRODUCTS = [
       {
@@ -2091,7 +2119,159 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ---------------- INPUT / DATA SANITIZERS ----------------
+    // Everything that comes from Firestore (or a backup file) is untrusted: it goes through these
+    // before it is used, and is still escaped when rendered.
+    const MAX_ITEM_QTY = 10;        // pieces of one product per order (matches firestore.rules)
+    const MAX_CART_LINES = 10;      // different lines per order (matches firestore.rules)
+    const ORDER_GAP_MS = 60000;     // one order per minute per account (matches firestore.rules)
+    const GOVERNORATES = ['عمّان', 'إربد', 'الزرقاء', 'البلقاء', 'مادبا', 'جرش', 'عجلون', 'المفرق', 'الكرك', 'الطفيلة', 'معان', 'العقبة'];
+
+    function str(v, max = 500) {
+      if (v === null || v === undefined) return '';
+      return String(v).slice(0, max);
+    }
+    function num(v, fallback = 0) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    }
+    // Links (Instagram, TikTok, ...): https:// only, otherwise ignored.
+    function safeHttpsUrl(u) {
+      const s = String(u || '').trim();
+      if (!/^https:\/\//i.test(s)) return '';
+      try {
+        const parsed = new URL(s);
+        return parsed.protocol === 'https:' ? parsed.href : '';
+      } catch (e) {
+        return '';
+      }
+    }
+    // Images: https:// or a photo uploaded from the admin panel (data:image/jpeg|png|webp|gif;base64).
+    function safeImageSrc(u) {
+      const s = String(u || '').trim();
+      if (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s;
+      return safeHttpsUrl(s);
+    }
+    function safeHex(h, fallback = '#334155') {
+      return /^#[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/.test(String(h || '')) ? String(h) : fallback;
+    }
+    function digitsOnly(v, max = 15) {
+      return String(v || '').replace(/\D/g, '').slice(0, max);
+    }
+    // Jordanian mobile → 07XXXXXXXX, or '' if it is not a valid one.
+    function normalizeJoPhone(v) {
+      let d = String(v || '').replace(/[\s\-()]/g, '');
+      d = d.replace(/^\+/, '').replace(/^00/, '');
+      if (d.startsWith('962')) d = '0' + d.slice(3);
+      if (/^7[789]\d{7}$/.test(d)) d = '0' + d;
+      return /^07[789]\d{7}$/.test(d) ? d : '';
+    }
+    // Long, unguessable order number (crypto RNG), e.g. WSL-7K2QX9M4TB
+    function randomOrderNumber() {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const bytes = new Uint8Array(10);
+      crypto.getRandomValues(bytes);
+      return 'WSL-' + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+    }
+    // Spreadsheet formula injection: a cell starting with = + - @ Tab or CR is treated as text.
+    function csvSafe(v) {
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function sanitizeColors(colors) {
+      if (!Array.isArray(colors)) return [];
+      return colors.slice(0, 12).map((c) => ({ name: str(c && c.name, 40) || 'قياسي', hex: safeHex(c && c.hex) }));
+    }
+    function sanitizeProduct(p, docId) {
+      return {
+        ...p,
+        docId: str(docId, 120),
+        ...(p.seedKey === undefined ? {} : { seedKey: str(p.seedKey, 40) }),
+        name: str(p.name, 150),
+        category: str(p.category, 40),
+        badge: str(p.badge, 40),
+        description: str(p.description, 1000),
+        price: Math.max(0, num(p.price)),
+        oldPrice: Math.max(0, num(p.oldPrice)),
+        stock: Math.max(0, Math.floor(num(p.stock))),
+        rating: num(p.rating, 4.9),
+        reviewsCount: num(p.reviewsCount),
+        imageUrl: safeImageSrc(p.imageUrl),
+        colors: sanitizeColors(p.colors),
+        showStock: Boolean(p.showStock),
+        visible: p.visible !== false
+      };
+    }
+    function sanitizeOrderItem(i) {
+      i = i || {};
+      const out = { docId: str(i.docId, 120), name: str(i.name, 150), variant: str(i.variant, 60), qty: Math.max(0, Math.floor(num(i.qty))), price: num(i.price) };
+      if (i.unitCost !== undefined && i.unitCost !== null) out.unitCost = num(i.unitCost);
+      return out;
+    }
+    function sanitizeOrder(o, docId) {
+      return {
+        ...o,
+        docId: str(docId, 120),
+        orderNumber: str(o.orderNumber, 30),
+        customerName: str(o.customerName, 80),
+        customerPhone: str(o.customerPhone, 20),
+        customerEmail: str(o.customerEmail, 120),
+        governorate: str(o.governorate, 30),
+        address: str(o.address, 200),
+        paymentMethod: str(o.paymentMethod, 40),
+        status: str(o.status, 20),
+        createdAtText: str(o.createdAtText, 60),
+        createdAtMs: Math.max(0, Math.floor(num(o.createdAtMs))),
+        uid: o.uid === null || o.uid === undefined ? null : str(o.uid, 128),
+        items: Array.isArray(o.items) ? o.items.slice(0, 50).map(sanitizeOrderItem) : [],
+        ...(o.productsTotal === undefined ? {} : { productsTotal: num(o.productsTotal) }),
+        shippingFee: num(o.shippingFee),
+        grandTotal: num(o.grandTotal)
+      };
+    }
+    function sanitizeCustomer(c, docId) {
+      return {
+        ...c,
+        docId: str(docId, 128),
+        name: str(c.name, 80), email: str(c.email, 120), phone: str(c.phone, 20),
+        governorate: str(c.governorate, 30), address: str(c.address, 200),
+        createdAtMs: num(c.createdAtMs), lastLoginAtMs: num(c.lastLoginAtMs)
+      };
+    }
+    function sanitizeTextList(list, fields, maxItems = 30) {
+      if (!Array.isArray(list)) return [];
+      return list.slice(0, maxItems).map((x) => {
+        const o = {};
+        fields.forEach(([k, max]) => { o[k] = str(x && x[k], max); });
+        return o;
+      });
+    }
+    // Store settings: fix types, drop unsafe links, never keep a PIN.
+    function sanitizeConfig(cfg) {
+      const c = { ...cfg };
+      delete c.adminPin;
+      ['storeName', 'storeSubtitle', 'announcementText', 'heroBadge', 'heroTitle', 'bundleTitle', 'aboutTitle', 'promoCode']
+        .forEach((k) => { if (c[k] !== undefined) c[k] = str(c[k], 300); });
+      ['heroSubtitle', 'bundleDesc', 'aboutStory'].forEach((k) => { if (c[k] !== undefined) c[k] = str(c[k], 3000); });
+      c.accentColor = /^#[0-9A-Fa-f]{6}$/.test(String(c.accentColor || '')) ? c.accentColor : DEFAULT_CONFIG.accentColor;
+      c.heroImageUrl = safeImageSrc(c.heroImageUrl);
+      c.bundleImageUrl = safeImageSrc(c.bundleImageUrl);
+      c.instagramUrl = safeHttpsUrl(c.instagramUrl);
+      c.tiktokUrl = safeHttpsUrl(c.tiktokUrl);
+      c.whatsappNumber = digitsOnly(c.whatsappNumber);
+      ['bundlePrice', 'bundleOldPrice', 'ammanFee', 'govFee', 'freeShipMin'].forEach((k) => { c[k] = Math.max(0, num(c[k], DEFAULT_CONFIG[k])); });
+      c.promoPercent = Math.min(90, Math.max(0, num(c.promoPercent, 0)));
+      c.categories = Array.isArray(c.categories) ? c.categories.slice(0, 30).map((x) => str(x, 40)).filter(Boolean) : DEFAULT_CONFIG.categories;
+      c.reviews = sanitizeTextList(c.reviews, [['name', 60], ['location', 80], ['text', 600]]);
+      c.faqs = sanitizeTextList(c.faqs, [['q', 300], ['a', 1500]]);
+      c.aboutStats = sanitizeTextList(c.aboutStats, [['value', 20], ['label', 60]], 4);
+      return c;
     }
 
     function getCategorySVG(category, sizeClass = 'w-28 h-28') {
@@ -2133,12 +2313,23 @@
     }
 
     function renderProductMedia(p, sizeClass = 'w-28 h-28', imgClass = 'w-full h-full object-cover') {
-      if (p.imageUrl && p.imageUrl.trim() !== '') {
-        return `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" class="${imgClass}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      const src = safeImageSrc(p.imageUrl);
+      if (src) {
+        // data-fallback: a broken image is swapped for the SVG by the delegated 'error' listener (no inline onerror)
+        return `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" class="${imgClass}" data-fallback="1" loading="lazy" referrerpolicy="no-referrer" />
                 <div style="display:none" class="w-full h-full items-center justify-center">${getCategorySVG(p.category, sizeClass)}</div>`;
       }
       return `<div class="w-full h-full flex items-center justify-center">${getCategorySVG(p.category, sizeClass)}</div>`;
     }
+
+    // Replaces every inline onerror="" : when an image marked data-fallback fails, show the element after it.
+    document.addEventListener('error', (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== 'IMG' || !img.dataset || !img.dataset.fallback) return;
+      img.style.display = 'none';
+      const next = img.nextElementSibling;
+      if (next) next.style.display = 'flex';
+    }, true);
 
     function parseColorsString(str) {
       const palette = {
@@ -2152,7 +2343,7 @@
         'بنفسجي': '#8B5CF6', 'برتقالي': '#F97316'
       };
       if (!str || !str.trim()) return [{ name: 'قياسي', hex: '#0F172A' }];
-      return str.split(/[,،]/).map((s) => s.trim()).filter(Boolean).map((name) => {
+      return str.split(/[,،]/).map((s) => s.trim().slice(0, 40)).filter(Boolean).slice(0, 12).map((name) => {
         const matchedKey = Object.keys(palette).find((k) => name.includes(k));
         return { name, hex: matchedKey ? palette[matchedKey] : '#334155' };
       });
@@ -2204,6 +2395,7 @@
         await loadFirebaseSdk();
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
+        await initAppCheck(app);
         auth = getAuth(app);
         db = getFirestore(app);
         appState.firebaseReady = true;
@@ -2224,7 +2416,7 @@
         console.warn('Preview mode:', err && err.message);
         appState.firebaseReady = false;
         appState.authMode = 'preview';
-        appState.products = SEED_PRODUCTS.map((p, i) => ({ docId: 'local_' + i, ...p }));
+        appState.products = SEED_PRODUCTS.map((p, i) => sanitizeProduct(p, 'local_' + i));
         const demo = buildPreviewOrders();
         appState.orders = demo.orders;
         appState.costs = demo.costs;
@@ -2247,7 +2439,8 @@
       lastIdentityKey = key;
 
       appState.currentUser = user;
-      appState.isAdmin = !user.isAnonymous && Boolean(email) && ADMIN_EMAILS.includes(email);
+      // UI only: the real check is isAdmin() in firestore.rules (Google + verified email + list)
+      appState.isAdmin = !user.isAnonymous && user.emailVerified === true && Boolean(email) && ADMIN_EMAILS.includes(email);
       appState.adminUnlocked = appState.isAdmin;
       appState.customer = user.isAnonymous ? null : {
         uid: user.uid,
@@ -2274,7 +2467,7 @@
           getOrdersColRef(),
           (snapshot) => {
             const orders = [];
-            snapshot.forEach((d) => orders.push({ docId: d.id, ...d.data() }));
+            snapshot.forEach((d) => orders.push(sanitizeOrder(d.data(), d.id)));
             orders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
             appState.orders = orders;
             renderAllAdminUI();
@@ -2284,7 +2477,7 @@
         privateUnsubs.push(onSnapshot(
           customersColRef(),
           (snapshot) => {
-            appState.customers = snapshot.docs.map((d) => ({ docId: d.id, ...d.data() }));
+            appState.customers = snapshot.docs.map((d) => sanitizeCustomer(d.data(), d.id));
             renderAdminCustomersTab();
           },
           (error) => console.error('Customers listener error:', error)
@@ -2306,7 +2499,7 @@
         query(getOrdersColRef(), where('uid', '==', user.uid)),
         (snapshot) => {
           appState.myOrders = snapshot.docs
-            .map((d) => ({ docId: d.id, ...d.data() }))
+            .map((d) => sanitizeOrder(d.data(), d.id))
             .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
           renderAccountUI();
         },
@@ -2317,7 +2510,12 @@
         const ref = customerDocRef(user.uid);
         try {
           const snap = await getDoc(ref);
-          const base = { name: appState.customer.name, email, photoURL: appState.customer.photoURL, lastLoginAtMs: Date.now() };
+          const base = {
+            name: str(appState.customer.name, 60),
+            email,
+            photoURL: safeHttpsUrl(appState.customer.photoURL).slice(0, 500),
+            lastLoginAtMs: Date.now()
+          };
           if (!snap.exists()) await setDoc(ref, { ...base, createdAtMs: Date.now() });
           else await setDoc(ref, base, { merge: true });
         } catch (e) {
@@ -2325,7 +2523,7 @@
         }
         privateUnsubs.push(onSnapshot(
           ref,
-          (s) => { appState.profile = s.exists() ? s.data() : null; renderAccountUI(); },
+          (s) => { appState.profile = s.exists() ? sanitizeCustomer(s.data(), s.id) : null; renderAccountUI(); },
           (error) => console.error('Profile listener error:', error)
         ));
       }
@@ -2341,7 +2539,7 @@
       try {
         const cfgSnap = await getDoc(getConfigDocRef());
         if (!cfgSnap.exists()) {
-          await setDoc(getConfigDocRef(), JSON.parse(JSON.stringify(DEFAULT_CONFIG)));
+          await setDoc(getConfigDocRef(), sanitizeConfig(JSON.parse(JSON.stringify(DEFAULT_CONFIG))));
           for (const item of SEED_PRODUCTS) {
             const prodRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', item.seedKey);
             await setDoc(prodRef, { ...item });
@@ -2358,7 +2556,12 @@
         (snap) => {
           appState._seeded = snap.exists();
           if (snap.exists()) {
-            appState.config = { ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)), ...snap.data() };
+            const raw = snap.data();
+            appState.config = sanitizeConfig({ ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)), ...raw });
+            // Old versions stored the admin PIN in this PUBLIC document: remove it.
+            if ('adminPin' in raw && appState.isAdmin) {
+              updateDoc(getConfigDocRef(), { adminPin: deleteField() }).catch((e) => console.error('PIN cleanup error:', e));
+            }
           }
           renderAllBuyerUI();
           renderAllAdminUI();
@@ -2370,9 +2573,9 @@
         getProductsColRef(),
         (snapshot) => {
           const items = [];
-          snapshot.forEach((docSnap) => items.push({ docId: docSnap.id, ...docSnap.data() }));
+          snapshot.forEach((docSnap) => items.push(sanitizeProduct(docSnap.data(), docSnap.id)));
           items.sort((a, b) => (a.seedKey || a.docId).localeCompare(b.seedKey || b.docId));
-          appState.products = (items.length === 0 && !appState._seeded) ? SEED_PRODUCTS.map((p, i) => ({ docId: 'local_' + i, ...p })) : items;
+          appState.products = (items.length === 0 && !appState._seeded) ? SEED_PRODUCTS.map((p, i) => sanitizeProduct(p, 'local_' + i)) : items;
           renderAllBuyerUI();
           renderAllAdminUI();
         },
@@ -2464,8 +2667,14 @@
     }
 
     async function persistConfigUpdates(updates) {
+      updates = { ...updates };
+      if (appState.firebaseReady) delete updates.adminPin; // live site: no PIN, ever
+      // Same cleaning as what we accept when reading, applied to the keys being saved
+      const clean = sanitizeConfig({ ...appState.config, ...updates });
+      Object.keys(updates).forEach((k) => { if (k !== 'adminPin' && k in clean) updates[k] = clean[k]; });
       appState.config = { ...appState.config, ...updates };
       if (appState.firebaseReady && appState.currentUser && db) {
+        if (!appState.isAdmin) throw new Error('not-admin');
         await setDoc(getConfigDocRef(), updates, { merge: true });
       } else {
         renderAllBuyerUI();
@@ -2491,7 +2700,17 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Clickjacking guard: GitHub Pages can't send X-Frame-Options / frame-ancestors, so the live
+    // admin panel refuses to open inside another site's frame.
+    function isFramed() {
+      try { return window.top !== window.self; } catch (e) { return true; }
+    }
+
     function showAdminInterface() {
+      if (appState.authMode === 'live' && isFramed()) {
+        showToast('لوحة الإدارة ما بتفتح داخل موقع ثاني. افتح الموقع مباشرة.');
+        return;
+      }
       buyerInterface.classList.add('hidden');
       adminInterface.classList.remove('hidden');
       if (appState.adminUnlocked) {
@@ -2532,7 +2751,7 @@
       e.preventDefault();
       if (appState.authMode !== 'preview') return; // live site: admins sign in with Google
       const entered = document.getElementById('adminPinInput').value.trim();
-      const expectedPin = String(appState.config.adminPin || '1234');
+      const expectedPin = String(appState.config.adminPin || PREVIEW_ADMIN_PIN);
       if (entered === expectedPin) {
         appState.adminUnlocked = true;
         attachCostsListener();
@@ -2577,8 +2796,9 @@
       document.getElementById('buyerHeaderStoreSubtitle').textContent = cfg.storeSubtitle || '';
       document.title = `${cfg.storeName || 'وصلة'} | Wasleh.jo — ${cfg.storeSubtitle || ''}`;
 
-      document.getElementById('footerInstaLink').href = cfg.instagramUrl || 'https://instagram.com';
-      document.getElementById('footerTiktokLink').href = cfg.tiktokUrl || 'https://tiktok.com';
+      // https:// only: a javascript: or other link saved in the settings is ignored
+      document.getElementById('footerInstaLink').href = safeHttpsUrl(cfg.instagramUrl) || 'https://instagram.com';
+      document.getElementById('footerTiktokLink').href = safeHttpsUrl(cfg.tiktokUrl) || 'https://tiktok.com';
 
       // Hero Texts & Showcase Media
       document.getElementById('buyerHeroBadge').textContent = cfg.heroBadge || '';
@@ -2586,9 +2806,10 @@
       document.getElementById('buyerHeroSubtitle').textContent = cfg.heroSubtitle || '';
 
       const heroMediaBox = document.getElementById('buyerHeroMediaContainer');
-      if (cfg.heroImageUrl && cfg.heroImageUrl.trim() !== '') {
+      const heroSrc = safeImageSrc(cfg.heroImageUrl);
+      if (heroSrc) {
         heroMediaBox.innerHTML = `
-          <img src="${escapeHtml(cfg.heroImageUrl)}" alt="${escapeHtml(cfg.storeName)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <img src="${escapeHtml(heroSrc)}" alt="${escapeHtml(cfg.storeName)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-fallback="1" referrerpolicy="no-referrer" />
           <div style="display:none" class="w-full h-full items-center justify-center">${getCategorySVG('شواحن', 'w-32 h-32')}</div>
         `;
       } else {
@@ -2624,10 +2845,11 @@
         document.getElementById('buyerBundleOldPrice').textContent = Number(cfg.bundleOldPrice || 29).toFixed(2);
 
         const bundleRight = document.getElementById('buyerBundleRightSide');
-        if (cfg.bundleImageUrl && cfg.bundleImageUrl.trim() !== '') {
+        const bundleSrc = safeImageSrc(cfg.bundleImageUrl);
+        if (bundleSrc) {
           bundleRight.innerHTML = `
             <div class="rounded-3xl overflow-hidden border border-white/15 bg-obsidian/70 h-72 flex items-center justify-center shadow-2xl">
-              <img src="${escapeHtml(cfg.bundleImageUrl)}" alt="${escapeHtml(cfg.bundleTitle)}" class="w-full h-full object-cover" />
+              <img src="${escapeHtml(bundleSrc)}" alt="${escapeHtml(cfg.bundleTitle)}" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
             </div>
           `;
         } else {
@@ -2697,7 +2919,7 @@
       const faqs = Array.isArray(cfg.faqs) ? cfg.faqs : [];
       document.getElementById('faqContainer').innerHTML = faqs.map((item) => `
         <div class="glass-card rounded-2xl overflow-hidden">
-          <button type="button" onclick="toggleFaqAccordion(this)" class="w-full p-5 text-right flex items-center justify-between font-black text-sm sm:text-base cursor-pointer">
+          <button type="button" data-action="faq-toggle" class="w-full p-5 text-right flex items-center justify-between font-black text-sm sm:text-base cursor-pointer">
             <span>${escapeHtml(item.q)}</span>
             <span class="faq-icon font-num text-xl text-brand transition-transform">+</span>
           </button>
@@ -2718,7 +2940,7 @@
 
       // WhatsApp links
       const waMsg = encodeURIComponent(`مرحباً ${cfg.storeName || 'متجر وصلة'}! حابب أستفسر عن المنتجات المتوفرة.`);
-      const waUrl = `https://wa.me/${cfg.whatsappNumber}?text=${waMsg}`;
+      const waUrl = `https://wa.me/${digitsOnly(cfg.whatsappNumber)}?text=${waMsg}`;
       document.getElementById('floatingWhatsappBtn').href = waUrl;
       document.getElementById('footerWhatsappLink').href = waUrl;
 
@@ -2728,24 +2950,24 @@
       updateCartUI();
     }
 
-    window.toggleFaqAccordion = function (btn) {
+    function toggleFaqAccordion(btn) {
       const content = btn.nextElementSibling;
       const icon = btn.querySelector('.faq-icon');
       content.classList.toggle('hidden');
       icon.textContent = content.classList.contains('hidden') ? '+' : '−';
-    };
+    }
 
     function renderBuyerCategories() {
       const cats = ['الكل', ...(Array.isArray(appState.config.categories) ? appState.config.categories : DEFAULT_CONFIG.categories)];
       if (!cats.includes(appState.category)) appState.category = 'الكل';
 
       const container = document.getElementById('categoryTabs');
-      container.innerHTML = cats.map((cat) => {
+      container.innerHTML = cats.map((cat, idx) => {
         const active = appState.category === cat;
         return `
           <button
             type="button"
-            onclick="selectBuyerCategory('${escapeHtml(cat)}')"
+            data-action="select-category" data-idx="${idx}"
             class="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all cursor-pointer ${
               active
                 ? 'brand-gradient-bg text-white shadow-brandGlow'
@@ -2758,11 +2980,14 @@
       }).join('');
     }
 
-    window.selectBuyerCategory = function (cat) {
+    function selectBuyerCategoryByIndex(idx) {
+      const cats = ['الكل', ...(Array.isArray(appState.config.categories) ? appState.config.categories : DEFAULT_CONFIG.categories)];
+      const cat = cats[Number(idx)];
+      if (cat === undefined) return;
       appState.category = cat;
       renderBuyerCategories();
       renderBuyerProducts();
-    };
+    }
 
     function isOutOfStock(p) {
       return Boolean(appState.config.globalShowStock) && Boolean(p.showStock) && Number(p.stock) <= 0;
@@ -2853,8 +3078,9 @@
         const out = isOutOfStock(p);
         const colors = Array.isArray(p.colors) && p.colors.length ? p.colors : [{ name: 'قياسي', hex: '#0F172A' }];
         const swatchesHtml = colors.map((c) => `
-          <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-white/25 inline-block" style="background:${c.hex}" title="${escapeHtml(c.name)}"></span>
+          <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-white/25 inline-block" style="background:${safeHex(c.hex)}" title="${escapeHtml(c.name)}"></span>
         `).join('');
+        const pid = escapeHtml(p.docId);
 
         return `
           <article class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group hover:border-brand/50 transition-all duration-300 ${out ? 'opacity-85' : ''}">
@@ -2868,7 +3094,7 @@
 
                 <button
                   type="button"
-                  onclick="toggleWishlist('${p.docId}')"
+                  data-action="wishlist-toggle" data-id="${pid}"
                   class="absolute top-3 left-3 w-9 h-9 rounded-xl bg-white/90 dark:bg-obsidian/80 backdrop-blur-md flex items-center justify-center transition-transform hover:scale-110 cursor-pointer ${isWished ? 'text-rose-500' : 'text-slate-500 dark:text-slate-300'}"
                   aria-label="أضف للمفضلة"
                 >
@@ -2879,7 +3105,7 @@
 
                 <button
                   type="button"
-                  onclick="openQuickView('${p.docId}')"
+                  data-action="quick-view" data-id="${pid}"
                   class="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-xl bg-obsidian/85 hover:bg-brand text-white text-xs font-extrabold backdrop-blur-md opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer whitespace-nowrap"
                 >
                   نظرة سريعة 👁️
@@ -2905,7 +3131,7 @@
               <div class="flex gap-2">
                 <button
                   type="button"
-                  ${out ? 'disabled' : `onclick="addProductToCart('${p.docId}', '${escapeHtml(colors[0].name)}', 1)"`}
+                  ${out ? 'disabled' : `data-action="add-to-cart" data-id="${pid}"`}
                   class="flex-1 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all ${
                     out
                       ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30 cursor-not-allowed'
@@ -2916,7 +3142,7 @@
                 </button>
                 <button
                   type="button"
-                  onclick="openQuickView('${p.docId}')"
+                  data-action="quick-view" data-id="${pid}"
                   class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 hover:border-brand text-xs font-bold transition-colors cursor-pointer"
                 >
                   التفاصيل
@@ -2932,21 +3158,27 @@
     let qvSelectedVariant = 'قياسي';
     let qvQty = 1;
 
-    window.openQuickView = function (docId) {
+    let qvProductId = null;
+    function productColors(p) {
+      return Array.isArray(p.colors) && p.colors.length ? p.colors : [{ name: 'قياسي', hex: '#0F172A' }];
+    }
+
+    function openQuickView(docId) {
       const p = appState.products.find((x) => x.docId === docId);
       if (!p) return;
       const out = isOutOfStock(p);
-      const colors = Array.isArray(p.colors) && p.colors.length ? p.colors : [{ name: 'قياسي', hex: '#0F172A' }];
+      const colors = productColors(p);
+      qvProductId = p.docId;
       qvSelectedVariant = colors[0].name;
       qvQty = 1;
 
       const variantsHtml = colors.map((c, idx) => `
         <button
           type="button"
-          onclick="selectQvVariant(this, '${escapeHtml(c.name)}')"
+          data-action="qv-variant" data-idx="${idx}"
           class="qv-variant-btn flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${idx === 0 ? 'border-brand bg-brand/10' : 'border-slate-200 dark:border-white/15'}"
         >
-          <span class="w-3.5 h-3.5 rounded-full border border-slate-300" style="background:${c.hex}"></span>
+          <span class="w-3.5 h-3.5 rounded-full border border-slate-300" style="background:${safeHex(c.hex)}"></span>
           <span>${escapeHtml(c.name)}</span>
         </button>
       `).join('');
@@ -2979,16 +3211,16 @@
             <div class="flex items-center gap-3 mb-5">
               <span class="text-xs font-bold text-slate-500 dark:text-slate-400">الكمية:</span>
               <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-obsidian">
-                <button type="button" onclick="changeQvQty(-1)" class="w-9 h-9 font-black text-base hover:text-brand cursor-pointer">-</button>
+                <button type="button" data-action="qv-qty" data-delta="-1" class="w-9 h-9 font-black text-base hover:text-brand cursor-pointer">-</button>
                 <span id="qvQtyDisplay" class="font-num w-9 text-center font-black text-sm">1</span>
-                <button type="button" onclick="changeQvQty(1)" class="w-9 h-9 font-black text-base hover:text-brand cursor-pointer">+</button>
+                <button type="button" data-action="qv-qty" data-delta="1" class="w-9 h-9 font-black text-base hover:text-brand cursor-pointer">+</button>
               </div>
             </div>
           </div>
 
           <button
             type="button"
-            ${out ? 'disabled' : `onclick="addFromQuickView('${p.docId}')"`}
+            ${out ? 'disabled' : `data-action="qv-add"`}
             class="w-full py-3.5 rounded-2xl font-black text-sm ${
               out
                 ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30 cursor-not-allowed'
@@ -3003,31 +3235,36 @@
       const modal = document.getElementById('quickViewModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-    };
+    }
 
-    window.selectQvVariant = function (btn, name) {
-      qvSelectedVariant = name;
+    function selectQvVariant(btn, idx) {
+      const p = appState.products.find((x) => x.docId === qvProductId);
+      const c = p ? productColors(p)[Number(idx)] : null;
+      if (!c) return;
+      qvSelectedVariant = c.name;
       document.querySelectorAll('.qv-variant-btn').forEach((b) => {
         b.classList.remove('border-brand', 'bg-brand/10');
         b.classList.add('border-slate-200', 'dark:border-white/15');
       });
       btn.classList.add('border-brand', 'bg-brand/10');
-    };
+    }
 
-    window.changeQvQty = function (delta) {
-      qvQty = Math.max(1, qvQty + delta);
+    function changeQvQty(delta) {
+      qvQty = Math.min(MAX_ITEM_QTY, Math.max(1, qvQty + delta));
       const disp = document.getElementById('qvQtyDisplay');
       if (disp) disp.textContent = qvQty;
-    };
+    }
 
-    window.addFromQuickView = function (docId) {
-      window.addProductToCart(docId, qvSelectedVariant, qvQty);
+    function addFromQuickView() {
+      if (!qvProductId) return;
+      addProductToCart(qvProductId, qvSelectedVariant, qvQty);
       document.getElementById('quickViewModal').classList.add('hidden');
       document.getElementById('quickViewModal').classList.remove('flex');
-    };
+    }
 
     // Wishlist
-    window.toggleWishlist = function (docId) {
+    function toggleWishlist(docId) {
+      if (!appState.products.some((x) => x.docId === docId)) return;
       const idx = appState.wishlist.indexOf(docId);
       if (idx > -1) {
         appState.wishlist.splice(idx, 1);
@@ -3038,7 +3275,7 @@
       }
       renderBuyerProducts();
       renderWishlistUI();
-    };
+    }
 
     function renderWishlistUI() {
       document.getElementById('wishlistBadge').textContent = appState.wishlist.length;
@@ -3056,18 +3293,22 @@
             <div class="flex-1 min-w-0">
               <h4 class="font-black text-xs sm:text-sm truncate">${escapeHtml(p.name)}</h4>
               <div class="font-num text-xs font-extrabold text-brand dark:text-brandBright mt-1">${Number(p.price).toFixed(2)} د.أ</div>
-              <button type="button" onclick="addProductToCart('${p.docId}', 'قياسي', 1)" class="mt-1.5 text-xs font-black text-indigo-500 hover:underline cursor-pointer">أضف للسلة +</button>
+              <button type="button" data-action="add-to-cart" data-id="${escapeHtml(p.docId)}" class="mt-1.5 text-xs font-black text-indigo-500 hover:underline cursor-pointer">أضف للسلة +</button>
             </div>
-            <button type="button" onclick="toggleWishlist('${p.docId}')" class="p-2 text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
+            <button type="button" data-action="wishlist-toggle" data-id="${escapeHtml(p.docId)}" class="p-2 text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
           </div>
         `;
       }).join('');
     }
 
     // Cart Operations
-    window.addProductToCart = function (docId, variant = 'قياسي', qty = 1) {
+    function addProductToCart(docId, variant, qty = 1) {
       const p = appState.products.find((x) => x.docId === docId);
       if (!p) return;
+      // The variant must be one of the product's real options
+      const colors = productColors(p);
+      if (!colors.some((c) => c.name === variant)) variant = colors[0].name;
+      qty = Math.max(1, Math.floor(Number(qty) || 1));
 
       if (isOutOfStock(p)) {
         showToast('عذراً، نفدت كمية هذا المنتج حالياً ❌');
@@ -3082,8 +3323,16 @@
         showToast(`الكمية المتبقية بالمخزون هي ${p.stock} فقط!`);
         return;
       }
+      if (currentInCart + qty > MAX_ITEM_QTY) {
+        showToast(`الحد الأقصى ${MAX_ITEM_QTY} قطع من نفس المنتج بالطلب الواحد`);
+        return;
+      }
 
       const existing = appState.cart.find((i) => i.docId === docId && i.variant === variant);
+      if (!existing && appState.cart.length >= MAX_CART_LINES) {
+        showToast(`الحد الأقصى ${MAX_CART_LINES} منتج بالطلب الواحد`);
+        return;
+      }
       if (existing) {
         existing.qty += qty;
       } else {
@@ -3098,13 +3347,15 @@
       }
       updateCartUI();
       showToast('تمت الإضافة للسلة ⚡');
-    };
+    }
 
     document.getElementById('addBundleBtn').addEventListener('click', () => {
       const existing = appState.cart.find((i) => i.docId === 'student_bundle');
       if (existing) {
+        if (existing.qty >= MAX_ITEM_QTY) { showToast(`الحد الأقصى ${MAX_ITEM_QTY} قطع من نفس المنتج بالطلب الواحد`); return; }
         existing.qty += 1;
       } else {
+        if (appState.cart.length >= MAX_CART_LINES) { showToast(`الحد الأقصى ${MAX_CART_LINES} منتج بالطلب الواحد`); return; }
         appState.cart.push({
           docId: 'student_bundle',
           name: appState.config.bundleTitle,
@@ -3118,9 +3369,18 @@
       showToast('تمت إضافة بكج الطالب الجامعي للسلة 🎓⚡');
     });
 
-    window.updateCartItemQty = function (idx, delta) {
+    function updateCartItemQty(idx, delta) {
       const item = appState.cart[idx];
       if (!item) return;
+      delta = delta > 0 ? 1 : -1;
+
+      if (delta > 0) {
+        const totalSame = appState.cart.filter((i) => i.docId === item.docId).reduce((s, i) => s + i.qty, 0);
+        if (totalSame + delta > MAX_ITEM_QTY) {
+          showToast(`الحد الأقصى ${MAX_ITEM_QTY} قطع من نفس المنتج بالطلب الواحد`);
+          return;
+        }
+      }
 
       if (delta > 0 && !item.isBundle) {
         const p = appState.products.find((x) => x.docId === item.docId);
@@ -3138,12 +3398,13 @@
       item.qty += delta;
       if (item.qty <= 0) appState.cart.splice(idx, 1);
       updateCartUI();
-    };
+    }
 
-    window.removeCartItem = function (idx) {
+    function removeCartItem(idx) {
+      if (!appState.cart[idx]) return;
       appState.cart.splice(idx, 1);
       updateCartUI();
-    };
+    }
 
     function getCartFinancials() {
       const subtotal = appState.cart.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
@@ -3199,13 +3460,13 @@
               <div class="flex items-center justify-between mt-2">
                 <span class="font-num text-xs sm:text-sm font-black text-brand dark:text-brandBright">${(item.price * item.qty).toFixed(2)} د.أ</span>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-obsidian hover:bg-brand hover:text-white font-black text-sm cursor-pointer">-</button>
-                  <span class="font-num text-xs font-black w-5 text-center">${item.qty}</span>
-                  <button type="button" onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-obsidian hover:bg-brand hover:text-white font-black text-sm cursor-pointer">+</button>
+                  <button type="button" data-action="cart-qty" data-idx="${idx}" data-delta="-1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-obsidian hover:bg-brand hover:text-white font-black text-sm cursor-pointer">-</button>
+                  <span class="font-num text-xs font-black w-5 text-center">${Number(item.qty)}</span>
+                  <button type="button" data-action="cart-qty" data-idx="${idx}" data-delta="1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-obsidian hover:bg-brand hover:text-white font-black text-sm cursor-pointer">+</button>
                 </div>
               </div>
             </div>
-            <button type="button" onclick="removeCartItem(${idx})" class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
+            <button type="button" data-action="cart-remove" data-idx="${idx}" class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
           </div>
         `;
       }).join('');
@@ -3240,6 +3501,79 @@
     });
 
     // Checkout Modal & Live Order Submission
+    let lastOrderSentAt = 0;
+
+    // Cart lines keep a copy of name/price from when they were added: refresh them from the live
+    // catalog right before ordering, and drop anything that no longer exists.
+    function refreshCartPricesFromCatalog() {
+      appState.cart = appState.cart.filter((item) => {
+        if (item.isBundle) {
+          if (appState.config.showBundle === false) return false;
+          item.name = str(appState.config.bundleTitle, 150) || 'بكج الطالب الجامعي';
+          item.price = Number(appState.config.bundlePrice);
+          return item.price > 0;
+        }
+        const p = appState.products.find((x) => x.docId === item.docId);
+        if (!p || p.visible === false || !(Number(p.price) > 0)) return false;
+        item.name = p.name;
+        item.price = Number(p.price);
+        return true;
+      });
+    }
+
+    // Our clock may be wrong; the rules want createdAtMs within 5 minutes of the server time.
+    // A freshly issued ID token carries the server's "issued at" time.
+    async function serverNowMs() {
+      try {
+        const t0 = Date.now();
+        const res = await auth.currentUser.getIdTokenResult(true);
+        const issued = Date.parse(res.issuedAtTime);
+        const t1 = Date.now();
+        if (Number.isFinite(issued)) {
+          const offset = issued - Math.round((t0 + t1) / 2);
+          // issuedAtTime has 1-second resolution: only correct clearly wrong clocks
+          if (Math.abs(offset) > 60000) return Date.now() + offset;
+        }
+      } catch (e) {
+        console.warn('Server time check failed:', e && e.code);
+      }
+      return Date.now();
+    }
+
+    // Saves the order, records it on customers/{uid} (one order per minute, enforced by the rules)
+    // and takes the pieces out of stock — all in ONE transaction, so the rules can check that the
+    // stock change belongs to a real new order.
+    async function submitOrderLive(orderPayload) {
+      const uid = auth.currentUser.uid;
+      const orderRef = doc(getOrdersColRef());
+      const custRef = customerDocRef(uid);
+      const perProduct = {};
+      orderPayload.items.forEach((i) => {
+        if (i.docId === 'student_bundle') return;
+        perProduct[i.docId] = (perProduct[i.docId] || 0) + i.qty;
+      });
+      const productIds = Object.keys(perProduct);
+
+      await runTransaction(db, async (tx) => {
+        // reads first
+        const snaps = [];
+        for (const id of productIds) {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'products', id);
+          snaps.push({ id, ref, snap: await tx.get(ref) });
+        }
+        // writes
+        tx.set(orderRef, orderPayload);
+        tx.set(custRef, { lastOrderAt: serverTimestamp(), lastOrderId: orderRef.id }, { merge: true });
+        snaps.forEach(({ id, ref, snap }) => {
+          if (!snap.exists()) return;
+          const current = Math.max(0, Math.floor(Number(snap.data().stock) || 0));
+          const take = Math.min(perProduct[id], current, MAX_ITEM_QTY);
+          if (take > 0) tx.update(ref, { stock: current - take, lastOrderId: orderRef.id });
+        });
+      });
+      return orderRef.id;
+    }
+
     function recalculateCheckoutTotals() {
       const { afterDiscount } = getCartFinancials();
       const gov = document.getElementById('custGov').value;
@@ -3277,19 +3611,36 @@
       submitBtn.textContent = 'جاري إرسال طلبك... ⏳';
 
       try {
-        const custName = document.getElementById('custName').value.trim();
-        const custPhone = document.getElementById('custPhone').value.trim();
+        const custName = document.getElementById('custName').value.trim().replace(/\s+/g, ' ');
+        const custPhone = normalizeJoPhone(document.getElementById('custPhone').value);
         const custGov = document.getElementById('custGov').value;
-        const custAddress = document.getElementById('custAddress').value.trim();
-        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+        const custAddress = document.getElementById('custAddress').value.trim().replace(/\s+/g, ' ');
+        const paymentMethod = 'كاش عند الاستلام'; // the only payment method
+
+        // ---- validate what the customer typed (the Firestore rules check the same limits)
+        let problem = '';
+        if (custName.length < 2 || custName.length > 60) problem = 'اكتب اسمك (من 2 لـ 60 حرف)';
+        else if (!custPhone) problem = 'رقم الهاتف لازم يكون رقم أردني صحيح مثل 0791234567';
+        else if (!GOVERNORATES.includes(custGov)) problem = 'اختار المحافظة من القائمة';
+        else if (custAddress.length < 3 || custAddress.length > 150) problem = 'اكتب العنوان (من 3 لـ 150 حرف)';
+        else if (Date.now() - lastOrderSentAt < ORDER_GAP_MS) problem = 'استنى دقيقة قبل ما تبعث طلب ثاني 🙏';
+        if (problem) {
+          showToast(problem);
+          return;
+        }
+
+        // ---- use the CURRENT catalog prices (never a price kept in the browser from earlier)
+        refreshCartPricesFromCatalog();
+        if (appState.cart.length === 0) { showToast('المنتجات اللي بسلتك ما عادت متوفرة'); updateCartUI(); return; }
         const { afterDiscount, shippingFee, grandTotal } = recalculateCheckoutTotals();
 
-        const orderNumber = 'WSL-' + Math.floor(1000 + Math.random() * 9000);
+        const orderNumber = randomOrderNumber();
         const now = new Date();
         const timeFormatted = now.toLocaleString('ar-JO', {
           year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
         });
 
+        const live = appState.firebaseReady && auth && auth.currentUser && db;
         const orderPayload = {
           orderNumber,
           customerName: custName,
@@ -3298,41 +3649,27 @@
           address: custAddress,
           paymentMethod,
           items: appState.cart.map((item) => ({
-            docId: item.docId,
-            name: item.name,
-            variant: item.variant,
-            qty: item.qty,
-            price: item.price
+            docId: str(item.docId, 100),
+            name: str(item.name, 150),
+            variant: str(item.variant, 60),
+            qty: Math.min(MAX_ITEM_QTY, Math.max(1, Math.floor(item.qty))),
+            price: Number(Number(item.price).toFixed(3))
           })),
           productsTotal: Number(afterDiscount.toFixed(2)),
           shippingFee: Number(shippingFee.toFixed(2)),
           grandTotal: Number(grandTotal.toFixed(2)),
+          promoApplied: Boolean(appState.appliedPromo && appState.config.promoActive !== false),
           status: 'جديد',
-          createdAtMs: Date.now(),
+          createdAtMs: live ? await serverNowMs() : Date.now(),
           createdAtText: timeFormatted,
-          uid: appState.firebaseReady ? (auth && auth.currentUser ? auth.currentUser.uid : null) : (appState.customer ? appState.customer.uid : 'guest'),
-          customerEmail: appState.customer ? appState.customer.email : '',
-          isGuest: !appState.customer
+          uid: live ? auth.currentUser.uid : (appState.customer ? appState.customer.uid : 'guest'),
+          customerEmail: appState.customer && !(live && auth.currentUser.isAnonymous) ? str(appState.customer.email, 120) : '',
+          isGuest: live ? Boolean(auth.currentUser.isAnonymous) : !appState.customer
         };
 
-        if (appState.firebaseReady && appState.currentUser && db) {
-          await addDoc(getOrdersColRef(), orderPayload);
-
-          for (const item of appState.cart) {
-            if (!item.isBundle) {
-              const prod = appState.products.find((x) => x.docId === item.docId);
-              if (prod) {
-                // The order is already saved: a failed stock update must not fail the checkout
-                try {
-                  const newStock = Math.max(0, Number(prod.stock || 0) - item.qty);
-                  const prodRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', prod.docId);
-                  await updateDoc(prodRef, { stock: newStock });
-                } catch (stockErr) {
-                  console.error('Stock update error:', stockErr);
-                }
-              }
-            }
-          }
+        if (live) {
+          await submitOrderLive(orderPayload);
+          lastOrderSentAt = Date.now();
         } else {
           appState.orders.unshift({ docId: 'ord_' + Date.now(), ...orderPayload });
           for (const item of appState.cart) {
@@ -3349,7 +3686,7 @@
         const waFullMsg = encodeURIComponent(
           `مرحباً ${appState.config.storeName || 'متجر وصلة'} ⚡\nطلب جديد رقم: #${orderNumber}\n\nالاسم: ${custName}\nالهاتف: ${custPhone}\nالمحافظة: ${custGov}\nالعنوان: ${custAddress}\nطريقة الدفع: ${paymentMethod}\n\nالمنتجات:\n${itemsText}\n\nالتوصيل: ${shippingFee.toFixed(2)} د.أ\nالإجمالي: ${grandTotal.toFixed(2)} د.أ`
         );
-        document.getElementById('successWhatsappLink').href = `https://wa.me/${appState.config.whatsappNumber}?text=${waFullMsg}`;
+        document.getElementById('successWhatsappLink').href = `https://wa.me/${digitsOnly(appState.config.whatsappNumber)}?text=${waFullMsg}`;
 
         document.getElementById('generatedOrderId').textContent = `#${orderNumber}`;
         document.getElementById('orderSuccessDetails').textContent =
@@ -3357,7 +3694,7 @@
 
         if (appState.customer) {
           try {
-            await saveCustomerProfile({ name: custName, phone: custPhone, governorate: custGov, address: custAddress, lastOrderAtMs: Date.now() });
+            await saveCustomerProfile({ name: custName, phone: custPhone, governorate: custGov, address: custAddress });
           } catch (profileErr) {
             console.error('Profile save after order error:', profileErr);
           }
@@ -3374,7 +3711,11 @@
         document.getElementById('checkoutForm').reset();
       } catch (err) {
         console.error('Order submit error:', err);
-        showToast('حدث خطأ أثناء إرسال الطلب، حاول مرة ثانية.');
+        if (err && err.code === 'permission-denied') {
+          showToast('ما قدرنا نبعث الطلب. إذا بعثت طلب قبل شوي استنى دقيقة وجرّب، أو تأكد من المعلومات.');
+        } else {
+          showToast('حدث خطأ أثناء إرسال الطلب، حاول مرة ثانية.');
+        }
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'تأكيد وإرسال الطلب الآن ✅';
@@ -3473,19 +3814,24 @@
 
       container.innerHTML = filtered.map((ord) => {
         const badgeStyle = statusStyles[ord.status] || statusStyles['جديد'];
-        const cleanPhone = String(ord.customerPhone || '').replace(/\s+/g, '');
+        const cleanPhone = digitsOnly(ord.customerPhone);
         const waPhone = cleanPhone.startsWith('0') ? '962' + cleanPhone.slice(1) : cleanPhone;
         const waReplyText = encodeURIComponent(`مرحباً ${ord.customerName}، معك ${appState.config.storeName || 'متجر وصلة'} ⚡ بخصوص طلبك رقم #${ord.orderNumber}`);
+        const check = verifyOrderPricing(ord);
+        const oid = escapeHtml(ord.docId);
 
-        const itemsHtml = (ord.items || []).map((i) => `
-          <div class="flex items-center justify-between text-xs py-1 border-b border-slate-200/60 dark:border-white/5 last:border-0">
-            <span class="font-bold">${escapeHtml(i.name)} <span class="text-slate-400">(${escapeHtml(i.variant)})</span></span>
-            <span class="font-num font-black">×${i.qty} — ${(Number(i.price) * i.qty).toFixed(2)} د.أ</span>
-          </div>
-        `).join('');
+        const itemsHtml = (ord.items || []).map((i, idx) => {
+          const bad = check.badItems.includes(idx);
+          return `
+          <div class="flex items-center justify-between text-xs py-1 border-b border-slate-200/60 dark:border-white/5 last:border-0 ${bad ? 'text-rose-500' : ''}">
+            <span class="font-bold">${escapeHtml(i.name)} <span class="text-slate-400">(${escapeHtml(i.variant)})</span>${bad ? ' ⚠️' : ''}</span>
+            <span class="font-num font-black">×${Number(i.qty)} — ${(Number(i.price) * Number(i.qty)).toFixed(2)} د.أ</span>
+          </div>`;
+        }).join('');
 
         return `
-          <div class="glass-card rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-white/10">
+          <div class="glass-card rounded-3xl p-5 space-y-4 border ${check.mismatch ? 'border-rose-500 ring-2 ring-rose-500/60' : 'border-slate-200 dark:border-white/10'}">
+            ${priceCheckBannerHtml(check)}
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2">
@@ -3525,7 +3871,7 @@
 
             <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-white/10">
               <select
-                onchange="updateOrderStatus('${ord.docId}', this.value)"
+                data-change="order-status" data-id="${oid}"
                 class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black focus:outline-none focus:border-brand cursor-pointer"
               >
                 <option value="جديد" ${ord.status === 'جديد' ? 'selected' : ''}>🆕 جديد</option>
@@ -3537,7 +3883,7 @@
 
               <button
                 type="button"
-                onclick="openInvoice('${ord.docId}')"
+                data-action="open-invoice" data-id="${oid}"
                 class="px-3.5 py-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
               >
                 فاتورة 🧾
@@ -3545,7 +3891,7 @@
 
               <button
                 type="button"
-                onclick="requestDeleteOrder('${ord.docId}', '${escapeHtml(ord.orderNumber)}')"
+                data-action="delete-order" data-id="${oid}"
                 class="px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black transition-colors cursor-pointer"
               >
                 حذف 🗑️
@@ -3556,11 +3902,79 @@
       }).join('');
     }
 
+    // ---------------- PRICE CHECK (the browser can't be trusted) ----------------
+    // An order is written by the customer's browser, so its prices/totals could have been edited.
+    // Recompute what it SHOULD cost from the real catalog prices and current shipping/promo rules.
+    function verifyOrderPricing(ord) {
+      const cfg = appState.config;
+      const items = Array.isArray(ord.items) ? ord.items : [];
+      const result = { mismatch: false, unknown: false, badItems: [], expected: null, sent: num(ord.grandTotal), reasons: [] };
+      if (items.length === 0) { result.mismatch = true; result.reasons.push('الطلب ما فيه منتجات'); return result; }
+      let subtotal = 0;
+      items.forEach((i, idx) => {
+        let real = null;
+        if (i.docId === 'student_bundle') real = num(cfg.bundlePrice, null);
+        else {
+          const p = appState.products.find((x) => x.docId === i.docId);
+          if (p) real = num(p.price, null);
+        }
+        if (real === null) { result.unknown = true; return; }
+        if (Math.abs(num(i.price) - real) > 0.005) {
+          result.badItems.push(idx);
+          result.reasons.push(`"${i.name}": سعره بالطلب ${num(i.price).toFixed(2)} والسعر الحقيقي ${real.toFixed(2)}`);
+        }
+        if (!(i.qty >= 1 && i.qty <= MAX_ITEM_QTY && Number.isInteger(i.qty))) {
+          result.badItems.push(idx);
+          result.reasons.push(`"${i.name}": كمية غير منطقية (${i.qty})`);
+        }
+        subtotal += real * num(i.qty);
+      });
+      if (result.unknown) return result; // a product was deleted since: can't re-price this order
+
+      const pct = Math.min(90, Math.max(0, num(cfg.promoPercent))) / 100;
+      // Old orders don't say if the promo was used: accept either.
+      const promoOptions = ord.promoApplied === true ? [pct] : ord.promoApplied === false ? [0] : [0, pct];
+      const freeMin = num(cfg.freeShipMin, 15);
+      const fee = ord.governorate === 'عمّان' ? num(cfg.ammanFee, 2) : num(cfg.govFee, 3);
+      const candidates = promoOptions.map((rate) => {
+        const after = Math.max(0, subtotal - subtotal * rate);
+        const ship = after >= freeMin ? 0 : fee;
+        return after + ship;
+      });
+      result.expected = candidates[candidates.length - 1];
+      const matchesTotal = candidates.some((t) => Math.abs(t - result.sent) <= 0.05);
+      if (!matchesTotal) {
+        result.reasons.push(`المجموع اللي بعته الزبون ${result.sent.toFixed(2)} د.أ، والمفروض ${candidates.map((t) => t.toFixed(2)).join(' أو ')} د.أ`);
+      }
+      if (Math.abs(num(ord.productsTotal, 0) + num(ord.shippingFee) - result.sent) > 0.05) {
+        result.reasons.push('مجموع المنتجات + التوصيل ما بيساوي الإجمالي');
+      }
+      result.mismatch = result.reasons.length > 0;
+      return result;
+    }
+
+    function priceCheckBannerHtml(check) {
+      if (check.mismatch) {
+        return `
+          <div class="px-3.5 py-3 rounded-2xl bg-rose-600 text-white text-xs font-bold space-y-1">
+            <div class="text-sm font-black">⚠️ السعر مش مطابق — تأكد قبل ما تبعث الطلب</div>
+            ${check.reasons.map((r) => `<div>• ${escapeHtml(r)}</div>`).join('')}
+            <div class="opacity-80 text-[11px]">(ممكن كمان يكون السعر أو التوصيل تغيّر بعد ما انبعث الطلب)</div>
+          </div>`;
+      }
+      if (check.unknown) {
+        return `<div class="px-3.5 py-2 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs font-bold">ℹ️ ما قدرنا نتحقق من السعر: في منتج بالطلب انحذف من المتجر</div>`;
+      }
+      return '';
+    }
+
     // Cancelling an order puts its pieces back in stock; un-cancelling takes them out again.
     // `stockRestored` on the order makes sure this happens once per cancel, never twice.
     const statusChangeInFlight = new Set();
 
-    window.updateOrderStatus = async function (docId, newStatus) {
+    const ORDER_STATUSES = ['جديد', 'قيد التجهيز', 'مع المندوب', 'تم التسليم', 'ملغي'];
+    async function updateOrderStatus(docId, newStatus) {
+      if (!ORDER_STATUSES.includes(newStatus)) return;
       const ord = appState.orders.find((o) => o.docId === docId);
       if (!ord || statusChangeInFlight.has(docId)) return;
       const oldStatus = ord.status;
@@ -3617,10 +4031,10 @@
       } finally {
         statusChangeInFlight.delete(docId);
       }
-    };
+    }
 
     // ---------------- PRINTABLE INVOICE ----------------
-    window.openInvoice = function (docId) {
+    function openInvoice(docId) {
       const ord = appState.orders.find((o) => o.docId === docId);
       if (!ord) return;
       const cfg = appState.config;
@@ -3647,7 +4061,7 @@
           <div>
             <div style="font-size:24px;font-weight:900">${escapeHtml(cfg.storeName || 'وصلة')}</div>
             <div style="font-size:12px;color:#475569">${escapeHtml(cfg.storeSubtitle || '')}</div>
-            <div style="font-size:12px;color:#475569" class="num" dir="ltr">WhatsApp: +${escapeHtml(cfg.whatsappNumber || '')}</div>
+            <div style="font-size:12px;color:#475569" class="num" dir="ltr">WhatsApp: +${escapeHtml(digitsOnly(cfg.whatsappNumber))}</div>
           </div>
           <div style="text-align:left">
             <div style="font-size:18px;font-weight:900">فاتورة</div>
@@ -3679,7 +4093,7 @@
       const m = document.getElementById('invoiceModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
-    };
+    }
 
     document.getElementById('printInvoiceBtn').addEventListener('click', () => {
       try { window.print(); } catch (e) { showToast('الطباعة غير متاحة هون، جرّبها من موقعك'); }
@@ -3690,10 +4104,12 @@
       m.classList.remove('flex');
     });
 
-    window.requestDeleteOrder = function (docId, orderNumber) {
+    function requestDeleteOrder(docId) {
+      const ord = appState.orders.find((o) => o.docId === docId);
+      if (!ord) return;
       openConfirmModal(
         'حذف الطلب نهائياً',
-        `هل أنت متأكد من حذف الطلب #${orderNumber}؟`,
+        `هل أنت متأكد من حذف الطلب #${ord.orderNumber}؟`,
         async () => {
           if (appState.firebaseReady && appState.currentUser && db) {
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId));
@@ -3704,7 +4120,7 @@
           showToast('تم حذف الطلب 🗑️');
         }
       );
-    };
+    }
 
     // ---------------- PROFITS & COST PRICES ----------------
     // Cost prices live in their own document (loaded only after the admin unlocks),
@@ -3748,7 +4164,8 @@
       let cost = 0;
       let complete = items.length > 0;
       items.forEach((i) => {
-        const unitCost = i.unitCost !== undefined && i.unitCost !== null ? Number(i.unitCost) : getCurrentCost(i.docId);
+        // unitCost is only trusted on orders the admin panel locked (costLocked); a customer can't set either
+        const unitCost = ord.costLocked === true && i.unitCost !== undefined && i.unitCost !== null ? Number(i.unitCost) : getCurrentCost(i.docId);
         if (unitCost === null) complete = false;
         else cost += unitCost * Number(i.qty || 0);
       });
@@ -3763,9 +4180,9 @@
       if (!appState.firebaseReady || !appState.currentUser || !db) return;
       if (ord.costLocked || costsSnapshotInFlight.has(ord.docId)) return;
       const items = Array.isArray(ord.items) ? ord.items : [];
-      if (items.length === 0 || items.some((i) => getCurrentCost(i.docId) === null && (i.unitCost === undefined || i.unitCost === null))) return;
+      if (items.length === 0 || items.some((i) => getCurrentCost(i.docId) === null)) return;
       costsSnapshotInFlight.add(ord.docId);
-      const newItems = items.map((i) => ({ ...i, unitCost: i.unitCost !== undefined && i.unitCost !== null ? Number(i.unitCost) : getCurrentCost(i.docId) }));
+      const newItems = items.map((i) => ({ ...i, unitCost: getCurrentCost(i.docId) }));
       updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ord.docId), { items: newItems, costLocked: true })
         .catch((e) => console.error('Cost snapshot error:', e))
         .finally(() => costsSnapshotInFlight.delete(ord.docId));
@@ -3781,7 +4198,7 @@
         return `
           <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold">
             <span class="text-amber-600 dark:text-amber-300">💰 الربح: أدخل سعر التكلفة لكل منتجات الطلب</span>
-            <button type="button" onclick="openAdminTab('profits')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-obsidian font-black cursor-pointer">إدخال</button>
+            <button type="button" data-action="open-admin-tab" data-tab="profits" class="px-2.5 py-1 rounded-lg bg-amber-500 text-obsidian font-black cursor-pointer">إدخال</button>
           </div>`;
       }
       const positive = r.profit >= 0;
@@ -3792,11 +4209,11 @@
         </div>`;
     }
 
-    window.openAdminTab = function (tab) {
-      const btn = document.querySelector(`.admin-tab-btn[data-admin-tab="${tab}"]`);
+    function openAdminTab(tab) {
+      const btn = document.querySelector(`.admin-tab-btn[data-admin-tab="${CSS.escape(String(tab))}"]`);
       if (btn) btn.click();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+    }
 
     function renderAdminProfitsTab() {
       if (!document.getElementById('adminTab-profits')) return;
@@ -4011,7 +4428,7 @@
       document.getElementById('reportMissingNote').innerHTML = missingMonths.length
         ? `<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-600 dark:text-amber-300">
              <span>⚠️ ${missingMonths.map((s) => `${escapeHtml(monthLabel(s.key))}: ${s.missing} طلبية ناقصها سعر تكلفة، ربحها مش محسوب`).join(' — ')}</span>
-             <button type="button" onclick="openAdminTab('profits')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-obsidian font-black cursor-pointer">إدخال التكاليف</button>
+             <button type="button" data-action="open-admin-tab" data-tab="profits" class="px-2.5 py-1 rounded-lg bg-amber-500 text-obsidian font-black cursor-pointer">إدخال التكاليف</button>
            </div>`
         : '';
 
@@ -4026,7 +4443,7 @@
             const h2 = Math.round((Math.max(0, s.profit) / maxVal) * 100);
             const active = k === appState.reportA;
             return `
-              <button type="button" onclick="selectReportMonth('${k}')" class="flex-1 min-w-[56px] flex flex-col items-center gap-1.5 p-1.5 rounded-xl cursor-pointer transition-colors ${active ? 'bg-brand/10 ring-1 ring-brand/40' : 'hover:bg-slate-100 dark:hover:bg-white/5'}" title="${escapeHtml(monthLabel(k))}: مبيعات ${s.products.toFixed(2)} — ربح ${s.profit.toFixed(2)}">
+              <button type="button" data-action="report-month" data-month="${escapeHtml(k)}" class="flex-1 min-w-[56px] flex flex-col items-center gap-1.5 p-1.5 rounded-xl cursor-pointer transition-colors ${active ? 'bg-brand/10 ring-1 ring-brand/40' : 'hover:bg-slate-100 dark:hover:bg-white/5'}" title="${escapeHtml(monthLabel(k))}: مبيعات ${s.products.toFixed(2)} — ربح ${s.profit.toFixed(2)}">
                 <div class="font-num text-[10px] font-black text-slate-500 dark:text-slate-400 whitespace-nowrap">${s.products.toFixed(0)}</div>
                 <div class="flex items-end justify-center gap-1 h-40 w-full">
                   <div class="w-3.5 sm:w-4 rounded-t-md brand-gradient-bg transition-all duration-500" style="height:${Math.max(s.products > 0 ? 2 : 0, h1)}%"></div>
@@ -4073,7 +4490,7 @@
           change = `<span class="font-num font-black ${pct >= 0 ? 'text-emerald-500' : 'text-rose-500'}" dir="ltr">${pct >= 0 ? '▲ +' : '▼ '}${pct.toFixed(0)}%</span>`;
         }
         return `
-          <tr onclick="selectReportMonth('${k}')" class="border-b border-slate-200/70 dark:border-white/5 cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 ${k === appState.reportA ? 'bg-brand/5' : ''}">
+          <tr data-action="report-month" data-month="${escapeHtml(k)}" class="border-b border-slate-200/70 dark:border-white/5 cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 ${k === appState.reportA ? 'bg-brand/5' : ''}">
             <td class="py-2.5 px-2 font-black whitespace-nowrap">${escapeHtml(monthLabel(k))}${idx === 0 ? ' <span class="text-[10px] text-brand">(الحالي)</span>' : ''}</td>
             <td class="py-2.5 px-2 text-left font-num font-bold">${s.count}</td>
             <td class="py-2.5 px-2 text-left font-num font-bold text-rose-500">${s.cancelled || ''}</td>
@@ -4086,11 +4503,12 @@
       }).join('');
     }
 
-    window.selectReportMonth = function (k) {
+    function selectReportMonth(k) {
+      if (!/^\d{4}-\d{2}$/.test(String(k))) return;
       appState.reportA = k;
       if (appState.reportB === k) appState.reportB = shiftMonth(k, -1);
       renderAdminReportsTab();
-    };
+    }
     document.getElementById('reportMonthA').addEventListener('change', (e) => { appState.reportA = e.target.value; renderAdminReportsTab(); });
     document.getElementById('reportMonthB').addEventListener('change', (e) => { appState.reportB = e.target.value; renderAdminReportsTab(); });
     document.querySelectorAll('.admin-month-select[id^="adminMonthSelect"]').forEach((s) => {
@@ -4218,6 +4636,7 @@
       container.innerHTML = list.map((p) => {
         const stock = Number(p.stock || 0);
         const isVisible = p.visible !== false;
+        const pid = escapeHtml(p.docId);
         return `
           <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4 ${!isVisible ? 'opacity-65 border-dashed' : ''}">
             <div class="flex items-start gap-3.5">
@@ -4241,9 +4660,9 @@
             <div class="pt-3 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
               <!-- Stock Stepper -->
               <div class="flex items-center gap-1 bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 rounded-xl p-1">
-                <button type="button" onclick="adminAdjustStock('${p.docId}', -1)" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-rose-500 hover:text-white font-black cursor-pointer">-</button>
+                <button type="button" data-action="stock-adjust" data-id="${pid}" data-delta="-1" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-rose-500 hover:text-white font-black cursor-pointer">-</button>
                 <span class="font-num w-10 text-center font-black text-sm ${stock === 0 ? 'text-rose-500' : stock <= 4 ? 'text-amber-500' : ''}">${stock}</span>
-                <button type="button" onclick="adminAdjustStock('${p.docId}', 1)" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-brand hover:text-white font-black cursor-pointer">+</button>
+                <button type="button" data-action="stock-adjust" data-id="${pid}" data-delta="1" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-brand hover:text-white font-black cursor-pointer">+</button>
               </div>
 
               <!-- Show Stock Switch -->
@@ -4251,7 +4670,7 @@
                 <input
                   type="checkbox"
                   ${p.showStock ? 'checked' : ''}
-                  onchange="adminToggleProductFlag('${p.docId}', 'showStock', this.checked)"
+                  data-change="product-flag" data-id="${pid}" data-flag="showStock"
                   class="sr-only peer"
                 />
                 <div class="relative w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
@@ -4263,7 +4682,7 @@
                 <input
                   type="checkbox"
                   ${isVisible ? 'checked' : ''}
-                  onchange="adminToggleProductFlag('${p.docId}', 'visible', this.checked)"
+                  data-change="product-flag" data-id="${pid}" data-flag="visible"
                   class="sr-only peer"
                 />
                 <div class="relative w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-brand after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
@@ -4272,10 +4691,10 @@
 
               <!-- Edit / Delete -->
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="openEditProductModal('${p.docId}')" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black transition-colors cursor-pointer">
+                <button type="button" data-action="edit-product" data-id="${pid}" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black transition-colors cursor-pointer">
                   تعديل ✏️
                 </button>
-                <button type="button" onclick="requestDeleteProduct('${p.docId}', '${escapeHtml(p.name)}')" class="px-2.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black transition-colors cursor-pointer">
+                <button type="button" data-action="delete-product" data-id="${pid}" class="px-2.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black transition-colors cursor-pointer">
                   حذف
                 </button>
               </div>
@@ -4285,9 +4704,10 @@
       }).join('');
     }
 
-    window.adminAdjustStock = async function (docId, delta) {
+    async function adminAdjustStock(docId, delta) {
       const p = appState.products.find((x) => x.docId === docId);
       if (!p) return;
+      delta = delta > 0 ? 1 : -1;
       const newStock = Math.max(0, Number(p.stock || 0) + delta);
       if (appState.firebaseReady && appState.currentUser && db) {
         await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', docId), { stock: newStock });
@@ -4296,9 +4716,10 @@
         renderAdminProductsTab();
         renderBuyerProducts();
       }
-    };
+    }
 
-    window.adminToggleProductFlag = async function (docId, field, value) {
+    async function adminToggleProductFlag(docId, field, value) {
+      if (field !== 'showStock' && field !== 'visible') return;
       const p = appState.products.find((x) => x.docId === docId);
       if (!p) return;
       if (appState.firebaseReady && appState.currentUser && db) {
@@ -4309,12 +4730,14 @@
         renderBuyerProducts();
       }
       showToast('تم تحديث حالة المنتج ✓');
-    };
+    }
 
-    window.requestDeleteProduct = function (docId, prodName) {
+    function requestDeleteProduct(docId) {
+      const prod = appState.products.find((x) => x.docId === docId);
+      if (!prod) return;
       openConfirmModal(
         'حذف المنتج من المتجر',
-        `هل أنت متأكد من حذف "${prodName}" من المتجر؟`,
+        `هل أنت متأكد من حذف "${prod.name}" من المتجر؟`,
         async () => {
           if (appState.firebaseReady && appState.currentUser && db) {
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', docId));
@@ -4326,7 +4749,7 @@
           showToast('تم حذف المنتج 🗑️');
         }
       );
-    };
+    }
 
     // HTML5 Canvas Image Compressor for Mobile Gallery/Camera Uploads
     function compressImageFile(file, maxDim = 520, quality = 0.74) {
@@ -4379,7 +4802,7 @@
     });
 
     document.getElementById('editProdImageUrl').addEventListener('input', (e) => {
-      const url = e.target.value.trim();
+      const url = safeHttpsUrl(e.target.value);
       if (url) {
         uploadedProdDataUrl = '';
         document.getElementById('editProdImagePreview').src = url;
@@ -4417,7 +4840,7 @@
       modal.classList.add('flex');
     });
 
-    window.openEditProductModal = function (docId) {
+    function openEditProductModal(docId) {
       const p = appState.products.find((x) => x.docId === docId);
       if (!p) return;
       document.getElementById('productEditorTitle').textContent = 'تعديل المنتج ✏️';
@@ -4453,7 +4876,7 @@
       const modal = document.getElementById('productEditorModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-    };
+    }
 
     document.getElementById('closeProductEditorBtn').addEventListener('click', () => {
       document.getElementById('productEditorModal').classList.add('hidden');
@@ -4463,20 +4886,27 @@
     document.getElementById('productEditorForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const docId = document.getElementById('editProdDocId').value.trim();
-      const manualUrl = document.getElementById('editProdImageUrl').value.trim();
-      const finalImage = uploadedProdDataUrl || manualUrl;
+      const manualRaw = document.getElementById('editProdImageUrl').value.trim();
+      const manualUrl = safeHttpsUrl(manualRaw);
+      if (manualRaw && !manualUrl && !uploadedProdDataUrl) {
+        showToast('رابط الصورة لازم يبلش بـ https://');
+        return;
+      }
+      const finalImage = safeImageSrc(uploadedProdDataUrl) || manualUrl;
+      const price = Number(document.getElementById('editProdPrice').value);
+      if (!(price > 0)) { showToast('السعر لازم يكون أكبر من صفر'); return; }
       const colorsArr = parseColorsString(document.getElementById('editProdColors').value);
 
       const payload = {
-        name: document.getElementById('editProdName').value.trim(),
-        category: document.getElementById('editProdCategory').value,
-        badge: document.getElementById('editProdBadge').value,
-        price: Number(document.getElementById('editProdPrice').value),
-        oldPrice: Number(document.getElementById('editProdOldPrice').value || 0),
+        name: str(document.getElementById('editProdName').value.trim(), 150),
+        category: str(document.getElementById('editProdCategory').value, 40),
+        badge: str(document.getElementById('editProdBadge').value, 40),
+        price,
+        oldPrice: Math.max(0, Number(document.getElementById('editProdOldPrice').value || 0) || 0),
         stock: Math.max(0, parseInt(document.getElementById('editProdStock').value, 10) || 0),
         imageUrl: finalImage,
         colors: colorsArr,
-        description: document.getElementById('editProdDesc').value.trim(),
+        description: str(document.getElementById('editProdDesc').value.trim(), 1000),
         showStock: document.getElementById('editProdShowStock').checked,
         visible: document.getElementById('editProdVisible').checked
       };
@@ -4602,8 +5032,14 @@
 
     document.getElementById('adminBrandingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const heroImg = uploadedHeroDataUrl || document.getElementById('brandHeroImageUrl').value.trim();
-      const bundleImg = uploadedBundleDataUrl || document.getElementById('brandBundleImageUrl').value.trim();
+      const heroRaw = document.getElementById('brandHeroImageUrl').value.trim();
+      const bundleRaw = document.getElementById('brandBundleImageUrl').value.trim();
+      if ((heroRaw && !uploadedHeroDataUrl && !safeHttpsUrl(heroRaw)) || (bundleRaw && !uploadedBundleDataUrl && !safeHttpsUrl(bundleRaw))) {
+        showToast('رابط الصورة لازم يبلش بـ https://');
+        return;
+      }
+      const heroImg = safeImageSrc(uploadedHeroDataUrl) || safeHttpsUrl(heroRaw);
+      const bundleImg = safeImageSrc(uploadedBundleDataUrl) || safeHttpsUrl(bundleRaw);
 
       const updates = {
         storeName: document.getElementById('brandStoreName').value.trim(),
@@ -4631,7 +5067,7 @@
       document.getElementById('adminCategoriesTags').innerHTML = cats.map((cat, idx) => `
         <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black">
           <span>${escapeHtml(cat)}</span>
-          <button type="button" onclick="removeStoreCategory(${idx})" class="text-rose-500 hover:text-rose-600 font-black cursor-pointer" title="حذف القسم">✕</button>
+          <button type="button" data-action="remove-category" data-idx="${idx}" class="text-rose-500 hover:text-rose-600 font-black cursor-pointer" title="حذف القسم">✕</button>
         </span>
       `).join('');
 
@@ -4660,7 +5096,7 @@
             <div class="font-black">${escapeHtml(r.name)} <span class="text-slate-400 font-normal">(${escapeHtml(r.location)})</span></div>
             <p class="text-slate-500 dark:text-slate-300">"${escapeHtml(r.text)}"</p>
           </div>
-          <button type="button" onclick="removeStoreReview(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-black cursor-pointer shrink-0">حذف</button>
+          <button type="button" data-action="remove-review" data-idx="${idx}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-black cursor-pointer shrink-0">حذف</button>
         </div>
       `).join('');
 
@@ -4672,7 +5108,7 @@
             <div class="font-black">${escapeHtml(f.q)}</div>
             <p class="text-slate-500 dark:text-slate-300">${escapeHtml(f.a)}</p>
           </div>
-          <button type="button" onclick="removeStoreFaq(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-black cursor-pointer shrink-0">حذف</button>
+          <button type="button" data-action="remove-faq" data-idx="${idx}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-black cursor-pointer shrink-0">حذف</button>
         </div>
       `).join('');
     }
@@ -4699,9 +5135,13 @@
     }
 
     // Content tab: categories / reviews / FAQs
-    window.removeStoreCategory = (i) => { const a = cfgList('categories'); a.splice(i, 1); persistConfigUpdates({ categories: a }); };
-    window.removeStoreReview = (i) => { const a = cfgList('reviews'); a.splice(i, 1); persistConfigUpdates({ reviews: a }); };
-    window.removeStoreFaq = (i) => { const a = cfgList('faqs'); a.splice(i, 1); persistConfigUpdates({ faqs: a }); };
+    function removeFromConfigList(key, i) {
+      const a = cfgList(key);
+      i = Number(i);
+      if (!Number.isInteger(i) || i < 0 || i >= a.length) return;
+      a.splice(i, 1);
+      persistConfigUpdates({ [key]: a }).catch((err) => { console.error('Config save error:', err); showToast('ما زبط الحفظ'); });
+    }
     $('addCategoryBtn').addEventListener('click', async () => {
       const v = $('newCategoryInput').value.trim();
       if (!v) return;
@@ -4758,6 +5198,11 @@
     }
     $('adminPaymentsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const insta = $('payInstaUrl').value.trim(), tiktok = $('payTiktokUrl').value.trim();
+      if ((insta && !safeHttpsUrl(insta)) || (tiktok && !safeHttpsUrl(tiktok))) {
+        showToast('روابط إنستغرام وتيك توك لازم تبلش بـ https://');
+        return;
+      }
       await persistConfigUpdates({
         whatsappNumber: $('payWhatsapp').value.replace(/[^0-9]/g, ''),
         ammanFee: Number($('payAmmanFee').value) || 0,
@@ -4766,8 +5211,8 @@
         promoCode: $('payPromoCode').value.trim().toUpperCase(),
         promoPercent: Number($('payPromoPercent').value) || 0,
         promoActive: $('payPromoActive').checked,
-        instagramUrl: $('payInstaUrl').value.trim(),
-        tiktokUrl: $('payTiktokUrl').value.trim()
+        instagramUrl: safeHttpsUrl(insta),
+        tiktokUrl: safeHttpsUrl(tiktok)
       });
       showToast('تم حفظ إعدادات الدفع والتوصيل ✓');
     });
@@ -4775,6 +5220,7 @@
     // Security: change PIN
     $('adminPinChangeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (appState.authMode !== 'preview') return; // the PIN only exists in the offline preview
       const p1 = $('secNewPin').value.trim(), p2 = $('secConfirmPin').value.trim();
       if (p1.length < 4) { showToast('الرمز لازم يكون 4 خانات على الأقل'); return; }
       if (p1 !== p2) { showToast('الرمزان غير متطابقين'); return; }
@@ -4795,23 +5241,35 @@
     }
     $('exportBackupBtn').addEventListener('click', () => {
       const products = appState.products.map(({ docId, ...p }) => p);
-      saveBackupFile('wasleh-backup.json', JSON.stringify({ config: appState.config, products }, null, 2));
+      const { adminPin, ...config } = appState.config;
+      saveBackupFile('wasleh-backup.json', JSON.stringify({ config, products }, null, 2));
     });
     async function replaceProducts(list) {
       const live = appState.firebaseReady && appState.currentUser && db;
+      // Backup files are untrusted input: clean every product before saving it
+      list = list.slice(0, 500).map((p) => {
+        const { docId, ...clean } = sanitizeProduct(p || {}, '');
+        return clean;
+      });
       if (live) {
         for (const p of appState.products) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', p.docId));
         for (const p of list) await addDoc(getProductsColRef(), p);
       } else {
-        appState.products = list.map((p, i) => ({ docId: 'local_' + Date.now() + '_' + i, ...p }));
+        appState.products = list.map((p, i) => sanitizeProduct(p, 'local_' + Date.now() + '_' + i));
         renderAllBuyerUI(); renderAllAdminUI();
       }
     }
     $('importBackupFile').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;
       try {
+        if (f.size > 5 * 1024 * 1024) { showToast('الملف كبير كثير'); e.target.value = ''; return; }
         const data = JSON.parse(await f.text());
-        if (data.config) await persistConfigUpdates(data.config);
+        if (data.config && typeof data.config === 'object' && !Array.isArray(data.config)) {
+          const { adminPin, ...cfgFromFile } = data.config;
+          const known = {};
+          Object.keys(DEFAULT_CONFIG).forEach((k) => { if (k in cfgFromFile) known[k] = cfgFromFile[k]; });
+          await persistConfigUpdates(known);
+        }
         if (Array.isArray(data.products)) await replaceProducts(data.products);
         showToast('تم استيراد النسخة الاحتياطية ✓');
       } catch (err) { showToast('ملف غير صالح'); }
@@ -4912,7 +5370,7 @@
       const cfg = appState.config;
       listEl.innerHTML = orders.map((o) => {
         const items = (o.items || []).map((i) => `${escapeHtml(i.name)} × <span class="font-num">${Number(i.qty || 0)}</span>`).join('، ');
-        const wa = `https://wa.me/${encodeURIComponent(cfg.whatsappNumber || '')}?text=${encodeURIComponent(`مرحباً ${cfg.storeName || 'وصلة'}، بسأل عن طلبي رقم #${o.orderNumber}`)}`;
+        const wa = `https://wa.me/${digitsOnly(cfg.whatsappNumber)}?text=${encodeURIComponent(`مرحباً ${cfg.storeName || 'وصلة'}، بسأل عن طلبي رقم #${o.orderNumber}`)}`;
         return `
           <div class="glass-card rounded-2xl p-4 space-y-3.5 ${o.status === 'ملغي' ? 'opacity-70' : ''}">
             <div class="flex items-start justify-between gap-3">
@@ -4994,7 +5452,7 @@
           <div class="space-y-3 pt-3">
             <div>
               <label for="accPhone" class="block text-xs font-bold mb-1">رقم الهاتف (واتساب)</label>
-              <input id="accPhone" type="tel" inputmode="tel" placeholder="079XXXXXXX" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-base focus:outline-none focus:border-brand" />
+              <input id="accPhone" type="tel" inputmode="tel" maxlength="16" placeholder="079XXXXXXX" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-base focus:outline-none focus:border-brand" />
             </div>
             <div>
               <label for="accGov" class="block text-xs font-bold mb-1">المحافظة</label>
@@ -5004,7 +5462,7 @@
             </div>
             <div>
               <label for="accAddress" class="block text-xs font-bold mb-1">المنطقة / الجامعة / أقرب معلم</label>
-              <input id="accAddress" type="text" placeholder="مثال: البوابة الرئيسية - الجامعة الأردنية" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-base focus:outline-none focus:border-brand" />
+              <input id="accAddress" type="text" maxlength="150" placeholder="مثال: البوابة الرئيسية - الجامعة الأردنية" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-base focus:outline-none focus:border-brand" />
             </div>
             <button type="button" data-save-profile="1" class="w-full py-3 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer">حفظ المعلومات ✓</button>
           </div>
@@ -5020,6 +5478,10 @@
       if (!c) return;
       const data = { ...fields, email: c.email, updatedAtMs: Date.now() };
       if (!data.name) data.name = (appState.profile && appState.profile.name) || c.name || '';
+      data.name = str(data.name, 60);
+      if ('address' in data) data.address = str(data.address, 150);
+      if ('governorate' in data && !GOVERNORATES.includes(data.governorate)) data.governorate = 'عمّان';
+      if ('phone' in data) data.phone = data.phone ? normalizeJoPhone(data.phone) : '';
       if (appState.firebaseReady && db) {
         await setDoc(customerDocRef(c.uid), data, { merge: true });
       } else {
@@ -5074,8 +5536,9 @@
       if (t.closest('[data-close-account]')) { closeAccountDrawer(); return; }
       if (t.closest('[data-save-profile]')) {
         e.preventDefault();
-        const phone = document.getElementById('accPhone').value.trim();
-        if (phone && !/^0?7[789]\d{7}$/.test(phone.replace(/\s+/g, ''))) { showToast('رقم الهاتف لازم يكون مثل 079XXXXXXX'); return; }
+        const phoneRaw = document.getElementById('accPhone').value.trim();
+        const phone = phoneRaw ? normalizeJoPhone(phoneRaw) : '';
+        if (phoneRaw && !phone) { showToast('رقم الهاتف لازم يكون مثل 079XXXXXXX'); return; }
         try {
           await saveCustomerProfile({
             phone,
@@ -5116,6 +5579,7 @@
       const isAdminEmail = (e) => ADMIN_EMAILS.includes(String(e || '').toLowerCase());
       (appState.customers || []).forEach((c) => {
         if (isAdminEmail(c.email)) return;
+        if (!c.email) return; // guest "order throttle" docs (anonymous accounts), not real profiles
         map.set('u:' + c.docId, {
           key: 'u:' + c.docId, registered: true, name: c.name || '', email: c.email || '', phone: c.phone || '',
           governorate: c.governorate || '', address: c.address || '', joinedMs: c.createdAtMs || 0,
@@ -5204,14 +5668,16 @@
       const key = custEditKey;
       const c = key && findCustomer(key);
       if (!c) return;
-      const phone = document.getElementById('custEditPhone').value.trim();
-      if (phone && !/^0?7[789]\d{7}$/.test(phone.replace(/\s+/g, ''))) { showToast('رقم الهاتف لازم يكون مثل 079XXXXXXX'); return; }
+      const phoneRaw = document.getElementById('custEditPhone').value.trim();
+      const phone = phoneRaw ? normalizeJoPhone(phoneRaw) : '';
+      if (phoneRaw && !phone) { showToast('رقم الهاتف لازم يكون مثل 079XXXXXXX'); return; }
+      const gov = document.getElementById('custEditGov').value;
       const fields = {
-        name: document.getElementById('custEditName').value.trim(),
+        name: str(document.getElementById('custEditName').value.trim(), 60),
         phone,
-        governorate: document.getElementById('custEditGov').value,
-        address: document.getElementById('custEditAddress').value.trim(),
-        notes: document.getElementById('custEditNotes').value.trim()
+        governorate: GOVERNORATES.includes(gov) ? gov : '',
+        address: str(document.getElementById('custEditAddress').value.trim(), 150),
+        notes: str(document.getElementById('custEditNotes').value.trim(), 500)
       };
       const btn = document.getElementById('custEditSaveBtn');
       btn.disabled = true;
@@ -5370,7 +5836,7 @@
     document.getElementById('adminCustSort').addEventListener('change', (e) => { appState.custSort = e.target.value; renderAdminCustomersTab(); });
     document.getElementById('adminCustCopyBtn').addEventListener('click', async () => {
       const list = appState._custListForCopy || [];
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const esc = csvSafe; // blocks =HYPERLINK(...) style formula injection when pasted into Excel/Sheets
       const rows = [['الاسم', 'الهاتف', 'الإيميل', 'المحافظة', 'العنوان', 'نوع الحساب', 'عدد الطلبيات', 'المجموع', 'آخر طلب']]
         .concat(list.map((c) => [c.name, c.phone, c.email, c.governorate, c.address, c.registered ? 'Google' : 'زائر', c.orders, c.spent.toFixed(2), fmtDate(c.lastMs)]));
       const csv = rows.map((r) => r.map(esc).join(',')).join('\n');
@@ -5401,6 +5867,49 @@
       e.preventDefault();
       submitFormFromScript(el.form);
     }, true);
+
+    // ---------------- ONE DELEGATED HANDLER FOR ALL DYNAMIC BUTTONS ----------------
+    // No inline onclick="" anywhere: rendered HTML only carries data-* attributes (escaped),
+    // so data from Firestore can never become JavaScript.
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const id = el.dataset.id;
+      const idx = el.dataset.idx;
+      const delta = Number(el.dataset.delta);
+      switch (el.dataset.action) {
+        case 'faq-toggle': toggleFaqAccordion(el); break;
+        case 'select-category': selectBuyerCategoryByIndex(idx); break;
+        case 'wishlist-toggle': toggleWishlist(id); break;
+        case 'quick-view': openQuickView(id); break;
+        case 'add-to-cart': addProductToCart(id, undefined, 1); break;
+        case 'qv-variant': selectQvVariant(el, idx); break;
+        case 'qv-qty': changeQvQty(delta); break;
+        case 'qv-add': addFromQuickView(); break;
+        case 'cart-qty': updateCartItemQty(Number(idx), delta); break;
+        case 'cart-remove': removeCartItem(Number(idx)); break;
+        // admin-only actions (the Firestore rules refuse them for anyone else anyway)
+        case 'open-invoice': if (appState.adminUnlocked) openInvoice(id); break;
+        case 'delete-order': if (appState.adminUnlocked) requestDeleteOrder(id); break;
+        case 'open-admin-tab': if (appState.adminUnlocked) openAdminTab(el.dataset.tab); break;
+        case 'report-month': if (appState.adminUnlocked) selectReportMonth(el.dataset.month); break;
+        case 'stock-adjust': if (appState.adminUnlocked) adminAdjustStock(id, delta).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
+        case 'edit-product': if (appState.adminUnlocked) openEditProductModal(id); break;
+        case 'delete-product': if (appState.adminUnlocked) requestDeleteProduct(id); break;
+        case 'remove-category': if (appState.adminUnlocked) removeFromConfigList('categories', idx); break;
+        case 'remove-review': if (appState.adminUnlocked) removeFromConfigList('reviews', idx); break;
+        case 'remove-faq': if (appState.adminUnlocked) removeFromConfigList('faqs', idx); break;
+        default: break;
+      }
+    });
+    document.addEventListener('change', (e) => {
+      const el = e.target.closest('[data-change]');
+      if (!el || !appState.adminUnlocked) return;
+      if (el.dataset.change === 'order-status') updateOrderStatus(el.dataset.id, el.value);
+      else if (el.dataset.change === 'product-flag') {
+        adminToggleProductFlag(el.dataset.id, el.dataset.flag, el.checked).catch((err) => { console.error(err); showToast('ما زبط التعديل'); });
+      }
+    });
 
     // Bundle countdown (resets daily)
     function tickCountdown() {

@@ -1,0 +1,235 @@
+rules_version = '2';
+
+// =============================================================================
+//  Wasleh.jo — Firestore security rules
+//  Data lives under: artifacts/{appId}/public/data/...
+//    storeConfig/main          public read, admin write
+//    products/{id}             public read, admin write, buyers may only take
+//                              stock DOWN, inside the same write as their order
+//    orders/{id}               buyer creates (strictly validated), reads own;
+//                              admin reads / updates / deletes
+//    customers/{uid}           owner reads/updates own profile (limited fields);
+//                              also holds lastOrderAt/lastOrderId (order throttle)
+//    adminPrivate/{doc}        admin only (cost prices, customer edits)
+//  Anything else: denied.
+//
+//  Keep ADMIN_EMAILS in index.html in sync with isAdmin() below.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------- helpers
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+             'moh20260363@std.psut.edu.jo',
+             'aallosh12ali@gmail.com'
+           ];
+    }
+
+    // Only the store's real namespace may be used (stops attackers filling
+    // other artifacts/{x} paths with junk).
+    function validApp(appId) {
+      return appId == 'wasleh-jo-default';
+    }
+
+    function customerPath(appId, uid) {
+      return /databases/$(database)/documents/artifacts/$(appId)/public/data/customers/$(uid);
+    }
+    function orderPath(appId, orderId) {
+      return /databases/$(database)/documents/artifacts/$(appId)/public/data/orders/$(orderId);
+    }
+
+    function shortStr(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    // Minimum time between two orders from the same account (anonymous guests
+    // included). Every new order must bump customers/{uid}.lastOrderAt in the
+    // same write, so a script cannot fire orders in a tight loop.
+    function orderGap() {
+      return duration.value(60, 's');
+    }
+
+    // ------------------------------------------------------------------ store
+    match /artifacts/{appId}/public/data {
+
+      // ---------- store settings (public texts, prices, links)
+      match /storeConfig/{docId} {
+        allow read: if validApp(appId);
+        allow write: if validApp(appId) && isAdmin()
+          && !('adminPin' in request.resource.data);   // never store a PIN in a public doc
+      }
+
+      // ---------- admin-only data (cost prices, customer edits/deletions)
+      match /adminPrivate/{docId} {
+        allow read, write: if validApp(appId) && isAdmin();
+      }
+
+      // ---------- products
+      match /products/{productId} {
+        allow read: if validApp(appId);
+        allow create, delete: if validApp(appId) && isAdmin();
+        allow update: if validApp(appId) && (isAdmin() || buyerTakesStock(appId));
+      }
+
+      // A buyer may only lower `stock` by 1..10 (never below 0), and only in the
+      // same commit that creates their order (proved through customers/{uid}).
+      function buyerTakesStock(appId) {
+        let before = resource.data;
+        let after = request.resource.data;
+        let me = getAfter(customerPath(appId, request.auth.uid)).data;
+        return signedIn()
+          && after.diff(before).affectedKeys().hasOnly(['stock', 'lastOrderId'])
+          && before.stock is number
+          && after.stock is int
+          && after.stock >= 0
+          && before.stock - after.stock >= 1
+          && before.stock - after.stock <= 10
+          && after.lastOrderId is string
+          && me.lastOrderAt == request.time
+          && me.lastOrderId == after.lastOrderId;
+      }
+
+      // ---------- orders
+      match /orders/{orderId} {
+        allow get, list: if validApp(appId)
+          && (isAdmin() || (signedIn() && resource.data.uid == request.auth.uid));
+        allow create: if validApp(appId) && (isAdmin() || validNewOrder(appId, orderId));
+        allow update, delete: if validApp(appId) && isAdmin();
+      }
+
+      // Every required field is read below, so a missing field = error = denied.
+      // (Checks are written to be cheap: Firestore allows 1000 evaluated expressions per request.)
+      function validNewOrder(appId, orderId) {
+        let o = request.resource.data;
+        let me = getAfter(customerPath(appId, request.auth.uid)).data;
+        return o.keys().hasOnly([
+               'orderNumber', 'customerName', 'customerPhone', 'governorate', 'address',
+               'paymentMethod', 'items', 'productsTotal', 'shippingFee', 'grandTotal',
+               'status', 'createdAtMs', 'createdAtText', 'uid', 'customerEmail',
+               'isGuest', 'promoApplied'
+             ])
+          // who (unitCost / costLocked / stockRestored etc. are impossible thanks to hasOnly)
+          && o.uid == request.auth.uid
+          && o.isGuest == (request.auth.token.firebase.sign_in_provider == 'anonymous')
+          && (!('customerEmail' in o) || o.customerEmail == ''
+              || o.customerEmail == request.auth.token.email.lower())
+          // what the customer typed
+          && o.orderNumber.matches('^WSL-[A-Z0-9]{10}$')
+          && o.customerName.matches('^.{2,60}$')
+          && o.customerPhone.matches('^07[789][0-9]{7}$')
+          && o.governorate in ['عمّان', 'إربد', 'الزرقاء', 'البلقاء', 'مادبا', 'جرش',
+                               'عجلون', 'المفرق', 'الكرك', 'الطفيلة', 'معان', 'العقبة']
+          && o.address.matches('^.{3,150}$')
+          && o.paymentMethod == 'كاش عند الاستلام'
+          && (!('promoApplied' in o) || o.promoApplied is bool)
+          && (!('createdAtText' in o) || o.createdAtText.matches('^.{0,60}$'))
+          // items & money (the admin panel re-checks every price against the catalog)
+          && validItems(o.items)
+          && o.productsTotal >= 0 && o.productsTotal <= 5000
+          && o.shippingFee >= 0 && o.shippingFee <= 50
+          && o.grandTotal - o.productsTotal - o.shippingFee > -0.02
+          && o.grandTotal - o.productsTotal - o.shippingFee < 0.02
+          // state & time (createdAtMs within 5 minutes of the server clock)
+          && o.status == 'جديد'
+          && o.createdAtMs > request.time.toMillis() - 300000
+          && o.createdAtMs < request.time.toMillis() + 300000
+          // throttle: the same commit must record this order on customers/{uid}
+          && me.lastOrderAt == request.time
+          && me.lastOrderId == orderId;
+      }
+
+      // Kept lean on purpose: Firestore stops after 1000 evaluated expressions per request and
+      // this runs once per item, so an order holds at most 10 lines (each line 1..10 pieces).
+      // Comparing a non-number with > or < is an error = denied, so price needs no "is number".
+      function validItem(it) {
+        return it.keys().hasOnly(['docId', 'name', 'variant', 'qty', 'price'])
+          && it.qty is int && it.qty > 0 && it.qty < 11
+          && it.price > 0 && it.price <= 1000;
+      }
+      function itemAt(items, i) {
+        return items.size() <= i || validItem(items[i]);
+      }
+      function validItems(items) {
+        return items is list && items.size() >= 1 && items.size() <= 10
+          && itemAt(items, 0) && itemAt(items, 1) && itemAt(items, 2) && itemAt(items, 3) && itemAt(items, 4)
+          && itemAt(items, 5) && itemAt(items, 6) && itemAt(items, 7) && itemAt(items, 8) && itemAt(items, 9);
+      }
+
+      // ---------- customers (one doc per account; uid = doc id)
+      match /customers/{uid} {
+        allow get: if validApp(appId) && (isAdmin() || (signedIn() && request.auth.uid == uid));
+        allow list: if validApp(appId) && isAdmin();
+        allow create: if validApp(appId) && (isAdmin() || (
+          signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(customerFields())
+          && validCustomer(request.resource.data, request.resource.data.keys())
+          && throttleOkOnCreate(appId)
+        ));
+        allow update: if validApp(appId) && (isAdmin() || (
+          signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(customerFields())
+          && validCustomer(request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
+          && throttleOkOnUpdate(appId)
+        ));
+        allow delete: if validApp(appId) && isAdmin();
+      }
+
+      function customerFields() {
+        return ['name', 'email', 'photoURL', 'phone', 'governorate', 'address',
+                'createdAtMs', 'lastLoginAtMs', 'updatedAtMs', 'lastOrderAtMs',
+                'lastOrderAt', 'lastOrderId'];
+      }
+
+      // `changed` = the keys being written; only those are checked, so old docs
+      // with legacy fields can still be updated.
+      function validCustomer(d, changed) {
+        return (!('name' in changed) || shortStr(d.name, 60))
+          && (!('email' in changed) || d.email == ''
+              || (request.auth.token.email != null && d.email == request.auth.token.email.lower()))
+          && (!('photoURL' in changed) || (shortStr(d.photoURL, 500)
+              && (d.photoURL == '' || d.photoURL.matches('^https://.*'))))
+          && (!('phone' in changed) || d.phone == '' || (d.phone is string && d.phone.matches('^07[789][0-9]{7}$')))
+          && (!('governorate' in changed) || shortStr(d.governorate, 20))
+          && (!('address' in changed) || shortStr(d.address, 150))
+          && (!('createdAtMs' in changed) || d.createdAtMs is number)
+          && (!('lastLoginAtMs' in changed) || d.lastLoginAtMs is number)
+          && (!('updatedAtMs' in changed) || d.updatedAtMs is number)
+          && (!('lastOrderAtMs' in changed) || d.lastOrderAtMs is number);
+      }
+
+      // lastOrderAt / lastOrderId may only move together, to "now", pointing at
+      // an order created in this very commit, and at most once per orderGap().
+      function throttleWriteOk(appId) {
+        let d = request.resource.data;
+        return d.lastOrderAt == request.time
+          && d.lastOrderId is string && d.lastOrderId.size() >= 1 && d.lastOrderId.size() <= 40
+          && !exists(orderPath(appId, d.lastOrderId))
+          && existsAfter(orderPath(appId, d.lastOrderId));
+      }
+      function throttleOkOnCreate(appId) {
+        let d = request.resource.data;
+        return !('lastOrderAt' in d || 'lastOrderId' in d) || throttleWriteOk(appId);
+      }
+      function throttleOkOnUpdate(appId) {
+        let before = resource.data;
+        return !request.resource.data.diff(before).affectedKeys().hasAny(['lastOrderAt', 'lastOrderId'])
+          || (throttleWriteOk(appId)
+              && (!('lastOrderAt' in before) || before.lastOrderAt + orderGap() <= request.time));
+      }
+    }
+
+    // Everything not matched above is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
