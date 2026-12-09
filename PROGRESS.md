@@ -2,8 +2,8 @@
 
 Order of work: 7 → 3 → 2 → 6 → 1 → 4 → 5. Step 0 (`firebase.json` + `deploy-rules.yml`) is done and the deploy works.
 
-- [x] 7. "السعر قبل الخصم": an on/off checkbox in the product editor ("إظهار السعر القديم ونسبة الخصم"). When on, the old price shows struck through with the discount % (e.g. -20%) on the card, in the product details and in the admin list. Old products keep showing it as before. No rules change.
-- [ ] 3. "تعديل" button: order, stock and product fields are read-only until you press it, then "حفظ" / "إلغاء".
+- [x] 7. "السعر قبل الخصم": an on/off checkbox in the product editor ("إظهار الخصم (-%)"). When on, the old price shows struck through with the discount % (e.g. -20%) on the card, in the product details and in the admin list. Old products keep showing it as before. No rules change.
+- [x] 3. "تعديل" button: the product editor opens locked (🔒), and "تعديل" unlocks it and shows "حفظ" / "إلغاء" ("إلغاء" restores the saved values). In the product list, the quantity is read-only with a "تعديل" button; the -/+ only change a draft, "حفظ" writes it (as a difference, so orders that came in meanwhile are not lost), and "إلغاء" drops it. The order price fields get the same lock in feature 2. No rules change.
 - [ ] 2. Admin control of order price, shipping and discount (amount or %), keeping the original total, shown in the invoice and the reports.
 - [ ] 6. Separate "المخزون" tab and colors (quantity per color, "نفد", the color goes into the order and comes back on cancel).
 - [ ] 1. Star ratings (Google customers, one per product, "✓ اشترى المنتج", admin can hide or delete, "إظهار بآراء الزبائن").

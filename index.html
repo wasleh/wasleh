@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-+MH3nr32U/3FIAVGjpRT3BA/VEZEHJz6WC3H7+zqU1U=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-y9HAcjQre6rWjSz3BG3eTItGYNwYmdDXmnGAPZJ8hxo=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1636,6 +1636,12 @@
 
       <h3 id="productEditorTitle" class="text-xl font-black mb-5">إضافة منتج جديد 🏷️</h3>
 
+      <!-- Edit lock: fields are read-only until "تعديل" is pressed -->
+      <div id="prodEditLockBar" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3">
+        <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">🔒 الحقول مقفلة. اضغط "تعديل" عشان تغيّر.</span>
+        <button id="prodEditUnlockBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black cursor-pointer shrink-0">تعديل ✏️</button>
+      </div>
+
       <form id="productEditorForm" class="space-y-4">
         <input type="hidden" id="editProdDocId" value="" />
 
@@ -1671,7 +1677,7 @@
             <input id="editProdOldPrice" type="number" step="0.1" min="0" placeholder="16.0" class="font-num w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
             <label class="mt-1.5 flex items-center gap-1.5 text-[11px] font-extrabold cursor-pointer">
               <input id="editProdShowOldPrice" type="checkbox" checked class="w-4 h-4 accent-brand cursor-pointer" />
-              <span>إظهار السعر القديم ونسبة الخصم</span>
+              <span>إظهار الخصم (-%)</span>
             </label>
           </div>
           <div>
@@ -1720,9 +1726,14 @@
           </label>
         </div>
 
-        <button type="submit" class="w-full py-4 rounded-2xl brand-gradient-bg hover:brightness-110 text-white font-black text-base shadow-brandGlow cursor-pointer">
-          حفظ المنتج في المتجر ✓
-        </button>
+        <div id="prodEditActions" class="flex gap-2.5">
+          <button id="prodEditSaveBtn" type="submit" class="flex-1 py-4 rounded-2xl brand-gradient-bg hover:brightness-110 text-white font-black text-base shadow-brandGlow cursor-pointer">
+            حفظ ✓
+          </button>
+          <button id="prodEditCancelBtn" type="button" class="hidden px-6 py-4 rounded-2xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 font-black text-base cursor-pointer">
+            إلغاء
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -2067,6 +2078,7 @@
       search: '',
       sort: 'featured',
       adminProdSearch: '',
+      stockDraft: {},
       cart: [],
       wishlist: [],
       appliedPromo: false,
@@ -4673,12 +4685,8 @@
             </div>
 
             <div class="pt-3 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
-              <!-- Stock Stepper -->
-              <div class="flex items-center gap-1 bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 rounded-xl p-1">
-                <button type="button" data-action="stock-adjust" data-id="${pid}" data-delta="-1" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-rose-500 hover:text-white font-black cursor-pointer">-</button>
-                <span class="font-num w-10 text-center font-black text-sm ${stock === 0 ? 'text-rose-500' : stock <= 4 ? 'text-amber-500' : ''}">${stock}</span>
-                <button type="button" data-action="stock-adjust" data-id="${pid}" data-delta="1" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-brand hover:text-white font-black cursor-pointer">+</button>
-              </div>
+              <!-- Stock: read-only until "تعديل" -->
+              ${stockEditorHtml(p)}
 
               <!-- Show Stock Switch -->
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -4719,18 +4727,64 @@
       }).join('');
     }
 
-    async function adminAdjustStock(docId, delta) {
+    // ---- Stock edit lock: the -/+ only change a draft; "حفظ" writes it, "إلغاء" drops it ----
+    function stockEditorHtml(p) {
+      const pid = escapeHtml(p.docId);
+      const stock = Number(p.stock || 0);
+      const draft = appState.stockDraft[p.docId];
+      const tone = (n) => (n === 0 ? 'text-rose-500' : n <= 4 ? 'text-amber-500' : '');
+      if (draft === undefined) {
+        return `<div class="flex items-center gap-1.5 bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 rounded-xl p-1">
+          <span class="text-[11px] font-extrabold px-1.5">الكمية</span>
+          <span class="font-num min-w-[2.5rem] text-center font-black text-sm ${tone(stock)}">${stock}</span>
+          <button type="button" data-action="stock-edit" data-id="${pid}" class="px-2.5 h-8 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-[11px] font-black cursor-pointer">تعديل</button>
+        </div>`;
+      }
+      return `<div class="flex items-center gap-1 bg-slate-100 dark:bg-obsidian border border-indigo-500/50 rounded-xl p-1">
+          <button type="button" data-action="stock-adjust" data-id="${pid}" data-delta="-1" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-rose-500 hover:text-white font-black cursor-pointer">-</button>
+          <span class="font-num w-10 text-center font-black text-sm ${tone(draft)}">${draft}</span>
+          <button type="button" data-action="stock-adjust" data-id="${pid}" data-delta="1" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-brand hover:text-white font-black cursor-pointer">+</button>
+          <button type="button" data-action="stock-save" data-id="${pid}" class="px-2.5 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-black cursor-pointer">حفظ</button>
+          <button type="button" data-action="stock-cancel" data-id="${pid}" class="px-2.5 h-8 rounded-lg bg-white dark:bg-surface text-[11px] font-black cursor-pointer">إلغاء</button>
+        </div>`;
+    }
+
+    function stockEditStart(docId) {
       const p = appState.products.find((x) => x.docId === docId);
       if (!p) return;
-      delta = delta > 0 ? 1 : -1;
-      const newStock = Math.max(0, Number(p.stock || 0) + delta);
+      appState.stockDraft[docId] = Math.max(0, Number(p.stock || 0));
+      renderAdminProductsTab();
+    }
+    function stockEditCancel(docId) {
+      delete appState.stockDraft[docId];
+      renderAdminProductsTab();
+    }
+    function adminAdjustStock(docId, delta) {
+      if (appState.stockDraft[docId] === undefined) return; // locked: nothing changes
+      appState.stockDraft[docId] = Math.min(100000, Math.max(0, appState.stockDraft[docId] + (delta > 0 ? 1 : -1)));
+      renderAdminProductsTab();
+    }
+    async function stockEditSave(docId) {
+      const p = appState.products.find((x) => x.docId === docId);
+      const draft = appState.stockDraft[docId];
+      if (!p || draft === undefined) return;
+      // Apply the change as a difference, so orders that came in meanwhile are not overwritten
+      const diff = draft - Math.max(0, Number(p.stock || 0));
       if (appState.firebaseReady && appState.currentUser && db) {
-        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', docId), { stock: newStock });
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'products', docId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) throw new Error('product missing');
+          const cur = Math.max(0, Number(snap.data().stock) || 0);
+          tx.update(ref, { stock: Math.max(0, cur + diff) });
+        });
       } else {
-        p.stock = newStock;
-        renderAdminProductsTab();
+        p.stock = Math.max(0, Number(p.stock || 0) + diff);
         renderBuyerProducts();
       }
+      delete appState.stockDraft[docId];
+      renderAdminProductsTab();
+      showToast('تم حفظ الكمية ✓');
     }
 
     async function adminToggleProductFlag(docId, field, value) {
@@ -4849,6 +4903,7 @@
       document.getElementById('editProdShowStock').checked = true;
       document.getElementById('editProdShowOldPrice').checked = true;
       document.getElementById('editProdVisible').checked = true;
+      setProductEditorLocked(false, true);
       uploadedProdDataUrl = '';
       document.getElementById('editProdImagePreviewWrap').classList.add('hidden');
       const modal = document.getElementById('productEditorModal');
@@ -4890,10 +4945,30 @@
         }
       }
 
+      setProductEditorLocked(true);
       const modal = document.getElementById('productEditorModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
+
+    // Product editor lock: an existing product opens read-only; "تعديل" unlocks, "إلغاء" restores the saved values
+    let productEditorLocked = false;
+    function setProductEditorLocked(locked, isNew = false) {
+      productEditorLocked = locked;
+      const form = document.getElementById('productEditorForm');
+      form.querySelectorAll('input:not([type="hidden"]), select, textarea, #clearProdImageBtn').forEach((el) => { el.disabled = locked; });
+      const photoLabel = document.getElementById('editProdPhotoFile').closest('label');
+      if (photoLabel) photoLabel.classList.toggle('pointer-events-none', locked);
+      form.classList.toggle('opacity-70', locked);
+      document.getElementById('prodEditLockBar').classList.toggle('hidden', !locked);
+      document.getElementById('prodEditActions').classList.toggle('hidden', locked);
+      document.getElementById('prodEditCancelBtn').classList.toggle('hidden', isNew);
+    }
+    document.getElementById('prodEditUnlockBtn').addEventListener('click', () => setProductEditorLocked(false));
+    document.getElementById('prodEditCancelBtn').addEventListener('click', () => {
+      const docId = document.getElementById('editProdDocId').value.trim();
+      if (docId) openEditProductModal(docId); // reload the saved values and lock again
+    });
 
     document.getElementById('closeProductEditorBtn').addEventListener('click', () => {
       document.getElementById('productEditorModal').classList.add('hidden');
@@ -4902,6 +4977,7 @@
 
     document.getElementById('productEditorForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (productEditorLocked) return;
       const docId = document.getElementById('editProdDocId').value.trim();
       const manualRaw = document.getElementById('editProdImageUrl').value.trim();
       const manualUrl = safeHttpsUrl(manualRaw);
@@ -5911,7 +5987,10 @@
         case 'delete-order': if (appState.adminUnlocked) requestDeleteOrder(id); break;
         case 'open-admin-tab': if (appState.adminUnlocked) openAdminTab(el.dataset.tab); break;
         case 'report-month': if (appState.adminUnlocked) selectReportMonth(el.dataset.month); break;
-        case 'stock-adjust': if (appState.adminUnlocked) adminAdjustStock(id, delta).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
+        case 'stock-adjust': if (appState.adminUnlocked) adminAdjustStock(id, delta); break;
+        case 'stock-edit': if (appState.adminUnlocked) stockEditStart(id); break;
+        case 'stock-cancel': if (appState.adminUnlocked) stockEditCancel(id); break;
+        case 'stock-save': if (appState.adminUnlocked) stockEditSave(id).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
         case 'edit-product': if (appState.adminUnlocked) openEditProductModal(id); break;
         case 'delete-product': if (appState.adminUnlocked) requestDeleteProduct(id); break;
         case 'remove-category': if (appState.adminUnlocked) removeFromConfigList('categories', idx); break;
