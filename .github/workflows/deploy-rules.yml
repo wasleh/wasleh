@@ -1,0 +1,19 @@
+name: Deploy Firestore rules
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, firebase.json, .github/workflows/deploy-rules.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1074237511921/locations/global/workloadIdentityPools/github/providers/wasleh-repo
+          service_account: rules-deployer@wasleh-37af8.iam.gserviceaccount.com
+      - run: npx -y firebase-tools@13 deploy --only firestore:rules --project wasleh-37af8 --non-interactive
