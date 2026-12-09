@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-6EuZQnZLJu8zvlhq7jg6tEfuCIktCdrvsF4uEoXuIbw=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-6EuZQnZLJu8zvlhq7jg6tEfuCIktCdrvsF4uEoXuIbw=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -18,8 +18,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     // language chosen before: set the direction now so the page doesn't jump (feature 4)
     try {
@@ -29,29 +27,6 @@
         setTimeout(function () { h.classList.remove('i18n-pending'); }, 2500);
       }
     } catch (e) { /* storage blocked */ }
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            cairo: ['Cairo', 'sans-serif'],
-            num: ['Space Grotesk', 'Cairo', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#090D16',
-            surface: '#111827',
-            surfaceLight: '#1E293B',
-            brand: 'rgb(var(--brand-rgb) / <alpha-value>)',
-            brandBright: 'rgb(var(--brand-bright-rgb) / <alpha-value>)',
-            indigoTech: '#6366F1',
-          },
-          boxShadow: {
-            brandGlow: '0 0 28px -5px rgba(var(--brand-rgb), 0.42)',
-            indigoGlow: '0 0 28px -5px rgba(99, 102, 241, 0.35)',
-          }
-        }
-      }
-    };
   </script>
 
   <style>
@@ -141,6 +116,8 @@
       #invoiceSheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
+  <!-- Tailwind: styles.css is built from this file by tools/build-css.mjs (no CDN) -->
+  <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-brand selection:text-white">

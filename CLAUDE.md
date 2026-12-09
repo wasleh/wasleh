@@ -5,11 +5,12 @@ The owner speaks **Jordanian Arabic**. Reply to them in Jordanian Arabic and kee
 
 ## Project layout
 - `index.html` holds the whole site (store, customer account and admin panel) in one file.
-  - Tailwind comes from a CDN. Fonts are Cairo and Space Grotesk.
+  - Tailwind is a built file, `styles.css` (no CDN). It holds only the classes written in `index.html`, so never build a class name from pieces in JS; write it in full or add it to the safelist in `tools/tailwind.config.cjs`. Fonts are Cairo and Space Grotesk.
   - Firebase v10.12.2 loads with a dynamic `import()` from gstatic, inside try/catch. If it fails, the site goes into **preview mode** with demo data.
 - `firestore.rules` is the real protection. Anything checked only in the UI is cosmetic.
 - `tools/update-csp.mjs` updates the script hashes in the Content-Security-Policy.
-- `.github/workflows/csp-hash.yml` runs that tool automatically on every push to `main`.
+- `tools/package.json` + `tools/tailwind.config.cjs` + `tools/tailwind.css` rebuild `styles.css`: `cd tools && npm ci && npm run build:css`.
+- `.github/workflows/csp-hash.yml` runs on every push to `main` that touches `index.html`: it rebuilds `styles.css` and updates the CSP hashes, and commits them.
 - `SECURITY.md` explains the protections and the manual steps.
 
 ## Hosting

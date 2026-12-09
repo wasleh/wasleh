@@ -1,0 +1,12 @@
+{
+  "name": "wasleh-tools",
+  "private": true,
+  "description": "Builds styles.css (Tailwind) from index.html. Run from tools/: npm ci && npm run build:css",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.cjs -i tailwind.css -o ../styles.css --minify"
+  },
+  "devDependencies": {
+    "autoprefixer": "10.4.20",
+    "tailwindcss": "3.4.17"
+  }
+}

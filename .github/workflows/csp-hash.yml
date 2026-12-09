@@ -1,12 +1,18 @@
-# Keeps the Content-Security-Policy hashes in index.html in sync with its inline scripts.
-# If you edit index.html (even from the GitHub website) and forget to update the hashes,
+# Keeps the Content-Security-Policy hashes in index.html in sync with its inline scripts,
+# and rebuilds styles.css (Tailwind) from the classes used in index.html.
+# If you edit index.html (even from the GitHub website) and forget to update them,
 # this job fixes them and commits the result, so the live site does not break.
-name: Update CSP hashes
+name: Update CSP hashes and styles.css
 
 on:
   push:
     branches: [main]
-    paths: [index.html]
+    paths:
+      - index.html
+      - tools/tailwind.config.cjs
+      - tools/tailwind.css
+      - tools/package.json
+      - tools/package-lock.json
   workflow_dispatch:
 
 permissions:
@@ -20,15 +26,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Rebuild styles.css
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:css
       - name: Recompute hashes
         run: node tools/update-csp.mjs
       - name: Commit if changed
         run: |
-          if git diff --quiet index.html; then
-            echo "CSP already up to date"
+          if git diff --quiet -- index.html styles.css; then
+            echo "CSP and styles.css already up to date"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -am "Update CSP script hashes"
+            git add index.html styles.css
+            git commit -m "Update CSP script hashes / rebuild styles.css"
             git push
           fi
