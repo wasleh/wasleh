@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-y9HAcjQre6rWjSz3BG3eTItGYNwYmdDXmnGAPZJ8hxo=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-YOYKJbk5B/b0QMpjOdyQLOW9DanEN9pWfXaBs1i/B18=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1762,6 +1762,48 @@
     </div>
   </div>
 
+  <!-- 7b. ADMIN: ORDER PRICE / SHIPPING / DISCOUNT EDITOR -->
+  <div id="orderPriceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/15 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 relative shadow-2xl">
+      <button id="closeOrderPriceBtn" type="button" class="absolute top-4 left-4 p-2 rounded-xl bg-slate-100 dark:bg-obsidian cursor-pointer">✕</button>
+      <h3 class="text-lg font-black mb-4">سعر الطلب <span id="opOrderNumber" class="font-num text-brand dark:text-brandBright"></span></h3>
+
+      <div id="opLockBar" class="mb-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3">
+        <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">🔒 الأسعار مقفلة. اضغط "تعديل" عشان تغيّر.</span>
+        <button id="opUnlockBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black cursor-pointer shrink-0">تعديل ✏️</button>
+      </div>
+
+      <form id="orderPriceForm" class="space-y-4">
+        <div>
+          <div class="text-xs font-extrabold mb-2">سعر القطعة لكل منتج (د.أ)</div>
+          <div id="opItems" class="space-y-2"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class="block text-xs font-extrabold mb-1.5">التوصيل (د.أ)</span>
+            <input id="opShipping" type="number" step="0.01" min="0" max="100" inputmode="decimal" class="font-num w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+          </label>
+          <div>
+            <span class="block text-xs font-extrabold mb-1.5">الخصم</span>
+            <div class="flex gap-1.5">
+              <select id="opDiscountType" class="px-2 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand">
+                <option value="none">بدون</option>
+                <option value="amount">مبلغ د.أ</option>
+                <option value="percent">نسبة %</option>
+              </select>
+              <input id="opDiscountValue" type="number" step="0.01" min="0" inputmode="decimal" class="font-num min-w-0 flex-1 px-3 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+            </div>
+          </div>
+        </div>
+        <div id="opSummary" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian text-sm space-y-1"></div>
+        <div id="opActions" class="hidden flex gap-2.5">
+          <button id="opSaveBtn" type="submit" class="flex-1 py-3.5 rounded-2xl brand-gradient-bg hover:brightness-110 text-white font-black cursor-pointer">حفظ ✓</button>
+          <button id="opCancelBtn" type="button" class="px-6 py-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 font-black cursor-pointer">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 8. ADMIN: EDIT CUSTOMER MODAL -->
   <div id="customerEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/15 rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 relative shadow-2xl">
@@ -2250,8 +2292,31 @@
         items: Array.isArray(o.items) ? o.items.slice(0, 50).map(sanitizeOrderItem) : [],
         ...(o.productsTotal === undefined ? {} : { productsTotal: num(o.productsTotal) }),
         shippingFee: num(o.shippingFee),
-        grandTotal: num(o.grandTotal)
+        grandTotal: num(o.grandTotal),
+        adminPricing: sanitizeAdminPricing(o.adminPricing),
+        originalTotals: o.originalTotals && typeof o.originalTotals === 'object'
+          ? { productsTotal: num(o.originalTotals.productsTotal), shippingFee: num(o.originalTotals.shippingFee), grandTotal: num(o.originalTotals.grandTotal) }
+          : null
       };
+    }
+    // Price edits the admin made on an order (item prices, shipping, discount). null = never edited.
+    function sanitizeAdminPricing(a) {
+      if (!a || typeof a !== 'object') return null;
+      const type = ['amount', 'percent'].includes(a.discountType) ? a.discountType : 'none';
+      return {
+        itemPrices: Array.isArray(a.itemPrices) ? a.itemPrices.slice(0, 50).map((x) => Math.max(0, num(x))) : [],
+        discountType: type,
+        discountValue: Math.max(0, num(a.discountValue)),
+        discountAmount: Math.max(0, num(a.discountAmount)),
+        editedAtMs: num(a.editedAtMs)
+      };
+    }
+    // The price the order charges for one piece of line idx: the admin's price if set, else the customer's.
+    function orderUnitPrice(ord, idx) {
+      const ap = ord.adminPricing;
+      const items = Array.isArray(ord.items) ? ord.items : [];
+      if (ap && ap.itemPrices[idx] !== undefined) return ap.itemPrices[idx];
+      return num(items[idx] && items[idx].price);
     }
     function sanitizeCustomer(c, docId) {
       return {
@@ -3849,12 +3914,20 @@
 
         const itemsHtml = (ord.items || []).map((i, idx) => {
           const bad = check.badItems.includes(idx);
+          const unit = orderUnitPrice(ord, idx);
+          const changed = Math.abs(unit - Number(i.price)) > 0.004;
           return `
           <div class="flex items-center justify-between text-xs py-1 border-b border-slate-200/60 dark:border-white/5 last:border-0 ${bad ? 'text-rose-500' : ''}">
             <span class="font-bold">${escapeHtml(i.name)} <span class="text-slate-400">(${escapeHtml(i.variant)})</span>${bad ? ' ⚠️' : ''}</span>
-            <span class="font-num font-black">×${Number(i.qty)} — ${(Number(i.price) * Number(i.qty)).toFixed(2)} د.أ</span>
+            <span class="font-num font-black">×${Number(i.qty)} — ${changed ? `<span class="line-through text-slate-400 font-bold">${(Number(i.price) * Number(i.qty)).toFixed(2)}</span> ` : ''}${(unit * Number(i.qty)).toFixed(2)} د.أ</span>
           </div>`;
         }).join('');
+        const ap = ord.adminPricing;
+        const editedHtml = ord.originalTotals ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs font-bold text-indigo-600 dark:text-indigo-300">
+            <span>✏️ السعر معدّل من الإدارة${ap && ap.discountAmount > 0 ? ` — خصم <span class="font-num">${ap.discountType === 'percent' ? `${ap.discountValue}%` : `${ap.discountAmount.toFixed(2)} د.أ`}</span>` : ''}</span>
+            <span>الأصلي: <span class="font-num line-through">${Number(ord.originalTotals.grandTotal).toFixed(2)} د.أ</span></span>
+          </div>` : '';
 
         return `
           <div class="glass-card rounded-3xl p-5 space-y-4 border ${check.mismatch ? 'border-rose-500 ring-2 ring-rose-500/60' : 'border-slate-200 dark:border-white/10'}">
@@ -3890,16 +3963,17 @@
             </div>
 
             ${renderOrderProfitStrip(ord)}
+            ${editedHtml}
 
             <div class="space-y-1">
               <div class="text-[11px] font-extrabold text-slate-400">القطع المطلوبة (شامل توصيل ${Number(ord.shippingFee || 0).toFixed(2)} د.أ):</div>
               ${itemsHtml}
             </div>
 
-            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
               <select
                 data-change="order-status" data-id="${oid}"
-                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black focus:outline-none focus:border-brand cursor-pointer"
+                class="flex-1 min-w-[8rem] px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black focus:outline-none focus:border-brand cursor-pointer"
               >
                 <option value="جديد" ${ord.status === 'جديد' ? 'selected' : ''}>🆕 جديد</option>
                 <option value="قيد التجهيز" ${ord.status === 'قيد التجهيز' ? 'selected' : ''}>📦 قيد التجهيز</option>
@@ -3914,6 +3988,14 @@
                 class="px-3.5 py-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
               >
                 فاتورة 🧾
+              </button>
+
+              <button
+                type="button"
+                data-action="order-price-edit" data-id="${oid}"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-white text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
+              >
+                السعر 💲
               </button>
 
               <button
@@ -3935,7 +4017,9 @@
     function verifyOrderPricing(ord) {
       const cfg = appState.config;
       const items = Array.isArray(ord.items) ? ord.items : [];
-      const result = { mismatch: false, unknown: false, badItems: [], expected: null, sent: num(ord.grandTotal), reasons: [] };
+      // Admin price edits are not a mismatch: check what the customer originally sent
+      const orig = ord.originalTotals || null;
+      const result = { mismatch: false, unknown: false, badItems: [], expected: null, sent: num(orig ? orig.grandTotal : ord.grandTotal), reasons: [] };
       if (items.length === 0) { result.mismatch = true; result.reasons.push('الطلب ما فيه منتجات'); return result; }
       let subtotal = 0;
       items.forEach((i, idx) => {
@@ -3973,7 +4057,7 @@
       if (!matchesTotal) {
         result.reasons.push(`المجموع اللي بعته الزبون ${result.sent.toFixed(2)} د.أ، والمفروض ${candidates.map((t) => t.toFixed(2)).join(' أو ')} د.أ`);
       }
-      if (Math.abs(num(ord.productsTotal, 0) + num(ord.shippingFee) - result.sent) > 0.05) {
+      if (Math.abs(num(orig ? orig.productsTotal : ord.productsTotal, 0) + num(orig ? orig.shippingFee : ord.shippingFee) - result.sent) > 0.05) {
         result.reasons.push('مجموع المنتجات + التوصيل ما بيساوي الإجمالي');
       }
       result.mismatch = result.reasons.length > 0;
@@ -4066,9 +4150,11 @@
       if (!ord) return;
       const cfg = appState.config;
       const items = Array.isArray(ord.items) ? ord.items : [];
-      const itemsSubtotal = items.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0);
+      const itemsSubtotal = items.reduce((s, i, idx) => s + orderUnitPrice(ord, idx) * Number(i.qty || 0), 0);
       const productsTotal = ord.productsTotal !== undefined ? Number(ord.productsTotal) : itemsSubtotal;
       const discount = Math.max(0, itemsSubtotal - productsTotal);
+      const ap = ord.adminPricing;
+      const discountLabel = ap && ap.discountType === 'percent' && ap.discountAmount > 0 ? `الخصم (${ap.discountValue}%)` : 'الخصم';
       const shipping = Number(ord.shippingFee || 0);
       const grand = ord.grandTotal !== undefined ? Number(ord.grandTotal) : productsTotal + shipping;
       const jd = (n) => `${Number(n).toFixed(2)} د.أ`;
@@ -4079,8 +4165,8 @@
           <td class="num">${idx + 1}</td>
           <td><div style="font-weight:700">${escapeHtml(i.name)}</div><div style="font-size:11px;color:#64748b">${escapeHtml(i.variant || '')}</div></td>
           <td class="num" style="text-align:center">${Number(i.qty || 0)}</td>
-          <td class="num">${jd(i.price)}</td>
-          <td class="num">${jd(Number(i.price || 0) * Number(i.qty || 0))}</td>
+          <td class="num">${jd(orderUnitPrice(ord, idx))}</td>
+          <td class="num">${jd(orderUnitPrice(ord, idx) * Number(i.qty || 0))}</td>
         </tr>`).join('');
 
       document.getElementById('invoiceSheet').innerHTML = `
@@ -4109,7 +4195,7 @@
         </table>
         <div style="margin-top:14px;margin-inline-start:auto;max-width:260px;font-size:13px">
           <div style="display:flex;justify-content:space-between;padding:3px 0"><span>المجموع الفرعي</span><span class="num">${jd(itemsSubtotal)}</span></div>
-          ${discount > 0.004 ? `<div style="display:flex;justify-content:space-between;padding:3px 0;color:#059669"><span>الخصم</span><span class="num">-${jd(discount)}</span></div>` : ''}
+          ${discount > 0.004 ? `<div style="display:flex;justify-content:space-between;padding:3px 0;color:#059669"><span>${discountLabel}</span><span class="num">-${jd(discount)}</span></div>` : ''}
           <div style="display:flex;justify-content:space-between;padding:3px 0"><span>التوصيل</span><span class="num">${shipping === 0 ? 'مجاني' : jd(shipping)}</span></div>
           <div style="display:flex;justify-content:space-between;padding:8px 0 0;margin-top:4px;border-top:2px solid #0f172a;font-size:16px;font-weight:900"><span>الإجمالي المطلوب</span><span class="num">${jd(grand)}</span></div>
         </div>
@@ -4121,6 +4207,140 @@
       m.classList.remove('hidden');
       m.classList.add('flex');
     }
+
+    // ---------------- ADMIN: ORDER PRICE / SHIPPING / DISCOUNT ----------------
+    // Item prices the customer sent stay in items[].price (so the price check still works);
+    // the admin's prices go to adminPricing, and the totals the first time are kept in originalTotals.
+    let opDocId = null;
+    let opLocked = true;
+    const r2 = (n) => Math.round(n * 100) / 100;
+
+    function opValues() {
+      const ord = appState.orders.find((o) => o.docId === opDocId);
+      if (!ord) return null;
+      const items = Array.isArray(ord.items) ? ord.items : [];
+      const prices = items.map((_, idx) => {
+        const el = document.querySelector(`#opItems input[data-op-idx="${idx}"]`);
+        return Math.max(0, num(el && el.value));
+      });
+      const subtotal = r2(items.reduce((s, i, idx) => s + prices[idx] * Number(i.qty || 0), 0));
+      const shipping = Math.max(0, num(document.getElementById('opShipping').value));
+      const type = document.getElementById('opDiscountType').value;
+      const value = Math.max(0, num(document.getElementById('opDiscountValue').value));
+      let discount = 0;
+      if (type === 'percent') discount = r2(subtotal * Math.min(100, value) / 100);
+      else if (type === 'amount') discount = r2(Math.min(subtotal, value));
+      const productsTotal = r2(Math.max(0, subtotal - discount));
+      return { ord, items, prices, subtotal, shipping, type, value, discount, productsTotal, grandTotal: r2(productsTotal + shipping) };
+    }
+
+    function opRenderSummary() {
+      const v = opValues();
+      if (!v) return;
+      const jd = (n) => `${Number(n).toFixed(2)} د.أ`;
+      const orig = v.ord.originalTotals || { grandTotal: v.ord.grandTotal };
+      const row = (label, val, cls = '') => `<div class="flex justify-between ${cls}"><span>${label}</span><span class="font-num font-bold">${val}</span></div>`;
+      document.getElementById('opSummary').innerHTML =
+        row('مجموع المنتجات', jd(v.subtotal)) +
+        (v.discount > 0 ? row(v.type === 'percent' ? `الخصم (${escapeHtml(String(Math.min(100, v.value)))}%)` : 'الخصم', '-' + jd(v.discount), 'text-emerald-600 dark:text-emerald-400') : '') +
+        row('التوصيل', v.shipping === 0 ? 'مجاني' : jd(v.shipping)) +
+        row('<b>الإجمالي الجديد</b>', `<b class="text-base">${jd(v.grandTotal)}</b>`, 'pt-1.5 mt-1 border-t border-slate-300 dark:border-white/15') +
+        row('الإجمالي الأصلي (من الزبون)', jd(orig.grandTotal), 'text-slate-400 text-xs');
+    }
+
+    function opSetLocked(locked) {
+      opLocked = locked;
+      const form = document.getElementById('orderPriceForm');
+      form.querySelectorAll('input, select').forEach((el) => { el.disabled = locked; });
+      document.getElementById('opLockBar').classList.toggle('hidden', !locked);
+      document.getElementById('opActions').classList.toggle('hidden', locked);
+    }
+
+    function openOrderPriceEditor(docId) {
+      const ord = appState.orders.find((o) => o.docId === docId);
+      if (!ord) return;
+      opDocId = docId;
+      const items = Array.isArray(ord.items) ? ord.items : [];
+      const ap = ord.adminPricing;
+      document.getElementById('opOrderNumber').textContent = '#' + ord.orderNumber;
+      document.getElementById('opItems').innerHTML = items.map((i, idx) => `
+        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10">
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-black truncate">${escapeHtml(i.name)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(i.variant || '')} — <span class="font-num">×${Number(i.qty || 0)}</span> — سعر الزبون <span class="font-num">${num(i.price).toFixed(2)}</span></div>
+          </div>
+          <input type="number" step="0.01" min="0" max="1000" inputmode="decimal" data-op-idx="${idx}" value="${orderUnitPrice(ord, idx)}"
+            class="font-num w-24 px-3 py-2 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+        </div>`).join('');
+      document.getElementById('opShipping').value = num(ord.shippingFee);
+      if (ap && ap.discountType !== 'none') {
+        document.getElementById('opDiscountType').value = ap.discountType;
+        document.getElementById('opDiscountValue').value = ap.discountValue;
+      } else {
+        // First edit: carry over any promo discount the order already has, so the total doesn't jump
+        const sub = items.reduce((s, i, idx) => s + orderUnitPrice(ord, idx) * Number(i.qty || 0), 0);
+        const existing = r2(Math.max(0, sub - num(ord.productsTotal, sub)));
+        document.getElementById('opDiscountType').value = existing > 0 ? 'amount' : 'none';
+        document.getElementById('opDiscountValue').value = existing > 0 ? existing : '';
+      }
+      opSetLocked(true);
+      opRenderSummary();
+      const m = document.getElementById('orderPriceModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeOrderPriceEditor() {
+      const m = document.getElementById('orderPriceModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      opDocId = null;
+    }
+
+    document.getElementById('orderPriceForm').addEventListener('input', opRenderSummary);
+    document.getElementById('orderPriceForm').addEventListener('change', opRenderSummary);
+    document.getElementById('opUnlockBtn').addEventListener('click', () => opSetLocked(false));
+    document.getElementById('opCancelBtn').addEventListener('click', () => { if (opDocId) openOrderPriceEditor(opDocId); });
+    document.getElementById('closeOrderPriceBtn').addEventListener('click', closeOrderPriceEditor);
+    document.getElementById('orderPriceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (opLocked || !appState.adminUnlocked) return;
+      const v = opValues();
+      if (!v) return;
+      if (v.prices.some((p) => !(p >= 0 && p <= 1000))) { showToast('سعر القطعة لازم يكون بين 0 و 1000'); return; }
+      if (!(v.shipping <= 100)) { showToast('التوصيل لازم يكون بين 0 و 100'); return; }
+      if (v.type === 'percent' && v.value > 100) { showToast('نسبة الخصم ما بتزيد عن 100%'); return; }
+      const ord = v.ord;
+      const update = {
+        adminPricing: {
+          itemPrices: v.prices.map(r2),
+          discountType: v.discount > 0 ? v.type : 'none',
+          discountValue: v.discount > 0 ? v.value : 0,
+          discountAmount: v.discount,
+          editedAtMs: Date.now()
+        },
+        productsTotal: v.productsTotal,
+        shippingFee: r2(v.shipping),
+        grandTotal: v.grandTotal
+      };
+      // Keep what the customer originally sent, only the first time
+      if (!ord.originalTotals) {
+        update.originalTotals = { productsTotal: num(ord.productsTotal, v.subtotal), shippingFee: num(ord.shippingFee), grandTotal: num(ord.grandTotal) };
+      }
+      try {
+        if (appState.firebaseReady && appState.currentUser && db) {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ord.docId), update);
+        } else {
+          Object.assign(ord, sanitizeOrder({ ...ord, ...update }, ord.docId));
+          renderAllAdminUI();
+        }
+        closeOrderPriceEditor();
+        showToast(`تم حفظ السعر الجديد: ${v.grandTotal.toFixed(2)} د.أ ✓`);
+      } catch (err) {
+        console.error('Order price edit error:', err);
+        showToast('ما زبط حفظ السعر، جرّب مرة ثانية');
+      }
+    });
 
     document.getElementById('printInvoiceBtn').addEventListener('click', () => {
       try { window.print(); } catch (e) { showToast('الطباعة غير متاحة هون، جرّبها من موقعك'); }
@@ -5984,6 +6204,7 @@
         case 'cart-remove': removeCartItem(Number(idx)); break;
         // admin-only actions (the Firestore rules refuse them for anyone else anyway)
         case 'open-invoice': if (appState.adminUnlocked) openInvoice(id); break;
+        case 'order-price-edit': if (appState.adminUnlocked) openOrderPriceEditor(id); break;
         case 'delete-order': if (appState.adminUnlocked) requestDeleteOrder(id); break;
         case 'open-admin-tab': if (appState.adminUnlocked) openAdminTab(el.dataset.tab); break;
         case 'report-month': if (appState.adminUnlocked) selectReportMonth(el.dataset.month); break;
