@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-YOYKJbk5B/b0QMpjOdyQLOW9DanEN9pWfXaBs1i/B18=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-nv228+VtZ4YPplmpdJFb0YnsKIUMTw3o2tYTH8qJ9mE=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -785,7 +785,15 @@
               data-admin-tab="products"
               class="admin-tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 cursor-pointer"
             >
-              <span>🏷️ المنتجات والصور والمخزون</span>
+              <span>🏷️ المنتجات والصور</span>
+            </button>
+
+            <button
+              type="button"
+              data-admin-tab="stock"
+              class="admin-tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 cursor-pointer"
+            >
+              <span>📦 المخزون</span>
             </button>
 
             <button
@@ -921,15 +929,9 @@
         <!-- ==================== TAB 2: PRODUCTS, IMAGES & INVENTORY ==================== -->
         <section id="adminTab-products" class="admin-tab-panel hidden space-y-6">
           <div class="glass-card rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="flex items-center justify-between sm:justify-start gap-4 flex-1">
-              <div>
-                <h3 class="font-black text-sm sm:text-base">إظهار الكمية المتبقية للمشترين في المتجر</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">تشغيل أو إطفاء عداد المخزون بالكامل في واجهة المشتري بضغطة زر</p>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                <input id="adminGlobalStockToggle" type="checkbox" class="sr-only peer" checked />
-                <div class="w-12 h-7 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-brand after:content-[''] after:absolute after:top-[3px] after:right-[3px] after:bg-white after:rounded-full after:h-[22px] after:w-[22px] after:transition-all peer-checked:after:-translate-x-5"></div>
-              </label>
+            <div class="flex-1">
+              <h3 class="font-black text-sm sm:text-base">المنتجات 🏷️</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">الاسم والسعر والصور والوصف. الكمية والألوان صارت بتبويب "📦 المخزون".</p>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5">
@@ -950,6 +952,22 @@
           </div>
 
           <div id="adminProductsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB: STOCK & COLOURS ==================== -->
+        <section id="adminTab-stock" class="admin-tab-panel hidden space-y-6">
+          <div class="glass-card rounded-3xl p-4 sm:p-6 flex items-center justify-between gap-4">
+            <div>
+              <h3 class="font-black text-sm sm:text-base">إظهار الكمية المتبقية للمشترين في المتجر</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">تشغيل أو إطفاء عداد المخزون بالكامل في واجهة المشتري بضغطة زر</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="adminGlobalStockToggle" type="checkbox" class="sr-only peer" checked />
+              <div class="w-12 h-7 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-brand after:content-[''] after:absolute after:top-[3px] after:right-[3px] after:bg-white after:rounded-full after:h-[22px] after:w-[22px] after:transition-all peer-checked:after:-translate-x-5"></div>
+            </label>
+          </div>
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400 px-1">لكل منتج: كمية وحدة، أو ألوان (لحد 6) لكل لون كميته. اللون اللي كميته صفر بيظهر للزبون "نفد" وما بينختار. اضغط "تعديل" عشان تغيّر.</p>
+          <div id="adminStockList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- ==================== TAB: PROFITS & COST PRICES ==================== -->
@@ -1667,7 +1685,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-extrabold mb-1.5">السعر (د.أ) *</label>
             <input id="editProdPrice" type="number" step="0.1" min="0.1" required placeholder="12.5" class="font-num w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
@@ -1679,10 +1697,6 @@
               <input id="editProdShowOldPrice" type="checkbox" checked class="w-4 h-4 accent-brand cursor-pointer" />
               <span>إظهار الخصم (-%)</span>
             </label>
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold mb-1.5">الكمية المتبقية *</label>
-            <input id="editProdStock" type="number" min="0" required value="10" class="font-num w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
           </div>
         </div>
 
@@ -1706,20 +1720,11 @@
         </div>
 
         <div>
-          <label class="block text-xs font-extrabold mb-1.5">الألوان المتوفرة (افصل بينها بفاصلة)</label>
-          <input id="editProdColors" type="text" placeholder="مثال: أسود، أبيض، أزرق" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
-        </div>
-
-        <div>
           <label class="block text-xs font-extrabold mb-1.5">وصف المنتج ومواصفاته</label>
           <textarea id="editProdDesc" rows="2" placeholder="اكتب مواصفات المنتج باختصار..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:border-brand"></textarea>
         </div>
 
-        <div class="grid sm:grid-cols-2 gap-3">
-          <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 cursor-pointer">
-            <span class="text-xs font-extrabold">إظهار الكمية المتبقية</span>
-            <input id="editProdShowStock" type="checkbox" checked class="w-5 h-5 accent-brand cursor-pointer" />
-          </label>
+        <div class="grid gap-3">
           <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 cursor-pointer">
             <span class="text-xs font-extrabold">ظاهر بالمتجر للمشترين</span>
             <input id="editProdVisible" type="checkbox" checked class="w-5 h-5 accent-brand cursor-pointer" />
@@ -2244,7 +2249,17 @@
 
     function sanitizeColors(colors) {
       if (!Array.isArray(colors)) return [];
-      return colors.slice(0, 12).map((c) => ({ name: str(c && c.name, 40) || 'قياسي', hex: safeHex(c && c.hex) }));
+      return colors.slice(0, 12).map((c) => ({
+        id: str(c && c.id, 20),
+        name: str(c && c.name, 40) || 'قياسي',
+        nameEn: str(c && c.nameEn, 40),
+        hex: safeHex(c && c.hex)
+      }));
+    }
+    // colorStock = a count per colour, same order as colors. null = old product without per-colour counts.
+    function sanitizeColorStock(cs, colors) {
+      if (!Array.isArray(cs) || colors.length === 0 || cs.length !== colors.length) return null;
+      return cs.map((x) => Math.min(100000, Math.max(0, Math.floor(num(x)))));
     }
     function sanitizeProduct(p, docId) {
       return {
@@ -2259,11 +2274,15 @@
         oldPrice: Math.max(0, num(p.oldPrice)),
         // Old products (no flag yet) keep the old behaviour: show it when it is higher than the price
         showOldPrice: p.showOldPrice === undefined ? num(p.oldPrice) > num(p.price) : Boolean(p.showOldPrice),
-        stock: Math.max(0, Math.floor(num(p.stock))),
+        ...(() => {
+          const colors = sanitizeColors(p.colors);
+          const colorStock = sanitizeColorStock(p.colorStock, colors);
+          // with per-colour counts, the product's stock is their sum
+          return { colors, colorStock, stock: colorStock ? colorStock.reduce((a, b) => a + b, 0) : Math.max(0, Math.floor(num(p.stock))) };
+        })(),
         rating: num(p.rating, 4.9),
         reviewsCount: num(p.reviewsCount),
         imageUrl: safeImageSrc(p.imageUrl),
-        colors: sanitizeColors(p.colors),
         showStock: Boolean(p.showStock),
         visible: p.visible !== false
       };
@@ -3082,7 +3101,66 @@
     }
 
     function isOutOfStock(p) {
+      if (isColorTracked(p)) return p.colorStock.every((n) => n <= 0); // every colour sold out
       return Boolean(appState.config.globalShowStock) && Boolean(p.showStock) && Number(p.stock) <= 0;
+    }
+
+    // ---- Colours ----
+    const MAX_COLORS = 6; // the Firestore rules check at most 6 colour counts
+    function isColorTracked(p) { return Array.isArray(p.colorStock); }
+    // A product "has colours" when the customer has to choose one (a lone old "قياسي" doesn't count)
+    function hasRealColors(p) {
+      const c = Array.isArray(p.colors) ? p.colors : [];
+      if (c.length === 0) return false;
+      return !(c.length === 1 && c[0].name === 'قياسي' && !isColorTracked(p));
+    }
+    function colorIndex(p, name) { return (Array.isArray(p.colors) ? p.colors : []).findIndex((c) => c.name === name); }
+    function colorSoldOut(p, idx) { return isColorTracked(p) && !(p.colorStock[idx] > 0); }
+    function colorLabel(c) { return c ? c.name : ''; }
+
+    // Stock change a new order makes on one product (what the customer's browser writes; the rules check it)
+    function stockTakeForOrder(p, lines) {
+      if (isColorTracked(p)) {
+        if (p.colorStock.length > MAX_COLORS) return null;
+        const cs = [...p.colorStock];
+        let took = 0;
+        lines.forEach((l) => {
+          const idx = colorIndex(p, l.variant);
+          if (idx < 0) return;
+          const t = Math.min(Number(l.qty) || 0, cs[idx], MAX_ITEM_QTY - took);
+          if (t > 0) { cs[idx] -= t; took += t; }
+        });
+        return took > 0 ? { colorStock: cs } : null;
+      }
+      const total = lines.reduce((s, l) => s + (Number(l.qty) || 0), 0);
+      const take = Math.min(total, p.stock, MAX_ITEM_QTY);
+      return take > 0 ? { stock: p.stock - take } : null;
+    }
+    // Cancel (sign 1) puts an order's pieces back, un-cancel (sign -1) takes them again — same colour
+    function stockMoveForOrder(p, lines, sign) {
+      if (isColorTracked(p)) {
+        const cs = [...p.colorStock];
+        let moved = 0;
+        lines.forEach((l) => {
+          const idx = colorIndex(p, l.variant);
+          if (idx < 0) return; // colour was removed/renamed since the order
+          const before = cs[idx];
+          cs[idx] = Math.max(0, cs[idx] + sign * (Number(l.qty) || 0));
+          moved += Math.abs(cs[idx] - before);
+        });
+        return { upd: { colorStock: cs, stock: cs.reduce((a, b) => a + b, 0) }, moved };
+      }
+      const total = lines.reduce((s, l) => s + (Number(l.qty) || 0), 0);
+      const next = Math.max(0, p.stock + sign * total);
+      return { upd: { stock: next }, moved: Math.abs(next - p.stock) };
+    }
+    function orderLinesByProduct(items) {
+      const out = {};
+      (items || []).forEach((i) => {
+        if (i.docId === 'student_bundle') return;
+        (out[i.docId] = out[i.docId] || []).push({ variant: i.variant, qty: Number(i.qty) || 0 });
+      });
+      return out;
     }
 
     function buildStockBadgeHTML(p) {
@@ -3230,7 +3308,7 @@
                       : 'bg-slate-900 dark:bg-white/10 hover:brand-gradient-bg text-white cursor-pointer'
                   }"
                 >
-                  ${out ? 'نفدت الكمية ❌' : 'أضف للسلة +'}
+                  ${out ? 'نفدت الكمية ❌' : hasRealColors(p) ? 'اختار اللون 🎨' : 'أضف للسلة +'}
                 </button>
                 <button
                   type="button"
@@ -3260,20 +3338,24 @@
       if (!p) return;
       const out = isOutOfStock(p);
       const colors = productColors(p);
+      const mustPick = hasRealColors(p);
       qvProductId = p.docId;
-      qvSelectedVariant = colors[0].name;
+      qvSelectedVariant = mustPick ? null : colors[0].name; // the customer has to choose a colour
       qvQty = 1;
 
-      const variantsHtml = colors.map((c, idx) => `
+      const variantsHtml = colors.map((c, idx) => {
+        const sold = colorSoldOut(p, idx);
+        return `
         <button
           type="button"
-          data-action="qv-variant" data-idx="${idx}"
-          class="qv-variant-btn flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${idx === 0 ? 'border-brand bg-brand/10' : 'border-slate-200 dark:border-white/15'}"
+          ${sold ? 'disabled aria-disabled="true"' : `data-action="qv-variant" data-idx="${idx}"`}
+          class="qv-variant-btn flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${sold ? 'opacity-50 cursor-not-allowed border-dashed border-slate-300 dark:border-white/15' : 'cursor-pointer'} ${!mustPick && idx === 0 ? 'border-brand bg-brand/10' : 'border-slate-200 dark:border-white/15'}"
         >
           <span class="w-3.5 h-3.5 rounded-full border border-slate-300" style="background:${safeHex(c.hex)}"></span>
-          <span>${escapeHtml(c.name)}</span>
-        </button>
-      `).join('');
+          <span class="${sold ? 'line-through' : ''}">${escapeHtml(colorLabel(c))}</span>
+          ${sold ? '<span class="text-[10px] font-black text-rose-500">نفد</span>' : ''}
+        </button>`;
+      }).join('');
 
       document.getElementById('quickViewBody').innerHTML = `
         <div class="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 via-obsidian to-indigo-950 h-72 md:h-full min-h-[260px] flex items-center justify-center relative">
@@ -3296,7 +3378,7 @@
             <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">${escapeHtml(p.description || '')}</p>
 
             <div class="mb-4">
-              <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">الخيار / اللون:</div>
+              <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">${mustPick ? 'اختار اللون: <span class="text-rose-500">*</span>' : 'الخيار / اللون:'}</div>
               <div class="flex flex-wrap gap-2">${variantsHtml}</div>
             </div>
 
@@ -3332,7 +3414,7 @@
     function selectQvVariant(btn, idx) {
       const p = appState.products.find((x) => x.docId === qvProductId);
       const c = p ? productColors(p)[Number(idx)] : null;
-      if (!c) return;
+      if (!c || colorSoldOut(p, Number(idx))) return;
       qvSelectedVariant = c.name;
       document.querySelectorAll('.qv-variant-btn').forEach((b) => {
         b.classList.remove('border-brand', 'bg-brand/10');
@@ -3349,6 +3431,7 @@
 
     function addFromQuickView() {
       if (!qvProductId) return;
+      if (!qvSelectedVariant) { showToast('اختار اللون أول 🎨'); return; }
       addProductToCart(qvProductId, qvSelectedVariant, qvQty);
       document.getElementById('quickViewModal').classList.add('hidden');
       document.getElementById('quickViewModal').classList.remove('flex');
@@ -3385,7 +3468,7 @@
             <div class="flex-1 min-w-0">
               <h4 class="font-black text-xs sm:text-sm truncate">${escapeHtml(p.name)}</h4>
               <div class="font-num text-xs font-extrabold text-brand dark:text-brandBright mt-1">${Number(p.price).toFixed(2)} د.أ</div>
-              <button type="button" data-action="add-to-cart" data-id="${escapeHtml(p.docId)}" class="mt-1.5 text-xs font-black text-indigo-500 hover:underline cursor-pointer">أضف للسلة +</button>
+              <button type="button" data-action="add-to-cart" data-id="${escapeHtml(p.docId)}" class="mt-1.5 text-xs font-black text-indigo-500 hover:underline cursor-pointer">${hasRealColors(p) ? 'اختار اللون 🎨' : 'أضف للسلة +'}</button>
             </div>
             <button type="button" data-action="wishlist-toggle" data-id="${escapeHtml(p.docId)}" class="p-2 text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
           </div>
@@ -3397,10 +3480,20 @@
     function addProductToCart(docId, variant, qty = 1) {
       const p = appState.products.find((x) => x.docId === docId);
       if (!p) return;
-      // The variant must be one of the product's real options
+      // The variant must be one of the product's real options; a product with colours needs a chosen colour
       const colors = productColors(p);
-      if (!colors.some((c) => c.name === variant)) variant = colors[0].name;
       qty = Math.max(1, Math.floor(Number(qty) || 1));
+      if (hasRealColors(p)) {
+        const cIdx = colors.findIndex((c) => c.name === variant);
+        if (cIdx < 0) { openQuickView(docId); showToast('اختار اللون أول 🎨'); return; }
+        if (colorSoldOut(p, cIdx)) { showToast('هاللون نفد ❌'); return; }
+        if (isColorTracked(p)) {
+          const sameColor = appState.cart.filter((i) => i.docId === docId && i.variant === variant).reduce((s, i) => s + i.qty, 0);
+          if (sameColor + qty > p.colorStock[cIdx]) { showToast(`المتوفر من هاللون ${p.colorStock[cIdx]} بس`); return; }
+        }
+      } else {
+        variant = colors[0].name;
+      }
 
       if (isOutOfStock(p)) {
         showToast('عذراً، نفدت كمية هذا المنتج حالياً ❌');
@@ -3476,6 +3569,11 @@
 
       if (delta > 0 && !item.isBundle) {
         const p = appState.products.find((x) => x.docId === item.docId);
+        if (p && isColorTracked(p)) {
+          const cIdx = colorIndex(p, item.variant);
+          const sameColor = appState.cart.filter((i) => i.docId === item.docId && i.variant === item.variant).reduce((s, i) => s + i.qty, 0);
+          if (cIdx >= 0 && sameColor + delta > p.colorStock[cIdx]) { showToast(`المتوفر من هاللون ${p.colorStock[cIdx]} بس`); return; }
+        }
         if (p && appState.config.globalShowStock && p.showStock) {
           const totalInCart = appState.cart
             .filter((i) => i.docId === item.docId)
@@ -3639,12 +3737,8 @@
       const uid = auth.currentUser.uid;
       const orderRef = doc(getOrdersColRef());
       const custRef = customerDocRef(uid);
-      const perProduct = {};
-      orderPayload.items.forEach((i) => {
-        if (i.docId === 'student_bundle') return;
-        perProduct[i.docId] = (perProduct[i.docId] || 0) + i.qty;
-      });
-      const productIds = Object.keys(perProduct);
+      const linesByProduct = orderLinesByProduct(orderPayload.items);
+      const productIds = Object.keys(linesByProduct);
 
       await runTransaction(db, async (tx) => {
         // reads first
@@ -3658,9 +3752,9 @@
         tx.set(custRef, { lastOrderAt: serverTimestamp(), lastOrderId: orderRef.id }, { merge: true });
         snaps.forEach(({ id, ref, snap }) => {
           if (!snap.exists()) return;
-          const current = Math.max(0, Math.floor(Number(snap.data().stock) || 0));
-          const take = Math.min(perProduct[id], current, MAX_ITEM_QTY);
-          if (take > 0) tx.update(ref, { stock: current - take, lastOrderId: orderRef.id });
+          // plain products lower `stock`; products with colour counts lower the chosen colours
+          const upd = stockTakeForOrder(sanitizeProduct(snap.data(), id), linesByProduct[id]);
+          if (upd) tx.update(ref, { ...upd, lastOrderId: orderRef.id });
         });
       });
       return orderRef.id;
@@ -4095,14 +4189,11 @@
       const reviving = oldStatus === 'ملغي' && newStatus !== 'ملغي' && ord.stockRestored;
       const sign = cancelling ? 1 : reviving ? -1 : 0;
 
-      // Sum quantities per product (same product can appear in several colours); bundle has no stock
-      const perProduct = {};
-      (ord.items || []).forEach((i) => {
-        if (i.docId === 'student_bundle') return;
-        perProduct[i.docId] = (perProduct[i.docId] || 0) + Number(i.qty || 0);
-      });
-      const touched = Object.keys(perProduct).filter((id) => appState.products.some((p) => p.docId === id));
-      const pieces = touched.reduce((s, id) => s + perProduct[id], 0);
+      // Lines per product (same product can appear in several colours); bundle has no stock.
+      // Each line goes back to (or comes out of) its own colour.
+      const linesByProduct = orderLinesByProduct(ord.items);
+      const touched = Object.keys(linesByProduct).filter((id) => appState.products.some((p) => p.docId === id));
+      let pieces = 0;
 
       statusChangeInFlight.add(docId);
       try {
@@ -4110,20 +4201,25 @@
         if (sign !== 0) orderUpdate.stockRestored = sign === 1;
 
         if (appState.firebaseReady && appState.currentUser && db) {
-          for (const id of touched) {
-            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'products', id);
-            if (sign === 1) {
-              await updateDoc(ref, { stock: increment(perProduct[id]) });
-            } else if (sign === -1) {
-              const p = appState.products.find((x) => x.docId === id);
-              await updateDoc(ref, { stock: Math.max(0, Number(p.stock || 0) - perProduct[id]) });
+          if (sign !== 0) {
+            for (const id of touched) {
+              const ref = doc(db, 'artifacts', appId, 'public', 'data', 'products', id);
+              await runTransaction(db, async (tx) => {
+                const snap = await tx.get(ref);
+                if (!snap.exists()) return;
+                const { upd, moved } = stockMoveForOrder(sanitizeProduct(snap.data(), id), linesByProduct[id], sign);
+                tx.update(ref, upd);
+                pieces += moved;
+              });
             }
           }
           await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId), orderUpdate);
         } else {
-          touched.forEach((id) => {
-            const p = appState.products.find((x) => x.docId === id);
-            if (sign !== 0) p.stock = Math.max(0, Number(p.stock || 0) + sign * perProduct[id]);
+          if (sign !== 0) touched.forEach((id) => {
+            const idx = appState.products.findIndex((x) => x.docId === id);
+            const { upd, moved } = stockMoveForOrder(appState.products[idx], linesByProduct[id], sign);
+            appState.products[idx] = sanitizeProduct({ ...appState.products[idx], ...upd }, id);
+            pieces += moved;
           });
           Object.assign(ord, orderUpdate);
           renderAdminOrdersTab();
@@ -4868,6 +4964,7 @@
 
     function renderAdminProductsTab() {
       adminGlobalStockToggle.checked = Boolean(appState.config.globalShowStock);
+      renderAdminStockTab();
       const container = document.getElementById('adminProductsList');
       let list = [...appState.products];
       if (appState.adminProdSearch.trim()) {
@@ -4905,21 +5002,6 @@
             </div>
 
             <div class="pt-3 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
-              <!-- Stock: read-only until "تعديل" -->
-              ${stockEditorHtml(p)}
-
-              <!-- Show Stock Switch -->
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  ${p.showStock ? 'checked' : ''}
-                  data-change="product-flag" data-id="${pid}" data-flag="showStock"
-                  class="sr-only peer"
-                />
-                <div class="relative w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
-                <span class="text-[11px] font-extrabold">الكمية</span>
-              </label>
-
               <!-- Visible Switch -->
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
@@ -4947,64 +5029,204 @@
       }).join('');
     }
 
-    // ---- Stock edit lock: the -/+ only change a draft; "حفظ" writes it, "إلغاء" drops it ----
-    function stockEditorHtml(p) {
-      const pid = escapeHtml(p.docId);
-      const stock = Number(p.stock || 0);
-      const draft = appState.stockDraft[p.docId];
-      const tone = (n) => (n === 0 ? 'text-rose-500' : n <= 4 ? 'text-amber-500' : '');
-      if (draft === undefined) {
-        return `<div class="flex items-center gap-1.5 bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 rounded-xl p-1">
-          <span class="text-[11px] font-extrabold px-1.5">الكمية</span>
-          <span class="font-num min-w-[2.5rem] text-center font-black text-sm ${tone(stock)}">${stock}</span>
-          <button type="button" data-action="stock-edit" data-id="${pid}" class="px-2.5 h-8 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-[11px] font-black cursor-pointer">تعديل</button>
-        </div>`;
-      }
-      return `<div class="flex items-center gap-1 bg-slate-100 dark:bg-obsidian border border-indigo-500/50 rounded-xl p-1">
-          <button type="button" data-action="stock-adjust" data-id="${pid}" data-delta="-1" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-rose-500 hover:text-white font-black cursor-pointer">-</button>
-          <span class="font-num w-10 text-center font-black text-sm ${tone(draft)}">${draft}</span>
-          <button type="button" data-action="stock-adjust" data-id="${pid}" data-delta="1" class="w-8 h-8 rounded-lg bg-white dark:bg-surface hover:bg-brand hover:text-white font-black cursor-pointer">+</button>
-          <button type="button" data-action="stock-save" data-id="${pid}" class="px-2.5 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-black cursor-pointer">حفظ</button>
-          <button type="button" data-action="stock-cancel" data-id="${pid}" class="px-2.5 h-8 rounded-lg bg-white dark:bg-surface text-[11px] font-black cursor-pointer">إلغاء</button>
-        </div>`;
+    // ---------------- TAB: STOCK & COLOURS (المخزون) ----------------
+    // Everything is read-only until "تعديل". Edits go into a draft; "حفظ" writes it, "إلغاء" drops it.
+    // Counts are saved as a difference from when editing started, so orders that came in meanwhile are kept.
+    function newColorId() {
+      const a = new Uint32Array(1);
+      crypto.getRandomValues(a);
+      return 'c' + a[0].toString(36);
     }
+    const stockInt = (v) => Math.min(100000, Math.max(0, Math.floor(num(v))));
 
     function stockEditStart(docId) {
       const p = appState.products.find((x) => x.docId === docId);
       if (!p) return;
-      appState.stockDraft[docId] = Math.max(0, Number(p.stock || 0));
-      renderAdminProductsTab();
+      const tracked = isColorTracked(p);
+      appState.stockDraft[docId] = {
+        single: p.stock,
+        origSingle: p.stock,
+        wasTracked: tracked,
+        colors: hasRealColors(p)
+          ? p.colors.map((c, i) => ({ id: c.id || '', name: c.name, nameEn: c.nameEn || '', hex: c.hex, qty: tracked ? p.colorStock[i] : 0, origQty: tracked ? p.colorStock[i] : null }))
+          : []
+      };
+      renderAdminStockTab();
     }
     function stockEditCancel(docId) {
       delete appState.stockDraft[docId];
-      renderAdminProductsTab();
+      renderAdminStockTab();
     }
-    function adminAdjustStock(docId, delta) {
-      if (appState.stockDraft[docId] === undefined) return; // locked: nothing changes
-      appState.stockDraft[docId] = Math.min(100000, Math.max(0, appState.stockDraft[docId] + (delta > 0 ? 1 : -1)));
-      renderAdminProductsTab();
+    // -/+ buttons: idx -1 = the single count, otherwise a colour
+    function adminAdjustStock(docId, delta, idx) {
+      const d = appState.stockDraft[docId];
+      if (!d) return; // locked: nothing changes
+      const step = delta > 0 ? 1 : -1;
+      if (idx < 0) d.single = stockInt(d.single + step);
+      else if (d.colors[idx]) d.colors[idx].qty = stockInt(d.colors[idx].qty + step);
+      renderAdminStockTab();
     }
+    function stockAddColor(docId) {
+      const d = appState.stockDraft[docId];
+      if (!d) return;
+      if (d.colors.length >= MAX_COLORS) { showToast(`الحد الأقصى ${MAX_COLORS} ألوان للمنتج`); return; }
+      d.colors.push({ id: '', name: '', nameEn: '', hex: '#334155', qty: 0, origQty: null });
+      renderAdminStockTab();
+    }
+    function stockRemoveColor(docId, idx) {
+      const d = appState.stockDraft[docId];
+      if (!d || !d.colors[idx]) return;
+      d.colors.splice(idx, 1);
+      renderAdminStockTab();
+    }
+    // typing in the draft (no re-render, so the cursor stays put)
+    document.addEventListener('input', (e) => {
+      const el = e.target.closest('[data-stock-field]');
+      if (!el || !appState.adminUnlocked) return;
+      const d = appState.stockDraft[el.dataset.id];
+      if (!d) return;
+      const f = el.dataset.stockField;
+      if (f === 'single') { d.single = stockInt(el.value); return; }
+      const c = d.colors[Number(el.dataset.idx)];
+      if (!c) return;
+      if (f === 'qty') c.qty = stockInt(el.value);
+      else if (f === 'hex') c.hex = safeHex(el.value);
+      else if (f === 'name') c.name = String(el.value).slice(0, 40);
+      else if (f === 'nameEn') c.nameEn = String(el.value).slice(0, 40);
+    });
+
     async function stockEditSave(docId) {
       const p = appState.products.find((x) => x.docId === docId);
-      const draft = appState.stockDraft[docId];
-      if (!p || draft === undefined) return;
-      // Apply the change as a difference, so orders that came in meanwhile are not overwritten
-      const diff = draft - Math.max(0, Number(p.stock || 0));
-      if (appState.firebaseReady && appState.currentUser && db) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'products', docId);
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(ref);
-          if (!snap.exists()) throw new Error('product missing');
-          const cur = Math.max(0, Number(snap.data().stock) || 0);
-          tx.update(ref, { stock: Math.max(0, cur + diff) });
+      const d = appState.stockDraft[docId];
+      if (!p || !d) return;
+      const colors = d.colors.map((c) => ({ ...c, name: c.name.trim().replace(/\s+/g, ' '), nameEn: c.nameEn.trim().replace(/\s+/g, ' ') }));
+      if (colors.length > MAX_COLORS) { showToast(`الحد الأقصى ${MAX_COLORS} ألوان للمنتج`); return; }
+      if (colors.some((c) => !c.name)) { showToast('اكتب اسم كل لون بالعربي'); return; }
+      if (new Set(colors.map((c) => c.name)).size !== colors.length) { showToast('في لونين بنفس الاسم'); return; }
+      colors.forEach((c) => { if (!c.id) c.id = newColorId(); });
+
+      // what to write, given the product as it is right now
+      const build = (cur) => {
+        if (colors.length === 0) {
+          const stock = isColorTracked(cur) || d.wasTracked ? stockInt(d.single) : stockInt(cur.stock + (d.single - d.origSingle));
+          return { stock, colors: [], clearColorStock: true };
+        }
+        const cs = colors.map((c) => {
+          if (c.origQty !== null && isColorTracked(cur)) {
+            const i = cur.colors.findIndex((x) => x.id && x.id === c.id);
+            if (i >= 0) return stockInt(cur.colorStock[i] + (c.qty - c.origQty));
+          }
+          return stockInt(c.qty);
         });
-      } else {
-        p.stock = Math.max(0, Number(p.stock || 0) + diff);
-        renderBuyerProducts();
+        return {
+          colors: colors.map(({ id, name, nameEn, hex }) => ({ id, name, nameEn, hex: safeHex(hex) })),
+          colorStock: cs,
+          stock: cs.reduce((a, b) => a + b, 0)
+        };
+      };
+
+      try {
+        if (appState.firebaseReady && appState.currentUser && db) {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'products', docId);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) throw new Error('product missing');
+            const { clearColorStock, ...upd } = build(sanitizeProduct(snap.data(), docId));
+            if (clearColorStock) upd.colorStock = deleteField();
+            tx.update(ref, upd);
+          });
+        } else {
+          const i = appState.products.findIndex((x) => x.docId === docId);
+          const { clearColorStock, ...upd } = build(appState.products[i]);
+          const next = { ...appState.products[i], ...upd };
+          if (clearColorStock) delete next.colorStock;
+          appState.products[i] = sanitizeProduct(next, docId);
+          renderBuyerProducts();
+        }
+        delete appState.stockDraft[docId];
+        renderAdminStockTab();
+        showToast('تم حفظ المخزون ✓');
+      } catch (err) {
+        console.error('Stock save error:', err);
+        showToast('ما زبط حفظ المخزون، جرّب مرة ثانية');
       }
-      delete appState.stockDraft[docId];
-      renderAdminProductsTab();
-      showToast('تم حفظ الكمية ✓');
+    }
+
+    function renderAdminStockTab() {
+      const box = document.getElementById('adminStockList');
+      if (!box) return;
+      // don't wipe what the admin is typing if a live update arrives mid-edit
+      if (box.contains(document.activeElement) && document.activeElement.matches('input[data-stock-field]')) return;
+      if (appState.products.length === 0) {
+        box.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-10 text-center text-sm font-bold text-slate-400">لا توجد منتجات بعد.</div>`;
+        return;
+      }
+      const tone = (n) => (n <= 0 ? 'text-rose-500' : n <= 4 ? 'text-amber-500' : 'text-emerald-500');
+      const inputCls = 'px-2.5 py-2 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand';
+      const stepper = (pid, idx, value) => `
+        <div class="inline-flex items-center gap-1 shrink-0">
+          <button type="button" data-action="stock-adjust" data-id="${pid}" data-idx="${idx}" data-delta="-1" aria-label="ناقص" class="w-9 h-9 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 hover:bg-rose-500 hover:text-white font-black cursor-pointer">-</button>
+          <input type="number" min="0" max="100000" inputmode="numeric" data-stock-field="${idx < 0 ? 'single' : 'qty'}" data-id="${pid}" data-idx="${idx}" value="${value}" aria-label="الكمية" class="font-num w-16 text-center ${inputCls}" />
+          <button type="button" data-action="stock-adjust" data-id="${pid}" data-idx="${idx}" data-delta="1" aria-label="زائد" class="w-9 h-9 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 hover:bg-brand hover:text-white font-black cursor-pointer">+</button>
+        </div>`;
+
+      box.innerHTML = appState.products.map((p) => {
+        const pid = escapeHtml(p.docId);
+        const d = appState.stockDraft[p.docId];
+        const tracked = isColorTracked(p);
+        const real = hasRealColors(p);
+        let body;
+        if (!d) {
+          const chips = real ? p.colors.map((c, i) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-xs font-bold">
+              <span class="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" style="background:${safeHex(c.hex)}"></span>
+              <span>${escapeHtml(c.name)}</span>${c.nameEn ? `<span class="text-slate-400" dir="ltr">${escapeHtml(c.nameEn)}</span>` : ''}
+              ${tracked ? (p.colorStock[i] > 0 ? `<span class="font-num font-black ${tone(p.colorStock[i])}">${p.colorStock[i]}</span>` : '<span class="font-black text-rose-500">نفد</span>') : ''}
+            </span>`).join('') : '';
+          body = `
+            ${real ? `<div class="flex flex-wrap gap-1.5">${chips}</div>` : `<div class="text-xs font-bold text-slate-500 dark:text-slate-400">بدون ألوان — كمية وحدة</div>`}
+            ${real && !tracked ? `<div class="text-[11px] font-bold text-amber-600 dark:text-amber-400">ℹ️ هالألوان ما إلها كمية لكل لون بعد (الكمية العامة <span class="font-num">${p.stock}</span>). اضغط "تعديل" وحط كمية لكل لون.</div>` : ''}
+            <div class="flex justify-end">
+              <button type="button" data-action="stock-edit" data-id="${pid}" class="px-4 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black cursor-pointer">تعديل ✏️</button>
+            </div>`;
+        } else {
+          const rows = d.colors.map((c, i) => `
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 space-y-2">
+              <div class="flex items-center gap-2">
+                <input type="color" data-stock-field="hex" data-id="${pid}" data-idx="${i}" value="${safeHex(c.hex)}" aria-label="لون الدائرة" class="w-9 h-9 shrink-0 rounded-lg border border-slate-200 dark:border-white/15 bg-transparent cursor-pointer" />
+                <input type="text" maxlength="40" data-stock-field="name" data-id="${pid}" data-idx="${i}" value="${escapeHtml(c.name)}" placeholder="اسم اللون (عربي)" class="min-w-0 flex-1 ${inputCls}" />
+                <input type="text" maxlength="40" dir="ltr" data-stock-field="nameEn" data-id="${pid}" data-idx="${i}" value="${escapeHtml(c.nameEn)}" placeholder="English name" class="min-w-0 flex-1 ${inputCls}" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                ${stepper(pid, i, c.qty)}
+                <button type="button" data-action="stock-remove-color" data-id="${pid}" data-idx="${i}" class="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">حذف اللون</button>
+              </div>
+            </div>`).join('');
+          body = `
+            ${d.colors.length === 0 ? `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><span class="text-xs font-extrabold">الكمية (بدون ألوان)</span>${stepper(pid, -1, d.single)}</div>` : rows}
+            ${d.colors.length < MAX_COLORS ? `<button type="button" data-action="stock-add-color" data-id="${pid}" class="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/15 text-xs font-black text-slate-500 hover:border-brand hover:text-brand cursor-pointer">+ إضافة لون</button>` : ''}
+            <div class="flex gap-2">
+              <button type="button" data-action="stock-save" data-id="${pid}" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black cursor-pointer">حفظ ✓</button>
+              <button type="button" data-action="stock-cancel" data-id="${pid}" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black cursor-pointer">إلغاء</button>
+            </div>`;
+        }
+        return `
+          <div class="glass-card rounded-3xl p-4 space-y-3 ${d ? 'ring-2 ring-indigo-500/50' : ''}" data-stock-card="${pid}">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-obsidian overflow-hidden flex items-center justify-center shrink-0">${renderProductMedia(p, 'w-8 h-8')}</div>
+              <div class="flex-1 min-w-0">
+                <div class="font-black text-sm truncate">${escapeHtml(p.name)}</div>
+                <div class="text-[11px] font-bold text-slate-400">المجموع: <span class="font-num font-black ${tone(p.stock)}">${p.stock}</span></div>
+              </div>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer shrink-0" title="إظهار الكمية للزبون">
+                <input type="checkbox" ${p.showStock ? 'checked' : ''} data-change="product-flag" data-id="${pid}" data-flag="showStock" class="sr-only peer" />
+                <div class="relative w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
+                <span class="text-[11px] font-extrabold">إظهار الكمية</span>
+              </label>
+            </div>
+            ${body}
+          </div>`;
+      }).join('');
     }
 
     async function adminToggleProductFlag(docId, field, value) {
@@ -5119,8 +5341,6 @@
       document.getElementById('editProdDocId').value = '';
       document.getElementById('productEditorForm').reset();
       populateProductCategoryDropdown('شواحن');
-      document.getElementById('editProdStock').value = 10;
-      document.getElementById('editProdShowStock').checked = true;
       document.getElementById('editProdShowOldPrice').checked = true;
       document.getElementById('editProdVisible').checked = true;
       setProductEditorLocked(false, true);
@@ -5141,10 +5361,7 @@
       document.getElementById('editProdBadge').value = p.badge || '';
       document.getElementById('editProdPrice').value = p.price || 0;
       document.getElementById('editProdOldPrice').value = p.oldPrice || 0;
-      document.getElementById('editProdStock').value = p.stock ?? 0;
       document.getElementById('editProdDesc').value = p.description || '';
-      document.getElementById('editProdColors').value = Array.isArray(p.colors) ? p.colors.map((c) => c.name).join('، ') : '';
-      document.getElementById('editProdShowStock').checked = Boolean(p.showStock);
       document.getElementById('editProdShowOldPrice').checked = Boolean(p.showOldPrice);
       document.getElementById('editProdVisible').checked = p.visible !== false;
 
@@ -5208,7 +5425,6 @@
       const finalImage = safeImageSrc(uploadedProdDataUrl) || manualUrl;
       const price = Number(document.getElementById('editProdPrice').value);
       if (!(price > 0)) { showToast('السعر لازم يكون أكبر من صفر'); return; }
-      const colorsArr = parseColorsString(document.getElementById('editProdColors').value);
 
       const payload = {
         name: str(document.getElementById('editProdName').value.trim(), 150),
@@ -5216,11 +5432,8 @@
         badge: str(document.getElementById('editProdBadge').value, 40),
         price,
         oldPrice: Math.max(0, Number(document.getElementById('editProdOldPrice').value || 0) || 0),
-        stock: Math.max(0, parseInt(document.getElementById('editProdStock').value, 10) || 0),
         imageUrl: finalImage,
-        colors: colorsArr,
         description: str(document.getElementById('editProdDesc').value.trim(), 1000),
-        showStock: document.getElementById('editProdShowStock').checked,
         showOldPrice: document.getElementById('editProdShowOldPrice').checked,
         visible: document.getElementById('editProdVisible').checked
       };
@@ -5229,14 +5442,14 @@
         if (docId) {
           await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', docId), payload);
         } else {
-          await addDoc(getProductsColRef(), { ...payload, rating: 4.9, reviewsCount: 15 });
+          await addDoc(getProductsColRef(), { ...payload, stock: 0, colors: [], showStock: true, rating: 4.9, reviewsCount: 15 });
         }
       } else {
         if (docId) {
           const idx = appState.products.findIndex((x) => x.docId === docId);
-          if (idx > -1) appState.products[idx] = { ...appState.products[idx], ...payload };
+          if (idx > -1) appState.products[idx] = sanitizeProduct({ ...appState.products[idx], ...payload }, docId);
         } else {
-          appState.products.push({ docId: 'local_' + Date.now(), ...payload, rating: 4.9, reviewsCount: 15 });
+          appState.products.push(sanitizeProduct({ ...payload, stock: 0, colors: [], showStock: true, rating: 4.9, reviewsCount: 15 }, 'local_' + Date.now()));
         }
         renderAdminProductsTab();
         renderBuyerProducts();
@@ -5244,7 +5457,7 @@
 
       document.getElementById('productEditorModal').classList.add('hidden');
       document.getElementById('productEditorModal').classList.remove('flex');
-      showToast(docId ? 'تم تعديل المنتج بنجاح ✓' : 'تمت إضافة المنتج الجديد ✓');
+      showToast(docId ? 'تم تعديل المنتج بنجاح ✓' : 'تمت إضافة المنتج ✓ — حدد الكمية والألوان من تبويب المخزون 📦');
     });
 
     // ---------------- TAB 3: VISUALS, BANNERS & BRANDING ----------------
@@ -6208,7 +6421,9 @@
         case 'delete-order': if (appState.adminUnlocked) requestDeleteOrder(id); break;
         case 'open-admin-tab': if (appState.adminUnlocked) openAdminTab(el.dataset.tab); break;
         case 'report-month': if (appState.adminUnlocked) selectReportMonth(el.dataset.month); break;
-        case 'stock-adjust': if (appState.adminUnlocked) adminAdjustStock(id, delta); break;
+        case 'stock-adjust': if (appState.adminUnlocked) adminAdjustStock(id, delta, Number(idx)); break;
+        case 'stock-add-color': if (appState.adminUnlocked) stockAddColor(id); break;
+        case 'stock-remove-color': if (appState.adminUnlocked) stockRemoveColor(id, Number(idx)); break;
         case 'stock-edit': if (appState.adminUnlocked) stockEditStart(id); break;
         case 'stock-cancel': if (appState.adminUnlocked) stockEditCancel(id); break;
         case 'stock-save': if (appState.adminUnlocked) stockEditSave(id).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
