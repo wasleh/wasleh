@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-4pac9kbLrZ/UJtS7ffOJfFVgbI71D4pSK9s5DK+M/Y8=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-GqGPxvuyp9MzQ2qM0fBzKe+wrtaWoFJoF+Mkppmsms4=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -2073,7 +2073,7 @@
         showStock: true,
         visible: true,
         imageUrl: '',
-        colors: [{ name: 'أسود مطفي', hex: '#0F172A' }, { name: 'أبيض لؤلؤي', hex: '#F8FAFC' }],
+        colors: [{ id: 'c1', name: 'أسود مطفي', hex: '#0F172A' }, { id: 'c2', name: 'أبيض لؤلؤي', hex: '#F8FAFC' }],
         description: 'شاحن GaN فائق القوة بحجم مدمج جداً، يشحن اللابتوب والآيفون والسامسونج في نفس الوقت مع نظام حماية ذكي ضد الحرارة.'
       },
       {
@@ -2089,7 +2089,7 @@
         showStock: true,
         visible: true,
         imageUrl: '',
-        colors: [{ name: 'تيتانيوم داكن', hex: '#334155' }, { name: 'أزرق ليلي', hex: '#1E3A8A' }],
+        colors: [{ id: 'c1', name: 'تيتانيوم داكن', hex: '#334155' }, { id: 'c2', name: 'أزرق ليلي', hex: '#1E3A8A' }],
         description: 'تثبيت مغناطيسي فائق الثبات بظهر الآيفون بدون أسلاك، بالإضافة لمنفذ USB-C للشحن السريع بقوة 20W ومؤشر LED.'
       },
       {
@@ -2105,7 +2105,7 @@
         showStock: true,
         visible: true,
         imageUrl: '',
-        colors: [{ name: 'أسود كربوني', hex: '#111827' }, { name: 'سيان تقني', hex: '#06B6D4' }],
+        colors: [{ id: 'c1', name: 'أسود كربوني', hex: '#111827' }, { id: 'c2', name: 'سيان تقني', hex: '#06B6D4' }],
         description: 'وصلة مجدولة بالنايلون المقوّى تتحمل أكثر من 25,000 انحناءة، مزودة بشريحة E-Marker لحماية بطارية الجوال.'
       },
       {
@@ -2121,7 +2121,7 @@
         showStock: true,
         visible: true,
         imageUrl: '',
-        colors: [{ name: 'أبيض نقي', hex: '#F8FAFC' }, { name: 'أسود أوبسيديان', hex: '#090D16' }],
+        colors: [{ id: 'c1', name: 'أبيض نقي', hex: '#F8FAFC' }, { id: 'c2', name: 'أسود أوبسيديان', hex: '#090D16' }],
         description: 'سماعة بعزل ضوضاء نشط مثالية للدراسة بالمكتبة والمواصلات، صوت نقي ومايكروفون واضح للمكالمات.'
       },
       {
@@ -2137,7 +2137,7 @@
         showStock: true,
         visible: true,
         imageUrl: '',
-        colors: [{ name: 'أسود مطفي', hex: '#0F172A' }],
+        colors: [{ id: 'c1', name: 'أسود مطفي', hex: '#0F172A' }],
         description: 'رفيق الأيام الطويلة بالجامعة والرحلات؛ يشحن جوالك حتى 4 مرات كاملة مع شاشة رقمية دقيقة لنسبة الشحن.'
       },
       {
@@ -2153,7 +2153,7 @@
         showStock: true,
         visible: true,
         imageUrl: '',
-        colors: [{ name: 'شفاف كريستال', hex: '#E2E8F0' }, { name: 'حواف سوداء', hex: '#1E293B' }],
+        colors: [{ id: 'c1', name: 'شفاف كريستال', hex: '#E2E8F0' }, { id: 'c2', name: 'حواف سوداء', hex: '#1E293B' }],
         description: 'مصنوع من بولي كربونات نقي مقاوم للاصفرار مع حواف مرتفعة لحماية الشاشة وعدسات الكاميرا من السقوط.'
       },
       {
@@ -2169,7 +2169,7 @@
         showStock: true,
         visible: true,
         imageUrl: '',
-        colors: [{ name: 'أبيض', hex: '#F8FAFC' }, { name: 'أسود', hex: '#0F172A' }],
+        colors: [{ id: 'c1', name: 'أبيض', hex: '#F8FAFC' }, { id: 'c2', name: 'أسود', hex: '#0F172A' }],
         description: 'شاحن يومي عملي يشحن الآيفون من 0 إلى 50% خلال 25 دقيقة فقط مع حماية كاملة للبطارية.'
       },
       {
@@ -2185,7 +2185,7 @@
         showStock: true,
         visible: true,
         imageUrl: '',
-        colors: [{ name: 'أبيض', hex: '#F8FAFC' }, { name: 'رمادي فضائي', hex: '#475569' }],
+        colors: [{ id: 'c1', name: 'أبيض', hex: '#F8FAFC' }, { id: 'c2', name: 'رمادي فضائي', hex: '#475569' }],
         description: 'طول مثالي 2 متر لاستخدام مريح بالغرفة أو المكتب مع دعم الشحن السريع ونقل البيانات.'
       }
     ];
@@ -2693,6 +2693,7 @@
       i = i || {};
       const out = { docId: str(i.docId, 120), name: str(i.name, 150), variant: str(i.variant, 60), qty: Math.max(0, Math.floor(num(i.qty))), price: num(i.price) };
       if (i.unitCost !== undefined && i.unitCost !== null) out.unitCost = num(i.unitCost);
+      if (typeof i.colorId === 'string') out.colorId = str(i.colorId, 40);
       return out;
     }
     function sanitizeOrder(o, docId) {
@@ -3015,6 +3016,7 @@
             appState.orders = orders;
             ordersLoaded = true;
             migrateOrderCosts();
+            giveColorsIds();
             renderAllAdminUI();
           },
           (error) => console.error('Orders listener error:', error)
@@ -3150,12 +3152,30 @@
           const items = [];
           snapshot.forEach((docSnap) => items.push(sanitizeProduct(docSnap.data(), docSnap.id)));
           items.sort((a, b) => (a.seedKey || a.docId).localeCompare(b.seedKey || b.docId));
+          giveColorsIds(snapshot);
           appState.products = (items.length === 0 && !appState._seeded) ? SEED_PRODUCTS.map((p, i) => sanitizeProduct(p, 'local_' + i)) : items;
           renderAllBuyerUI();
           renderAllAdminUI();
         },
         (error) => console.error('Products listener error:', error)
       );
+    }
+
+    // Old colours have no fixed id; the admin's browser gives them one (positions don't change, so
+    // orders that point at a colour by '#<position>' still find it). Afterwards a rename can't lose it.
+    const colorIdsGiven = new Set();
+    let lastProductsSnapshot = null;
+    function giveColorsIds(snapshot) {
+      if (snapshot) lastProductsSnapshot = snapshot;
+      snapshot = lastProductsSnapshot;
+      if (!snapshot || !appState.isAdmin || !appState.firebaseReady || !db) return;
+      snapshot.forEach((docSnap) => {
+        const raw = docSnap.data();
+        if (colorIdsGiven.has(docSnap.id) || !Array.isArray(raw.colors) || raw.colors.every((c) => c && c.id)) return;
+        colorIdsGiven.add(docSnap.id);
+        const colors = raw.colors.map((c) => (c && typeof c === 'object' && !c.id ? { ...c, id: newColorId() } : c));
+        updateDoc(docSnap.ref, { colors }).catch((e) => console.error('Colour id error:', e));
+      });
     }
 
     function authErrorMessage(err) {
@@ -3605,6 +3625,11 @@
       const idx = colorIndex(p, variant);
       return idx > -1 ? colorKeyAt(p, idx) : '';
     }
+    // the cart remembers the colour id, so renaming a colour while it sits in a cart doesn't lose it
+    function cartColorId(p, item) {
+      if (p && item.colorId && (p.colors || []).some((c) => c.id && c.id === item.colorId)) return String(item.colorId);
+      return lineColorId(p, item.variant);
+    }
     function stockKey(docId, colorId) { return colorId ? docId + '__' + colorId : docId; }
     // Order lines from the cart: one line per product+colour, sorted by (docId, colorId) — the rules need that order
     function buildOrderLines(cart) {
@@ -3616,7 +3641,7 @@
           docId,
           name: str(item.name, 150),
           variant: str(item.variant, 60),
-          colorId: item.isBundle ? '' : lineColorId(p, item.variant),
+          colorId: item.isBundle ? '' : cartColorId(p, item),
           qty: Math.min(MAX_ITEM_QTY, Math.max(1, Math.floor(item.qty))),
           price: Number(Number(item.price).toFixed(3))
         };
@@ -3660,13 +3685,26 @@
       return { stock: raw.stock - take };
     }
     // Cancel (sign 1) puts an order's pieces back, un-cancel (sign -1) takes them again — same colour
+    // Which colour an order line means: its colour id (survives renames), '#<position>' for a colour
+    // that had no id yet, and for old orders without colorId the colour's name.
+    function lineColorIndex(p, l) {
+      const cols = Array.isArray(p.colors) ? p.colors : [];
+      const cid = typeof l.colorId === 'string' ? l.colorId : '';
+      if (cid) {
+        const byId = cols.findIndex((c) => c.id && c.id === cid);
+        if (byId > -1) return byId;
+        const m = /^#(\d+)$/.exec(cid);
+        if (m && Number(m[1]) < cols.length) return Number(m[1]);
+      }
+      return colorIndex(p, l.variant);
+    }
     function stockMoveForOrder(p, lines, sign) {
       if (isColorTracked(p)) {
         const cs = [...p.colorStock];
         let moved = 0;
         lines.forEach((l) => {
-          const idx = colorIndex(p, l.variant);
-          if (idx < 0) return; // colour was removed/renamed since the order
+          const idx = lineColorIndex(p, l);
+          if (idx < 0) return; // colour was removed since the order
           const before = cs[idx];
           cs[idx] = Math.max(0, cs[idx] + sign * (Number(l.qty) || 0));
           moved += Math.abs(cs[idx] - before);
@@ -3681,7 +3719,7 @@
       const out = {};
       (items || []).forEach((i) => {
         if (i.docId === 'student_bundle') return;
-        (out[i.docId] = out[i.docId] || []).push({ variant: i.variant, qty: Number(i.qty) || 0 });
+        (out[i.docId] = out[i.docId] || []).push({ variant: i.variant, colorId: i.colorId, qty: Number(i.qty) || 0 });
       });
       return out;
     }
@@ -4342,6 +4380,7 @@
           name: p.name,
           price: Number(p.price),
           variant,
+          colorId: lineColorId(p, variant),
           qty,
           isBundle: false
         });
