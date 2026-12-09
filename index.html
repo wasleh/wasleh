@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-unsy/m7kgarD1TqGSG+lddgRz7I80FxA9ZhDqIo7ggA=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-7K91ZDMEQWReFCK9LsFvVdbm205gLrrlGLFLCXh9GA4=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1949,14 +1949,14 @@
   <script type="module">
     // Real Firebase SDK v10.12.2 Integration (Connected to wasleh-37af8)
     let initializeApp, getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut;
-    let getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField;
+    let getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch;
     const FIREBASE_SDK_BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
     async function loadFirebaseSdk() {
       const base = FIREBASE_SDK_BASE;
       const [a, au, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
       ({ initializeApp } = a);
       ({ getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } = au);
-      ({ getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField } = fs);
+      ({ getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch } = fs);
     }
 
     // ---- Firebase App Check (reCAPTCHA). Proves requests come from YOUR site, not a script.
@@ -3012,6 +3012,8 @@
             snapshot.forEach((d) => orders.push(sanitizeOrder(d.data(), d.id)));
             orders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
             appState.orders = orders;
+            ordersLoaded = true;
+            migrateOrderCosts();
             renderAllAdminUI();
           },
           (error) => console.error('Orders listener error:', error)
@@ -5223,6 +5225,7 @@
         async () => {
           if (appState.firebaseReady && appState.currentUser && db) {
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId));
+            forgetOrderCost(docId);
           } else {
             appState.orders = appState.orders.filter((o) => o.docId !== docId);
             renderAdminOrdersTab();
@@ -5235,17 +5238,30 @@
     // ---------------- PROFITS & COST PRICES ----------------
     // Cost prices live in their own document (loaded only after the admin unlocks),
     // keyed by product docId, plus 'student_bundle' for the bundle.
+    // The cost frozen for each order lives in adminPrivate/orderCosts ({ orders: { orderId: [cost per item] } }),
+    // never on the order itself, because a customer can read their own order.
     appState.costs = appState.costs || {};
+    appState.orderCosts = appState.orderCosts || {};
     let costsUnsub = null;
+    let orderCostsUnsub = null;
+    let orderCostsLoaded = false;
+    let ordersLoaded = false;
+    let orderCostsMigrating = false;
     const costsSnapshotInFlight = new Set();
 
     function getCostsDocRef() {
       return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'productCosts');
     }
+    function getOrderCostsDocRef() {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'orderCosts');
+    }
 
     function detachCostsListener() {
       if (costsUnsub) { costsUnsub(); costsUnsub = null; }
-      if (appState.firebaseReady) appState.costs = {};
+      if (orderCostsUnsub) { orderCostsUnsub(); orderCostsUnsub = null; }
+      orderCostsLoaded = false;
+      ordersLoaded = false;
+      if (appState.firebaseReady) { appState.costs = {}; appState.orderCosts = {}; }
     }
 
     function attachCostsListener() {
@@ -5258,6 +5274,56 @@
         },
         (error) => console.error('Costs listener error:', error)
       );
+      orderCostsUnsub = onSnapshot(
+        getOrderCostsDocRef(),
+        (snap) => {
+          const raw = snap.exists() ? (snap.data().orders || {}) : {};
+          const clean = {};
+          Object.keys(raw).forEach((k) => {
+            if (Array.isArray(raw[k])) clean[k] = raw[k].map((v) => (v === null || v === undefined || isNaN(Number(v)) ? null : Number(v)));
+          });
+          appState.orderCosts = clean;
+          orderCostsLoaded = true;
+          migrateOrderCosts();
+          if (appState.adminUnlocked) renderAllAdminUI();
+        },
+        (error) => console.error('Order costs listener error:', error)
+      );
+    }
+
+    function forgetOrderCost(orderId) {
+      if (!db || !appState.orderCosts[orderId]) return;
+      updateDoc(getOrderCostsDocRef(), { ['orders.' + orderId]: deleteField() }).catch((e) => console.error('Order cost cleanup error:', e));
+    }
+
+    // One-time move: older orders kept unitCost / costLocked on the order (readable by its customer).
+    // Copy those costs into adminPrivate/orderCosts, then remove them from the orders.
+    function migrateOrderCosts() {
+      if (!orderCostsLoaded || !ordersLoaded || orderCostsMigrating || !appState.isAdmin || !db) return;
+      const legacy = appState.orders.filter((o) => o.costLocked !== undefined || (o.items || []).some((i) => i.unitCost !== undefined));
+      if (legacy.length === 0) return;
+      orderCostsMigrating = true;
+      const ref = getOrderCostsDocRef();
+      const chunks = [];
+      for (let i = 0; i < legacy.length; i += 200) chunks.push(legacy.slice(i, i + 200));
+      (async () => {
+        for (const chunk of chunks) {
+          const batch = writeBatch(db);
+          const moved = {};
+          chunk.forEach((o) => {
+            if (!appState.orderCosts[o.docId] && o.costLocked === true) {
+              moved[o.docId] = (o.items || []).map((i) => (i.unitCost === undefined || i.unitCost === null ? null : Number(i.unitCost)));
+            }
+            const items = (o.items || []).map((i) => { const c = { ...i }; delete c.unitCost; return c; });
+            batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.docId), { items, costLocked: deleteField() });
+          });
+          // the costs are written in the same commit, so nothing is lost if this stops half-way
+          if (Object.keys(moved).length) batch.set(ref, { orders: moved }, { merge: true });
+          await batch.commit();
+        }
+      })()
+        .catch((e) => console.error('Order costs move error:', e))
+        .finally(() => { orderCostsMigrating = false; });
     }
 
     function getCurrentCost(docId) {
@@ -5273,9 +5339,13 @@
       const sales = ord.productsTotal !== undefined ? Number(ord.productsTotal) : itemsSubtotal;
       let cost = 0;
       let complete = items.length > 0;
-      items.forEach((i) => {
-        // unitCost is only trusted on orders the admin panel locked (costLocked); a customer can't set either
-        const unitCost = ord.costLocked === true && i.unitCost !== undefined && i.unitCost !== null ? Number(i.unitCost) : getCurrentCost(i.docId);
+      const frozen = appState.orderCosts[ord.docId];
+      items.forEach((i, idx) => {
+        // the cost frozen for this order (admin-only doc); an older order not moved yet may still carry
+        // unitCost with costLocked (a customer can set neither); otherwise today's cost price
+        const unitCost = Array.isArray(frozen) && frozen[idx] !== null && frozen[idx] !== undefined ? frozen[idx]
+          : ord.costLocked === true && i.unitCost !== undefined && i.unitCost !== null ? Number(i.unitCost)
+          : getCurrentCost(i.docId);
         if (unitCost === null) complete = false;
         else cost += unitCost * Number(i.qty || 0);
       });
@@ -5287,13 +5357,13 @@
     // Once every item in an order has a known cost, store those costs on the order
     // so later changes to cost prices don't rewrite the profit of past orders.
     function snapshotOrderCostsIfReady(ord) {
-      if (!appState.firebaseReady || !appState.currentUser || !db) return;
-      if (ord.costLocked || costsSnapshotInFlight.has(ord.docId)) return;
+      if (!appState.firebaseReady || !appState.currentUser || !db || !orderCostsLoaded) return;
+      if (orderCostsMigrating || ord.costLocked || appState.orderCosts[ord.docId] || costsSnapshotInFlight.has(ord.docId)) return;
       const items = Array.isArray(ord.items) ? ord.items : [];
       if (items.length === 0 || items.some((i) => getCurrentCost(i.docId) === null)) return;
       costsSnapshotInFlight.add(ord.docId);
-      const newItems = items.map((i) => ({ ...i, unitCost: getCurrentCost(i.docId) }));
-      updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ord.docId), { items: newItems, costLocked: true })
+      const costs = items.map((i) => getCurrentCost(i.docId));
+      setDoc(getOrderCostsDocRef(), { orders: { [ord.docId]: costs } }, { merge: true })
         .catch((e) => console.error('Cost snapshot error:', e))
         .finally(() => costsSnapshotInFlight.delete(ord.docId));
     }
@@ -7039,7 +7109,7 @@
         }
         if (withOrders && c.orderIds.length) {
           if (live) {
-            for (const id of c.orderIds) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', id));
+            for (const id of c.orderIds) { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', id)); forgetOrderCost(id); }
           } else {
             const ids = new Set(c.orderIds);
             appState.orders = appState.orders.filter((o) => !ids.has(o.docId));

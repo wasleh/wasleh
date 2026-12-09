@@ -26,6 +26,7 @@ Everything lives under `artifacts/wasleh-jo-default/public/data/`:
 | `orders/{id}` | Orders. Status is one of: جديد / قيد التجهيز / مع المندوب / تم التسليم / ملغي. |
 | `customers/{uid}` | Customer profiles. `lastOrderAt` / `lastOrderId` hold the throttle (one order per minute). |
 | `adminPrivate/productCosts` | Cost prices. Admin only. |
+| `adminPrivate/orderCosts` | The cost frozen for each order: `orders: { orderId: [cost per item] }`. Admin only. Never put costs on the order (the customer can read their order). |
 | `adminPrivate/customerOverrides` | Admin edits and deletions of customers. Admin only. |
 
 - Cancelling an order restores its stock automatically.
