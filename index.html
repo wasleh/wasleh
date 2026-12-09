@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-GlUsDK230dB16Cw8TKZ2Q38XcdFeLd4YBcKIuCOv8dg=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-6EuZQnZLJu8zvlhq7jg6tEfuCIktCdrvsF4uEoXuIbw=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1153,10 +1153,12 @@
                 <div>
                   <label class="block text-xs font-extrabold mb-1.5">اسم المتجر</label>
                   <input id="brandStoreName" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="brandStoreNameEn" type="text" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold" />
                 </div>
                 <div>
                   <label class="block text-xs font-extrabold mb-1.5">الوصف القصير بجانب الشعار</label>
                   <input id="brandStoreSubtitle" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="brandStoreSubtitleEn" type="text" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold" />
                 </div>
               </div>
 
@@ -1230,6 +1232,7 @@
                 <div class="sm:col-span-3">
                   <label class="block text-xs font-extrabold mb-1.5">عنوان البكج</label>
                   <input id="brandBundleTitle" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="brandBundleTitleEn" type="text" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold" />
                 </div>
                 <div>
                   <label class="block text-xs font-extrabold mb-1.5">سعر البكج الحالي (د.أ)</label>
@@ -1244,6 +1247,7 @@
               <div>
                 <label class="block text-xs font-extrabold mb-1.5">وصف البكج</label>
                 <textarea id="brandBundleDesc" rows="2" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:border-brand"></textarea>
+                <textarea id="brandBundleDescEn" rows="2" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold"></textarea>
               </div>
 
               <!-- Bundle Image Upload / URL -->
@@ -1306,22 +1310,26 @@
             <div>
               <label class="block text-xs font-extrabold mb-1.5">نص شريط الإعلانات العلوي</label>
               <input id="txtAnnouncementText" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                  <input id="txtAnnouncementTextEn" type="text" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold" />
             </div>
 
             <div class="grid sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-extrabold mb-1.5">شارة الترحيب (Hero Badge)</label>
                 <input id="txtHeroBadge" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                  <input id="txtHeroBadgeEn" type="text" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-extrabold mb-1.5">العنوان الرئيسي (Hero Title)</label>
                 <input id="txtHeroTitle" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                  <input id="txtHeroTitleEn" type="text" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold" />
               </div>
             </div>
 
             <div>
               <label class="block text-xs font-extrabold mb-1.5">الوصف التعريفي تحت العنوان</label>
               <textarea id="txtHeroSubtitle" rows="2" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-semibold"></textarea>
+                <textarea id="txtHeroSubtitleEn" rows="2" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold"></textarea>
             </div>
 
             <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-4">
@@ -1329,10 +1337,12 @@
               <div>
                 <label class="block text-xs font-extrabold mb-1.5">عنوان قسم "مين نحن؟"</label>
                 <input id="txtAboutTitle" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                  <input id="txtAboutTitleEn" type="text" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-extrabold mb-1.5">نص القصة</label>
                 <textarea id="txtAboutStory" rows="4" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-semibold"></textarea>
+                <textarea id="txtAboutStoryEn" rows="4" dir="ltr" lang="en" placeholder="English (اختياري — إذا فاضي بيظهر العربي)" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-sm font-semibold"></textarea>
               </div>
               <div id="adminAboutStatsInputs" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
             </div>
@@ -1353,6 +1363,7 @@
               <button id="addReviewBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs cursor-pointer">+ إضافة تقييم جديد</button>
             </div>
             <textarea id="newRevText" rows="2" placeholder="نص تجربة الزبون..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-semibold"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="newRevLocationEn" type="text" dir="ltr" lang="en" placeholder="Location in English (اختياري)" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-xs font-semibold" /><input id="newRevTextEn" type="text" dir="ltr" lang="en" placeholder="Review in English (اختياري)" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-xs font-semibold" /></div>
             <div id="adminReviewsList" class="space-y-2.5 pt-2"></div>
           </div>
 
@@ -1363,10 +1374,12 @@
             </div>
             <div class="space-y-2.5">
               <input id="newFaqQuestion" type="text" placeholder="السؤال..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-bold" />
+              <input id="newFaqQuestionEn" type="text" dir="ltr" lang="en" placeholder="Question in English (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-xs font-semibold" />
               <div class="flex flex-col sm:flex-row gap-2.5">
                 <input id="newFaqAnswer" type="text" placeholder="الإجابة..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-semibold" />
                 <button id="addFaqBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs cursor-pointer shrink-0">+ إضافة سؤال</button>
               </div>
+              <input id="newFaqAnswerEn" type="text" dir="ltr" lang="en" placeholder="Answer in English (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-dashed border-slate-300 dark:border-white/20 text-xs font-semibold" />
             </div>
             <div id="adminFaqsList" class="space-y-2.5 pt-2"></div>
           </div>
@@ -2776,6 +2789,12 @@
         return o;
       });
     }
+    const CFG_EN_SHORT = ['storeName', 'storeSubtitle', 'announcementText', 'heroBadge', 'heroTitle', 'bundleTitle', 'aboutTitle'];
+    const CFG_EN_LONG = ['heroSubtitle', 'bundleDesc', 'aboutStory'];
+    // a store text in the visitor's language: the English version if the admin wrote one, else the Arabic
+    function cfgT(key) { const c = appState.config; return (isEn() && c[key + 'En']) || c[key] || ''; }
+    function itemT(o, key) { return (o && isEn() && o[key + 'En']) || (o && o[key]) || ''; }
+    function catLabel(cat) { const m = appState.config.categoriesEn; return (isEn() && m && m[cat]) || cat; }
     // Store settings: fix types, drop unsafe links, never keep a PIN.
     function sanitizeConfig(cfg) {
       const c = { ...cfg };
@@ -2783,6 +2802,9 @@
       ['storeName', 'storeSubtitle', 'announcementText', 'heroBadge', 'heroTitle', 'bundleTitle', 'aboutTitle', 'promoCode']
         .forEach((k) => { if (c[k] !== undefined) c[k] = str(c[k], 300); });
       ['heroSubtitle', 'bundleDesc', 'aboutStory'].forEach((k) => { if (c[k] !== undefined) c[k] = str(c[k], 3000); });
+      // optional English versions of the texts above (empty = the Arabic shows in English mode too)
+      CFG_EN_SHORT.forEach((k) => { c[k + 'En'] = str(c[k + 'En'], 300); });
+      CFG_EN_LONG.forEach((k) => { c[k + 'En'] = str(c[k + 'En'], 3000); });
       c.accentColor = /^#[0-9A-Fa-f]{6}$/.test(String(c.accentColor || '')) ? c.accentColor : DEFAULT_CONFIG.accentColor;
       c.heroImageUrl = safeImageSrc(c.heroImageUrl);
       c.bundleImageUrl = safeImageSrc(c.bundleImageUrl);
@@ -2792,14 +2814,18 @@
       ['bundlePrice', 'bundleOldPrice', 'ammanFee', 'govFee', 'freeShipMin'].forEach((k) => { c[k] = Math.max(0, num(c[k], DEFAULT_CONFIG[k])); });
       c.promoPercent = Math.min(90, Math.max(0, num(c.promoPercent, 0)));
       c.categories = Array.isArray(c.categories) ? c.categories.slice(0, 30).map((x) => str(x, 40)).filter(Boolean) : DEFAULT_CONFIG.categories;
+      // English names of the categories: { arabic name: english name }
+      const catEn = c.categoriesEn && typeof c.categoriesEn === 'object' && !Array.isArray(c.categoriesEn) ? c.categoriesEn : {};
+      c.categoriesEn = {};
+      c.categories.forEach((k) => { if (typeof catEn[k] === 'string') c.categoriesEn[k] = str(catEn[k], 40); }); // '' = cleared
       const rawReviews = Array.isArray(c.reviews) ? c.reviews : [];
-      c.reviews = sanitizeTextList(c.reviews, [['name', 60], ['location', 80], ['text', 600]]).map((r, i) => {
+      c.reviews = sanitizeTextList(c.reviews, [['name', 60], ['location', 80], ['text', 600], ['locationEn', 80], ['textEn', 600]]).map((r, i) => {
         // a real customer rating shown on the homepage keeps its id and stars
         const raw = rawReviews[i] || {};
         return raw.ratingId ? { ...r, ratingId: str(raw.ratingId, 260), stars: Math.min(5, Math.max(1, Math.round(num(raw.stars, 5)))) } : r;
       });
-      c.faqs = sanitizeTextList(c.faqs, [['q', 300], ['a', 1500]]);
-      c.aboutStats = sanitizeTextList(c.aboutStats, [['value', 20], ['label', 60]], 4);
+      c.faqs = sanitizeTextList(c.faqs, [['q', 300], ['a', 1500], ['qEn', 300], ['aEn', 1500]]);
+      c.aboutStats = sanitizeTextList(c.aboutStats, [['value', 20], ['label', 60], ['valueEn', 20], ['labelEn', 60]], 4);
       return c;
     }
 
@@ -3374,7 +3400,7 @@
         annBar.classList.add('hidden');
       } else {
         annBar.classList.remove('hidden');
-        document.getElementById('buyerAnnouncementText').textContent = cfg.announcementText;
+        document.getElementById('buyerAnnouncementText').textContent = cfgT('announcementText');
         const promoBtn = document.getElementById('copyTopPromoBtn');
         if (cfg.promoActive === false) {
           promoBtn.classList.add('hidden');
@@ -3386,19 +3412,19 @@
       }
 
       // Header & Footer Store Name / Subtitle / Socials
-      document.getElementById('buyerHeaderStoreName').textContent = cfg.storeName || 'وصلة';
-      document.getElementById('buyerFooterStoreName').textContent = cfg.storeName || 'وصلة';
-      document.getElementById('buyerHeaderStoreSubtitle').textContent = cfg.storeSubtitle || '';
-      document.title = `${trMsg(cfg.storeName || 'وصلة')} | Wasleh.jo — ${trMsg(cfg.storeSubtitle || '')}`;
+      document.getElementById('buyerHeaderStoreName').textContent = cfgT('storeName') || 'وصلة';
+      document.getElementById('buyerFooterStoreName').textContent = cfgT('storeName') || 'وصلة';
+      document.getElementById('buyerHeaderStoreSubtitle').textContent = cfgT('storeSubtitle');
+      document.title = `${trMsg(cfgT('storeName') || 'وصلة')} | Wasleh.jo — ${trMsg(cfgT('storeSubtitle'))}`;
 
       // https:// only: a javascript: or other link saved in the settings is ignored
       document.getElementById('footerInstaLink').href = safeHttpsUrl(cfg.instagramUrl) || 'https://instagram.com';
       document.getElementById('footerTiktokLink').href = safeHttpsUrl(cfg.tiktokUrl) || 'https://tiktok.com';
 
       // Hero Texts & Showcase Media
-      document.getElementById('buyerHeroBadge').textContent = cfg.heroBadge || '';
-      document.getElementById('buyerHeroTitle').textContent = cfg.heroTitle || '';
-      document.getElementById('buyerHeroSubtitle').textContent = cfg.heroSubtitle || '';
+      document.getElementById('buyerHeroBadge').textContent = cfgT('heroBadge');
+      document.getElementById('buyerHeroTitle').textContent = cfgT('heroTitle');
+      document.getElementById('buyerHeroSubtitle').textContent = cfgT('heroSubtitle');
 
       const heroMediaBox = document.getElementById('buyerHeroMediaContainer');
       const heroSrc = safeImageSrc(cfg.heroImageUrl);
@@ -3434,8 +3460,8 @@
         navDesk.classList.remove('hidden');
         navMob.classList.remove('hidden');
         heroCta.classList.remove('hidden');
-        document.getElementById('buyerBundleTitle').textContent = cfg.bundleTitle || '';
-        document.getElementById('buyerBundleDesc').textContent = cfg.bundleDesc || '';
+        document.getElementById('buyerBundleTitle').textContent = cfgT('bundleTitle');
+        document.getElementById('buyerBundleDesc').textContent = cfgT('bundleDesc');
         document.getElementById('buyerBundlePrice').textContent = Number(cfg.bundlePrice || 19.9).toFixed(2);
         document.getElementById('buyerBundleOldPrice').textContent = Number(cfg.bundleOldPrice || 29).toFixed(2);
 
@@ -3476,14 +3502,14 @@
       }
 
       // About Us & 4 Stats
-      document.getElementById('buyerAboutTitle').textContent = cfg.aboutTitle || '';
-      document.getElementById('buyerAboutStory').textContent = cfg.aboutStory || '';
+      document.getElementById('buyerAboutTitle').textContent = cfgT('aboutTitle');
+      document.getElementById('buyerAboutStory').textContent = cfgT('aboutStory');
       const stats = Array.isArray(cfg.aboutStats) && cfg.aboutStats.length ? cfg.aboutStats : DEFAULT_CONFIG.aboutStats;
       const statColors = ['text-brand dark:text-brandBright', 'text-indigo-500', 'text-emerald-500', 'text-amber-500'];
       document.getElementById('buyerAboutStatsGrid').innerHTML = stats.map((st, idx) => `
         <div class="rounded-2xl bg-slate-100 dark:bg-obsidian/80 border border-slate-200 dark:border-white/10 p-3.5 text-center">
-          <div class="font-num text-xl sm:text-2xl font-black ${statColors[idx % statColors.length]}">${escapeHtml(st.value)}</div>
-          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(st.label)}</div>
+          <div class="font-num text-xl sm:text-2xl font-black ${statColors[idx % statColors.length]}">${escapeHtml(itemT(st, 'value'))}</div>
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(itemT(st, 'label'))}</div>
         </div>
       `).join('');
 
@@ -3503,12 +3529,12 @@
                 ? '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✓ اشترى المنتج</span>'
                 : '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-500">نموذج</span>'}
             </div>
-            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">"${escapeHtml(rev.text)}"</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">"${escapeHtml(itemT(rev, 'text'))}"</p>
             <div class="flex items-center gap-3 pt-2 border-t border-slate-200 dark:border-white/10">
               <div class="w-10 h-10 rounded-full ${avatarBg} font-black flex items-center justify-center">${escapeHtml(initial)}</div>
               <div>
                 <div class="text-sm font-black">${escapeHtml(rev.name)}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(rev.location)}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(itemT(rev, 'location'))}</div>
               </div>
             </div>
           </div>
@@ -3520,11 +3546,11 @@
       document.getElementById('faqContainer').innerHTML = faqs.map((item) => `
         <div class="glass-card rounded-2xl overflow-hidden">
           <button type="button" data-action="faq-toggle" class="w-full p-5 text-right flex items-center justify-between font-black text-sm sm:text-base cursor-pointer">
-            <span>${escapeHtml(item.q)}</span>
+            <span>${escapeHtml(itemT(item, 'q'))}</span>
             <span class="faq-icon font-num text-xl text-brand transition-transform">+</span>
           </button>
           <div class="faq-content hidden px-5 pb-5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-white/5 pt-3">
-            ${escapeHtml(item.a)}
+            ${escapeHtml(itemT(item, 'a'))}
           </div>
         </div>
       `).join('');
@@ -3574,7 +3600,7 @@
                 : 'glass-card hover:border-brand/40 text-slate-600 dark:text-slate-300'
             }"
           >
-            ${escapeHtml(cat)}
+            ${escapeHtml(catLabel(cat))}
           </button>
         `;
       }).join('');
@@ -3846,7 +3872,7 @@
 
               <div class="p-5 pb-3">
                 <div class="flex items-center justify-between text-xs mb-1.5">
-                  <span class="font-bold text-brand dark:text-brandBright">${escapeHtml(p.category)}</span>
+                  <span class="font-bold text-brand dark:text-brandBright">${escapeHtml(catLabel(p.category))}</span>
                   ${ratingSummaryHtml(p.docId)}
                 </div>
                 <h3 class="font-black text-base leading-snug mb-2 line-clamp-2">${escapeHtml(pName(p))}</h3>
@@ -3928,7 +3954,7 @@
         <div class="flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between text-xs mb-2">
-              <span class="font-extrabold text-brand dark:text-brandBright">${escapeHtml(p.category)}</span>
+              <span class="font-extrabold text-brand dark:text-brandBright">${escapeHtml(catLabel(p.category))}</span>
               ${ratingSummaryHtml(p.docId)}
             </div>
             <h3 class="text-2xl font-black leading-snug mb-2">${escapeHtml(pName(p))}</h3>
@@ -6493,6 +6519,9 @@
       document.getElementById('brandBundlePrice').value = cfg.bundlePrice ?? 19.90;
       document.getElementById('brandBundleOldPrice').value = cfg.bundleOldPrice ?? 29.00;
       document.getElementById('brandBundleDesc').value = cfg.bundleDesc || '';
+      ['brandStoreName', 'brandStoreSubtitle', 'brandBundleTitle', 'brandBundleDesc'].forEach((id) => {
+        document.getElementById(id + 'En').value = cfg[BRAND_EN_KEYS[id] + 'En'] || '';
+      });
 
       uploadedBundleDataUrl = '';
       if (cfg.bundleImageUrl && cfg.bundleImageUrl.startsWith('data:image')) {
@@ -6511,6 +6540,9 @@
       }
     }
 
+    // the optional English box next to each text is <id>En
+    const BRAND_EN_KEYS = { brandStoreName: 'storeName', brandStoreSubtitle: 'storeSubtitle', brandBundleTitle: 'bundleTitle', brandBundleDesc: 'bundleDesc' };
+    const TEXT_EN_KEYS = { txtAnnouncementText: 'announcementText', txtHeroBadge: 'heroBadge', txtHeroTitle: 'heroTitle', txtHeroSubtitle: 'heroSubtitle', txtAboutTitle: 'aboutTitle', txtAboutStory: 'aboutStory' };
     document.getElementById('adminBrandingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const heroRaw = document.getElementById('brandHeroImageUrl').value.trim();
@@ -6534,6 +6566,7 @@
         bundleDesc: document.getElementById('brandBundleDesc').value.trim(),
         bundleImageUrl: bundleImg
       };
+      Object.entries(BRAND_EN_KEYS).forEach(([id, k]) => { updates[k + 'En'] = document.getElementById(id + 'En').value.trim(); });
 
       await persistConfigUpdates(updates);
       showToast('تم حفظ الهوية البصرية والصور ونشرها فوراً 🎨✓');
@@ -6548,6 +6581,7 @@
       document.getElementById('adminCategoriesTags').innerHTML = cats.map((cat, idx) => `
         <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black">
           <span>${escapeHtml(cat)}</span>
+          <input type="text" dir="ltr" lang="en" data-change="cfg-en" data-list="categoriesEn" data-idx="${idx}" value="${escapeHtml((cfg.categoriesEn || {})[cat] || '')}" placeholder="English" aria-label="اسم القسم بالإنجليزي" class="w-24 px-2 py-1 rounded-lg bg-white dark:bg-surface border border-dashed border-slate-300 dark:border-white/20 text-[11px] font-semibold" />
           <button type="button" data-action="remove-category" data-idx="${idx}" class="w-8 h-8 inline-flex items-center justify-center text-rose-500 hover:text-rose-600 font-black cursor-pointer" title="حذف القسم">✕</button>
         </span>
       `).join('');
@@ -6560,12 +6594,15 @@
       document.getElementById('txtHeroSubtitle').value = cfg.heroSubtitle || '';
       document.getElementById('txtAboutTitle').value = cfg.aboutTitle || '';
       document.getElementById('txtAboutStory').value = cfg.aboutStory || '';
+      Object.entries(TEXT_EN_KEYS).forEach(([id, k]) => { document.getElementById(id + 'En').value = cfg[k + 'En'] || ''; });
 
       const stats = Array.isArray(cfg.aboutStats) && cfg.aboutStats.length === 4 ? cfg.aboutStats : DEFAULT_CONFIG.aboutStats;
       document.getElementById('adminAboutStatsInputs').innerHTML = stats.map((st, idx) => `
         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 space-y-1.5">
           <input type="text" data-stat-val="${idx}" value="${escapeHtml(st.value)}" class="font-num w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/10 text-xs font-black text-center" />
           <input type="text" data-stat-lbl="${idx}" value="${escapeHtml(st.label)}" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/10 text-[11px] font-bold text-center" />
+          <input type="text" dir="ltr" lang="en" data-stat-val-en="${idx}" value="${escapeHtml(st.valueEn || '')}" placeholder="English" aria-label="الرقم بالإنجليزي" class="font-num w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface border border-dashed border-slate-300 dark:border-white/20 text-xs font-semibold text-center" />
+          <input type="text" dir="ltr" lang="en" data-stat-lbl-en="${idx}" value="${escapeHtml(st.labelEn || '')}" placeholder="English" aria-label="الوصف بالإنجليزي" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface border border-dashed border-slate-300 dark:border-white/20 text-[11px] font-semibold text-center" />
         </div>
       `).join('');
 
@@ -6576,6 +6613,8 @@
           <div class="text-xs space-y-1">
             <div class="font-black">${escapeHtml(r.name)} <span class="text-slate-400 font-normal">(${escapeHtml(r.location)})</span></div>
             <p class="text-slate-500 dark:text-slate-300">"${escapeHtml(r.text)}"</p>
+            <input type="text" dir="ltr" lang="en" data-change="cfg-en" data-list="reviews" data-field="locationEn" data-idx="${idx}" value="${escapeHtml(r.locationEn || '')}" placeholder="Location in English (اختياري)" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface border border-dashed border-slate-300 dark:border-white/20 text-[11px] font-semibold" />
+            <input type="text" dir="ltr" lang="en" data-change="cfg-en" data-list="reviews" data-field="textEn" data-idx="${idx}" value="${escapeHtml(r.textEn || '')}" placeholder="Review in English (اختياري)" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface border border-dashed border-slate-300 dark:border-white/20 text-[11px] font-semibold" />
           </div>
           <button type="button" data-action="remove-review" data-idx="${idx}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-black cursor-pointer shrink-0">حذف</button>
         </div>
@@ -6588,6 +6627,8 @@
           <div class="text-xs space-y-1">
             <div class="font-black">${escapeHtml(f.q)}</div>
             <p class="text-slate-500 dark:text-slate-300">${escapeHtml(f.a)}</p>
+            <input type="text" dir="ltr" lang="en" data-change="cfg-en" data-list="faqs" data-field="qEn" data-idx="${idx}" value="${escapeHtml(f.qEn || '')}" placeholder="Question in English (اختياري)" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface border border-dashed border-slate-300 dark:border-white/20 text-[11px] font-semibold" />
+            <input type="text" dir="ltr" lang="en" data-change="cfg-en" data-list="faqs" data-field="aEn" data-idx="${idx}" value="${escapeHtml(f.aEn || '')}" placeholder="Answer in English (اختياري)" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface border border-dashed border-slate-300 dark:border-white/20 text-[11px] font-semibold" />
           </div>
           <button type="button" data-action="remove-faq" data-idx="${idx}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-black cursor-pointer shrink-0">حذف</button>
         </div>
@@ -6625,6 +6666,23 @@
       a.splice(i, 1);
       persistConfigUpdates({ [key]: a }).catch((err) => { console.error('Config save error:', err); showToast('ما زبط الحفظ'); });
     }
+    function saveConfigItemEn(el) {
+      const list = el.dataset.list, i = Number(el.dataset.idx), v = el.value.trim();
+      let upd;
+      if (list === 'categoriesEn') {
+        const cat = cfgList('categories')[i];
+        if (cat === undefined) return;
+        upd = { categoriesEn: { ...(appState.config.categoriesEn || {}), [cat]: v } }; // '' (not delete): the save merges maps
+      } else if ((list === 'reviews' && ['locationEn', 'textEn'].includes(el.dataset.field))
+          || (list === 'faqs' && ['qEn', 'aEn'].includes(el.dataset.field))) {
+        const a = cfgList(list);
+        if (!Number.isInteger(i) || !a[i]) return;
+        a[i] = { ...a[i], [el.dataset.field]: v };
+        upd = { [list]: a };
+      } else return;
+      persistConfigUpdates(upd).then(() => showToast('تم حفظ النص الإنجليزي ✓'))
+        .catch((err) => { console.error('Config save error:', err); showToast('ما زبط الحفظ'); });
+    }
     $('addCategoryBtn').addEventListener('click', async () => {
       const v = $('newCategoryInput').value.trim();
       if (!v) return;
@@ -6636,24 +6694,29 @@
     $('addReviewBtn').addEventListener('click', async () => {
       const name = $('newRevName').value.trim(), text = $('newRevText').value.trim();
       if (!name || !text) { showToast('اكتب الاسم ونص التقييم'); return; }
-      const a = cfgList('reviews'); a.push({ name, location: $('newRevLocation').value.trim(), text });
-      ['newRevName', 'newRevLocation', 'newRevText'].forEach((k) => ($(k).value = ''));
+      const a = cfgList('reviews'); a.push({ name, location: $('newRevLocation').value.trim(), text, locationEn: $('newRevLocationEn').value.trim(), textEn: $('newRevTextEn').value.trim() });
+      ['newRevName', 'newRevLocation', 'newRevText', 'newRevLocationEn', 'newRevTextEn'].forEach((k) => ($(k).value = ''));
       await persistConfigUpdates({ reviews: a }); showToast('تمت إضافة التقييم ✓');
     });
     $('addFaqBtn').addEventListener('click', async () => {
       const q = $('newFaqQuestion').value.trim(), a2 = $('newFaqAnswer').value.trim();
       if (!q || !a2) { showToast('اكتب السؤال والجواب'); return; }
-      const a = cfgList('faqs'); a.push({ q, a: a2 });
-      $('newFaqQuestion').value = ''; $('newFaqAnswer').value = '';
+      const a = cfgList('faqs'); a.push({ q, a: a2, qEn: $('newFaqQuestionEn').value.trim(), aEn: $('newFaqAnswerEn').value.trim() });
+      ['newFaqQuestion', 'newFaqAnswer', 'newFaqQuestionEn', 'newFaqAnswerEn'].forEach((k) => ($(k).value = ''));
       await persistConfigUpdates({ faqs: a }); showToast('تمت إضافة السؤال ✓');
     });
     $('adminTextsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const stats = cfgList('aboutStats').map((st, idx) => ({
         value: (document.querySelector(`[data-stat-val="${idx}"]`) || {}).value ?? st.value,
-        label: (document.querySelector(`[data-stat-lbl="${idx}"]`) || {}).value ?? st.label
+        label: (document.querySelector(`[data-stat-lbl="${idx}"]`) || {}).value ?? st.label,
+        valueEn: ((document.querySelector(`[data-stat-val-en="${idx}"]`) || {}).value ?? st.valueEn ?? '').trim(),
+        labelEn: ((document.querySelector(`[data-stat-lbl-en="${idx}"]`) || {}).value ?? st.labelEn ?? '').trim()
       }));
+      const textsEn = {};
+      Object.entries(TEXT_EN_KEYS).forEach(([id, k]) => { textsEn[k + 'En'] = $(id + 'En').value.trim(); });
       await persistConfigUpdates({
+        ...textsEn,
         showAnnouncement: $('txtShowAnnouncement').checked,
         announcementText: $('txtAnnouncementText').value.trim(),
         heroBadge: $('txtHeroBadge').value.trim(),
@@ -7404,6 +7467,7 @@
       const el = e.target.closest('[data-change]');
       if (!el || !appState.adminUnlocked) return;
       if (el.dataset.change === 'order-status') updateOrderStatus(el.dataset.id, el.value);
+      else if (el.dataset.change === 'cfg-en') saveConfigItemEn(el);
       else if (el.dataset.change === 'product-flag') {
         adminToggleProductFlag(el.dataset.id, el.dataset.flag, el.checked).catch((err) => { console.error(err); showToast('ما زبط التعديل'); });
       }
