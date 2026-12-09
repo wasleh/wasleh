@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-FB7ZeY+5tqwKW0Ncv3aXIy89oCzvLYAXtMRH09gRNb4=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-BpUmIoSMCt5mq/HhOyDx0t4yeGxWZTN3Qjmcihvj1WQ=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -21,6 +21,14 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
+    // language chosen before: set the direction now so the page doesn't jump (feature 4)
+    try {
+      if (localStorage.getItem('wasleh-lang') === 'en') {
+        var h = document.documentElement;
+        h.lang = 'en'; h.dir = 'ltr'; h.classList.add('i18n-pending');
+        setTimeout(function () { h.classList.remove('i18n-pending'); }, 2500);
+      }
+    } catch (e) { /* storage blocked */ }
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -47,6 +55,18 @@
   </script>
 
   <style>
+    html.i18n-pending #buyerInterface { visibility: hidden; }
+    /* English (ltr): mirror the few left/right-specific spots of the customer pages */
+    html[dir="ltr"] #buyerInterface .text-right { text-align: left; }
+    @media (min-width: 1024px) { html[dir="ltr"] #buyerInterface .lg\:text-right { text-align: left; } }
+    html[dir="ltr"] .ltr-flip { transform: scaleX(-1); }
+    html[dir="ltr"] #searchInput { padding-left: 2.5rem; padding-right: 1rem; }
+    html[dir="ltr"] #searchIcon { right: auto; left: 0.875rem; }
+    html[dir="ltr"] #closeQuickViewBtn, html[dir="ltr"] #closeCheckoutBtn { left: auto; right: 1rem; }
+    html[dir="ltr"] #quickViewBody .qv-badge { right: auto; left: 0.75rem; }
+    html[dir="ltr"] #wishlistDrawer > aside, html[dir="ltr"] #accountDrawer > aside, html[dir="ltr"] #cartDrawer > aside {
+      margin-right: 0; margin-left: auto; border-right-width: 0; border-left-width: 1px;
+    }
     :root {
       --brand-hex: #06B6D4;
       --brand-rgb: 6 182 212;
@@ -174,6 +194,16 @@
 
           <!-- Action Controls (Theme Toggle, Wishlist, Cart) -->
           <div class="flex items-center gap-2 sm:gap-2.5">
+            <!-- Language (عربي / English) -->
+            <button
+              id="langToggleBtn"
+              type="button"
+              data-no-i18n="1"
+              class="min-w-[2.75rem] h-[2.75rem] px-2 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-surfaceLight border border-slate-200 dark:border-white/10 transition-colors cursor-pointer font-num font-black text-sm"
+              aria-label="Switch to English"
+              title="English"
+            >EN</button>
+
             <!-- Theme Toggle -->
             <button
               id="themeToggleBtn"
@@ -281,7 +311,7 @@
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1">
               <a href="#catalog" class="w-full sm:w-auto px-7 py-4 rounded-2xl brand-gradient-bg hover:brightness-110 text-white font-extrabold text-base shadow-brandGlow transition-all flex items-center justify-center gap-2">
                 <span>تصفح المنتجات الآن</span>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 ltr-flip" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6"/>
                 </svg>
               </a>
@@ -389,7 +419,7 @@
               placeholder="ابحث عن شاحن، باوربانك، كفر..."
               class="w-full pl-4 pr-10 py-3 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-white/10 text-sm font-semibold focus:outline-none focus:border-brand transition-colors"
             />
-            <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg id="searchIcon" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="8"></circle>
               <path stroke-linecap="round" d="M21 21l-4.35-4.35"></path>
             </svg>
@@ -664,7 +694,7 @@
   <!-- ===================================================================== -->
   <!-- INTERFACE 2: SUPER ADMIN CONTROL CENTER (لوحة التحكم الشاملة 6 تبويبات) -->
   <!-- ===================================================================== -->
-  <div id="adminInterface" class="hidden min-h-screen bg-slate-100 dark:bg-obsidian text-slate-900 dark:text-slate-100">
+  <div id="adminInterface" dir="rtl" lang="ar" class="hidden min-h-screen bg-slate-100 dark:bg-obsidian text-slate-900 dark:text-slate-100">
 
     <!-- 2A. ADMIN PIN LOCK SCREEN -->
     <div id="adminLockScreen" class="min-h-screen flex items-center justify-center p-4 tech-grid">
@@ -1666,7 +1696,7 @@
   </div>
 
   <!-- 5. ADMIN ADD / EDIT PRODUCT MODAL (Phone Photo Upload + Compression + Colors + Visibility) -->
-  <div id="productEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+  <div id="productEditorModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/15 rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl">
       <button id="closeProductEditorBtn" type="button" class="absolute top-4 left-4 p-2 rounded-xl bg-slate-100 dark:bg-obsidian cursor-pointer">✕</button>
 
@@ -1684,6 +1714,11 @@
         <div>
           <label class="block text-xs font-extrabold mb-1.5">اسم المنتج *</label>
           <input id="editProdName" type="text" required placeholder="مثال: شاحن آيفون سريع 20W" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold mb-1.5">الاسم بالإنجليزي (اختياري) <span class="font-bold text-slate-400">— إذا فاضي بيطلع العربي</span></label>
+          <input id="editProdNameEn" type="text" dir="ltr" maxlength="150" placeholder="e.g. 20W fast iPhone charger" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
         </div>
 
         <div class="grid sm:grid-cols-2 gap-3.5">
@@ -1742,6 +1777,11 @@
           <textarea id="editProdDesc" rows="2" placeholder="اكتب مواصفات المنتج باختصار..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:border-brand"></textarea>
         </div>
 
+        <div>
+          <label class="block text-xs font-extrabold mb-1.5">الوصف بالإنجليزي (اختياري)</label>
+          <textarea id="editProdDescEn" rows="2" dir="ltr" maxlength="1000" placeholder="Short product description..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:border-brand"></textarea>
+        </div>
+
         <div class="grid gap-3">
           <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 cursor-pointer">
             <span class="text-xs font-extrabold">ظاهر بالمتجر للمشترين</span>
@@ -1762,7 +1802,7 @@
   </div>
 
   <!-- 6. CUSTOM CONFIRMATION MODAL (No browser confirm()) -->
-  <div id="confirmActionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="confirmActionModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/15 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-xl">⚠️</div>
       <h4 id="confirmModalTitle" class="text-lg font-black">تأكيد الإجراء</h4>
@@ -1775,7 +1815,7 @@
   </div>
 
   <!-- 7. PRINTABLE CUSTOMER INVOICE MODAL (Admin) -->
-  <div id="invoiceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="invoiceModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="w-full max-w-lg">
       <div class="no-print flex items-center justify-between gap-2 mb-3">
         <button id="printInvoiceBtn" type="button" class="flex-1 py-3 rounded-2xl brand-gradient-bg text-white font-black text-sm shadow-brandGlow cursor-pointer">طباعة الفاتورة 🖨️</button>
@@ -1786,7 +1826,7 @@
   </div>
 
   <!-- 7b. ADMIN: ORDER PRICE / SHIPPING / DISCOUNT EDITOR -->
-  <div id="orderPriceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+  <div id="orderPriceModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/15 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 relative shadow-2xl">
       <button id="closeOrderPriceBtn" type="button" class="absolute top-4 left-4 p-2 rounded-xl bg-slate-100 dark:bg-obsidian cursor-pointer">✕</button>
       <h3 class="text-lg font-black mb-4">سعر الطلب <span id="opOrderNumber" class="font-num text-brand dark:text-brandBright"></span></h3>
@@ -1828,7 +1868,7 @@
   </div>
 
   <!-- 8. ADMIN: EDIT CUSTOMER MODAL -->
-  <div id="customerEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+  <div id="customerEditorModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/15 rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 relative shadow-2xl">
       <button id="closeCustomerEditorBtn" type="button" class="absolute top-4 left-4 p-2 rounded-xl bg-slate-100 dark:bg-obsidian cursor-pointer" aria-label="إغلاق">✕</button>
       <h3 class="text-xl font-black mb-1">تعديل بيانات الزبون ✏️</h3>
@@ -1863,7 +1903,7 @@
   </div>
 
   <!-- 9. ADMIN: DELETE CUSTOMER MODAL -->
-  <div id="customerDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="customerDeleteModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/15 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-xl">🗑️</div>
       <h4 class="text-lg font-black text-center">حذف الزبون</h4>
@@ -2134,6 +2174,23 @@
         description: 'طول مثالي 2 متر لاستخدام مريح بالغرفة أو المكتب مع دعم الشحن السريع ونقل البيانات.'
       }
     ];
+    // English names for the starter products (feature 4); colours get nameEn in the same order
+    const SEED_EN = {
+      p1: ['65W GaN Pro wall charger', 'A powerful, very compact GaN charger that charges a laptop, an iPhone and a Samsung at the same time, with smart heat protection.', ['Matte black', 'Pearl white']],
+      p2: ['Wireless MagSafe power bank 10,000mAh', 'Snaps firmly onto the back of an iPhone with no cables, plus a 20W USB-C fast-charging port and an LED indicator.', ['Dark titanium', 'Midnight blue']],
+      p3: ['100W braided Type-C to Type-C cable', 'Reinforced nylon braid that survives 25,000+ bends, with an E-Marker chip to protect your battery.', ['Carbon black', 'Tech cyan']],
+      p4: ['Wasleh Pods ANC Bluetooth earbuds', 'Active noise cancelling, perfect for the library and the bus: clear sound and a clear mic for calls.', ['Pure white', 'Obsidian black']],
+      p5: ['20,000mAh 22.5W power bank with digital display', 'Your partner for long uni days and trips: charges your phone up to 4 times, with an exact battery percentage display.', ['Matte black']],
+      p6: ['Clear anti-yellowing MagSafe case', 'Pure anti-yellowing polycarbonate with raised edges that protect the screen and camera lenses from drops.', ['Crystal clear', 'Black edges']],
+      p7: ['Compact 30W PD fast wall charger', 'A handy daily charger: 0 to 50% on an iPhone in just 25 minutes, with full battery protection.', ['White', 'Black']],
+      p8: ['Original 2m Lightning PD iPhone cable', 'A comfortable 2-metre length for your room or desk, with fast charging and data transfer.', ['White', 'Space grey']]
+    };
+    SEED_PRODUCTS.forEach((p) => {
+      const en = SEED_EN[p.seedKey];
+      if (!en) return;
+      p.nameEn = en[0]; p.descEn = en[1];
+      (p.colors || []).forEach((c, i) => { if (en[2][i]) c.nameEn = en[2][i]; });
+    });
 
     const appState = {
       config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
@@ -2207,6 +2264,311 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
+
+    // ---------------- LANGUAGE: Arabic / English ----------------
+    // The customer pages can switch to English (ltr). The admin panel and its windows always stay Arabic.
+    // The pages are written in Arabic; in English mode their text is swapped from this dictionary
+    // (text nodes and a few attributes only, so no HTML is ever built from it). Data saved with an
+    // order (product names, colours, governorate, status) stays Arabic.
+    const LANG_KEY = 'wasleh-lang';
+    let currentLang = (() => { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
+    function isEn() { return currentLang === 'en'; }
+    function L(ar, en) { return isEn() ? en : ar; }
+    // the product's English name/description when there is one, else the Arabic
+    function pName(p) { return (p && isEn() && p.nameEn) || (p && p.name) || ''; }
+    function pDesc(p) { return (p && isEn() && p.descEn) || (p && p.description) || ''; }
+
+    const GOV_EN = {
+      'عمّان': 'Amman', 'إربد': 'Irbid', 'الزرقاء': 'Zarqa', 'البلقاء': 'Balqa', 'البلقاء / السلط': 'Balqa / Salt', 'مادبا': 'Madaba',
+      'جرش': 'Jerash', 'عجلون': 'Ajloun', 'المفرق': 'Mafraq', 'الكرك': 'Karak', 'الطفيلة': 'Tafilah', 'معان': "Ma'an", 'العقبة': 'Aqaba'
+    };
+    const I18N_EN = {
+      // header / navigation
+      'وصلة': 'Wasleh', 'متجر وصلة': 'Wasleh Store',
+      'إكسسوارات هواتف ذكية أصلية': 'Original smartphone accessories',
+      'اضغط لنسخ الكود': 'Tap to copy the code',
+      'الرئيسية': 'Home', 'المنتجات': 'Products', 'بكج الجامعة': 'Uni Bundle', 'مين نحن؟': 'About us', 'آراء الزبائن': 'Reviews', 'الأسئلة الشائعة': 'FAQ',
+      'تبديل المظهر الليلي والنهاري': 'Toggle dark / light mode', 'حسابي وطلبياتي': 'My account & orders', 'المفضلة': 'Wishlist',
+      'سلة التسوق': 'Shopping cart', 'السلة': 'Cart', 'القائمة': 'Menu', 'بكج الجامعة (-30%)': 'Uni Bundle (-30%)',
+      'مين نحن؟ (قصتنا الحقيقية 🎓)': 'About us (our real story 🎓)', 'حسابي وطلبياتي 👤': 'My account & orders 👤',
+      // default store texts (the admin can change these; changed texts show as written)
+      '🎓 خصم خاص لطلاب الجامعات في الأردن 10% على جميع الطلبات! استخدم الكود:': '🎓 Special 10% off every order for university students in Jordan! Use the code:',
+      'الخيار الأول لطلاب الجامعات والشباب في الأردن 🇯🇴': 'The first choice of university students in Jordan 🇯🇴',
+      'اشحن أسرع، واحمِ جهازك بـ وصلة': 'Charge faster and protect your phone with Wasleh',
+      'تشكيلة مختارة من شواحن GaN الأصلية، باوربانك MagSafe، وصلات ضد القطع، وكفرات حماية بأسعار على قد الجيبة وتوصيل سريع لبوابات الجامعات وجميع محافظات المملكة.': 'A hand-picked range of original GaN chargers, MagSafe power banks, tough cables and protective cases at student-friendly prices, with fast delivery to university gates and every governorate in Jordan.',
+      'تصفح المنتجات الآن': 'Browse products', 'بكج الطالب الجامعي 🎓': 'Student Bundle 🎓',
+      'توصيل لبوابات الجامعات': 'Delivery to university gates', 'ولجميع المحافظات الأردنية': 'and every governorate in Jordan',
+      'الدفع كاش': 'Cash payment', 'الدفع عند الاستلام بأمان': 'Pay safely on delivery',
+      'كفالة استبدال فورية': 'Instant replacement warranty', '6 شهور على جميع القطع': '6 months on every item',
+      'الأكثر طلباً في الجامعات 🔥': 'Most ordered on campus 🔥', 'خلال 25 دقيقة': 'in 25 minutes',
+      'جودة أصلية': 'Original quality', 'مفحوصة 100%': '100% tested', '6 شهور': '6 months', 'كفالة استبدال': 'replacement warranty',
+      'اكتشف كل العروض بالمتجر ⚡': 'See all the deals ⚡', 'شحن فائق السرعة وأمان 100%': 'Super-fast charging, 100% safe',
+      'تشكيلة المتجر': 'Our range', 'اختر اللي بلزم تلفونك': 'Pick what your phone needs',
+      'ابحث عن شاحن، باوربانك، كفر...': 'Search for a charger, power bank, case...',
+      'ترتيب المنتجات': 'Sort products', 'الأحدث والمميز': 'Featured', 'السعر: من الأقل للأعلى': 'Price: low to high', 'السعر: من الأعلى للأقل': 'Price: high to low',
+      'ما لقينا منتج مطابق لبحثك': "We couldn't find a matching product", 'جرّب تبحث بكلمة ثانية أو ارجع لكل الأقسام.': 'Try another word or go back to all categories.',
+      'عرض جميع المنتجات': 'Show all products', 'الكل': 'All',
+      'شواحن': 'Chargers', 'باوربانك': 'Power banks', 'كفرات': 'Cases', 'سماعات': 'Earbuds', 'وصلات': 'Cables',
+      'الأكثر مبيعاً': 'Best seller', 'عرض خاص': 'Special offer', 'جديد': 'New', 'خصم طلابي': 'Student deal',
+      // bundle
+      '🎓 عرض طلاب الجامعات — كمية محدودة': '🎓 University students offer — limited quantity',
+      'بكج الطالب الجامعي المتكامل (4 قطع أساسية)': 'The complete Student Bundle (4 essentials)',
+      'كل إشي بتحتاجه ليومك الطويل بالجامعة بعلبة وحدة: شاحن GaN 30W سريع + باوربانك 10,000mAh نحيف + وصلة قماشية ضد القطع + ستاند مكتبي معدني للمحاضرات، مع توصيل مجاني!': 'Everything for your long day at uni in one box: a fast 30W GaN charger + a slim 10,000mAh power bank + a tough braided cable + a metal desk stand for lectures, with free delivery!',
+      'ينتهي العرض خلال:': 'Offer ends in:', 'ساعة': 'hours', 'دقيقة': 'min', 'ثانية': 'sec', 'سعر البكج الكامل': 'Full bundle price',
+      'أضف البكج للسلة ⚡': 'Add the bundle to cart ⚡', 'بكج الطالب الجامعي': 'Student Bundle',
+      'شاحن GaN 30W': '30W GaN charger', 'شحن سريع للآيفون والسامسونج بدون حرارة': 'Fast, cool charging for iPhone and Samsung',
+      'باوربانك 10,000mAh': '10,000mAh power bank', 'حجم الجيب وبشحن جوالك مرتين كاملات': 'Pocket size, charges your phone twice',
+      'وصلة قماشية 1.5م': '1.5m braided cable', 'مجدولة ومقاومة للقطع والانحناء': 'Braided, resists breaking and bending',
+      'ستاند مكتبي معدني': 'Metal desk stand', 'مثالي للدراسة وحضور المحاضرات أونلاين': 'Great for studying and online lectures',
+      // about
+      '🎓 القصة الحقيقية وراء مشروعنا — بدون بهارات': '🎓 The real story behind our project — no spin',
+      'مين نحن؟ شباب جامعيين ماكلين هوا... وقررنا نعملها صح! 😅': "Who are we? Broke uni students... who decided to do it right! 😅",
+      'بصراحة وبدون فلسفة الشركات الكبيرة؛ إحنا شلة طلاب جامعيين بالأردن، وضعنا المادي على قد الحال ومصروف الجامعة يا دوب يكفي مواصلات وقهوة وسندويشة فلافل بين المحاضرات.\n\nبعد ما انحرقت أعصابنا (وتلفوناتنا) من الشواحن التجارية اللي بتخرب بعد أسبوع، ومن الأسعار الخيالية بالمحلات، قررنا نلمّ اللي معنا ونفتح متجر "وصلة" عشان نعتمد على حالنا ونمشي أمورنا بالحلال.\n\nكل دينار بتشتري فيه من عندنا بروح مباشرة لدعم طلاب جامعيين بكافحوا عشان يبنوا حالهم، وبالمقابل بنوعدك ما نبيعك إلا القطعة اللي بنرضاها لتلفوناتنا الشخصية! 🤝⚡':
+        "Honestly, and without big-company talk: we're a group of university students in Jordan. Money is tight, and our allowance barely covers transport, coffee and a falafel sandwich between lectures.\n\nAfter cheap chargers that died within a week (and took our nerves and phones with them), and crazy shop prices, we pooled what we had and opened \"Wasleh\" to stand on our own feet and earn an honest living.\n\nEvery dinar you spend with us goes straight to students working hard to build their future. In return, we promise to sell you only what we'd trust on our own phones! 🤝⚡",
+      'فلسفة تسويق': 'marketing fluff', 'شغل وتعب حلال': 'honest hard work', 'بين المحاضرات والفاينل': 'between lectures and finals', 'كاسات قهوة بالسهر': 'late-night coffees',
+      'ليش تدعمنا وتشتري من عندنا؟': 'Why support us and buy from us?', '3 وعود من طلاب لطلاب 🇯🇴': '3 promises from students to students 🇯🇴',
+      'مجربينها على تلفوناتنا أولاً': 'Tested on our own phones first',
+      'ما بنجيب بضاعة تجارية رخيصة؛ كل شاحن ووصلة بنفحصها شخصياً قبل ما تنعرض بالمتجر.': "We don't stock cheap knock-offs; we test every charger and cable ourselves before it goes on sale.",
+      'أسعارنا على قد جيبة الطالب': 'Prices that fit a student budget',
+      'ما عندنا إيجارات محلات بمولات ولا رواتب موظفين، لهيك ربحنا بسيط وسعرنا أقل من السوق.': 'No mall rent and no staff salaries, so our margin is small and our prices are below the market.',
+      'بنوصّلك وين ما كنت': 'We deliver wherever you are',
+      'سواء كنت على بوابة الجامعة الأردنية، التكنو، الهاشمية، أو ببيتك بأي محافظة، طلبك بوصلك بسرعة.': "Whether you're at the gate of UJ, JUST, the Hashemite University or at home in any governorate, your order gets to you fast.",
+      'ادعم مشروعنا واطلب قطعتك هسا ⚡': 'Support us and order yours now ⚡',
+      // reviews
+      'نماذج تجريبية — استبدلها بآراء زبائن حقيقيين': 'Sample reviews — replace them with real ones',
+      'آراء زبائن حقيقيين اشتروا من عنا ✓': 'Real reviews from people who bought from us ✓',
+      'شو بحكوا عنا طلاب الجامعات والزبائن؟': 'What students and customers say about us',
+      '✓ اشترى المنتج': '✓ Verified buyer', 'نموذج': 'Sample',
+      'محمد العجارمة': 'Mohammad Al-Ajarmeh', 'سارة الخطيب': 'Sara Al-Khatib', 'عمر أبو رمان': 'Omar Abu Rumman',
+      'عمّان — الجبيهة': 'Amman — Jubeiha', 'إربد — جامعة العلوم والتكنولوجيا': 'Irbid — JUST', 'الزرقاء — الجامعة الهاشمية': 'Zarqa — Hashemite University',
+      'طلبت شاحن 65W مع وصلة قماشية ووصلوني عند البوابة الرئيسية للجامعة الأردنية بنفس اليوم. الشاحن أصلي وما بحمى نهائياً، كل التوفيق للشباب!': 'I ordered a 65W charger with a braided cable and they delivered it to the main gate of the University of Jordan the same day. The charger is original and never heats up. Good luck, guys!',
+      'باوربانك الـ MagSafe سفاح! بلزق بالآيفون بقوة وبشحن سريع جداً، والأسعار أرخص من السوق بفرق واضح. تعامل الشباب راقي وسريع.': 'The MagSafe power bank is a beast! It sticks firmly to the iPhone and charges really fast, and it is clearly cheaper than the market. Friendly, quick service.',
+      'أخذت بكج الطالب الجامعي ودفعت كاش عند الاستلام، ثاني يوم الصبح كان الطلب واصلني على الزرقاء. جودة القطع والتغليف فخمة.': 'I got the Student Bundle and paid cash on delivery; the next morning it reached me in Zarqa. Great quality and packaging.',
+      // FAQ
+      'كل إشي واضح': 'Everything is clear',
+      'كم تكلفة ومدة التوصيل داخل عمّان والمحافظات؟': 'How much does delivery cost and how long does it take?',
+      'التوصيل داخل عمّان وبوابات الجامعات في عمّان خلال 24 ساعة بتكلفة 2 دينار، ولباقي محافظات المملكة خلال 24 إلى 48 ساعة بتكلفة 3 دنانير. وإذا طلبك فوق 15 دينار التوصيل مجاني بالكامل!': 'Delivery inside Amman and to Amman university gates takes 24 hours and costs 2 JOD; other governorates take 24 to 48 hours and cost 3 JOD. Orders over 15 JOD ship completely free!',
+      'هل القطع أصلية وعليها كفالة حقيقية؟': 'Are the items original, with a real warranty?',
+      'نعم 100%. جميع الشواحن والباوربانك والوصلات مفحوصة ومطابقة لمعايير الأمان (PD / GaN) ومشمولة بكفالة استبدال فورية لمدة 6 شهور ضد أي عيب مصنعي.': 'Yes, 100%. All chargers, power banks and cables are tested, meet safety standards (PD / GaN) and come with a 6-month instant replacement warranty against any manufacturing defect.',
+      'كيف بقدر أدفع ثمن الطلب؟': 'How can I pay?', 'الدفع كاش فقط عند استلام الطلب من المندوب.': 'Cash only, paid to the courier on delivery.',
+      // footer
+      'متجر طلابي أردني متخصص بإكسسوارات الهواتف الذكية، الشواحن السريعة، والباوربانك بجودة أصلية وأسعار مناسبة للجميع.': 'A Jordanian student-run store for smartphone accessories, fast chargers and power banks: original quality at prices for everyone.',
+      '📍 عمّان، المملكة الأردنية الهاشمية 🇯🇴': '📍 Amman, Jordan 🇯🇴', 'روابط سريعة': 'Quick links', 'جميع المنتجات': 'All products',
+      'مين نحن؟ (قصتنا)': 'About us (our story)', 'طرق الدفع والتواصل': 'Payment & contact', 'الدفع عند الاستلام 💵': 'Cash on delivery 💵',
+      'واتساب 💬': 'WhatsApp 💬', 'إنستغرام 📸': 'Instagram 📸', 'تيك توك 🎵': 'TikTok 🎵',
+      'متجر وصلة (Wasleh.jo). جميع الحقوق محفوظة.': 'Wasleh Store (Wasleh.jo). All rights reserved.',
+      'صُنع بكل شغف لدعم طلاب الجامعات في الأردن ⚡': 'Made with passion to support university students in Jordan ⚡',
+      'بوابة أصحاب المتجر': 'Store owners', 'دخول الإدارة 🔒': 'Admin sign-in 🔒', 'تواصل واتساب': 'Chat on WhatsApp', 'استفسار سريع': 'Quick question',
+      // product cards & details
+      'إغلاق': 'Close', 'أضف للمفضلة': 'Add to wishlist', 'نظرة سريعة 👁️': 'Quick view 👁️', 'التفاصيل': 'Details', 'اختار اللون 🎨': 'Choose colour 🎨', 'أضف للسلة +': 'Add to cart +', 'أضف للسلة ⚡': 'Add to cart ⚡',
+      'نفدت الكمية ❌': 'Sold out ❌', 'نفد': 'Sold out', 'متوفر ✓': 'In stock ✓', 'متبقي قطعة واحدة فقط 🔥': 'Only 1 left 🔥', 'متبقي قطعتين فقط 🔥': 'Only 2 left 🔥',
+      'اختار اللون:': 'Choose colour:', 'الخيار / اللون:': 'Option / colour:', 'الكمية:': 'Quantity:', 'قياسي': 'Standard',
+      'شاحن جداري GaN Pro بقوة 65W': '65W GaN Pro wall charger', 'باوربانك MagSafe لاسلكي 10,000mAh': 'Wireless MagSafe power bank 10,000mAh',
+      'وصلة قماشية Type-C إلى Type-C بقوة 100W': '100W braided Type-C to Type-C cable', 'سماعة بلوتوث Wasleh Pods ANC': 'Wasleh Pods ANC Bluetooth earbuds',
+      'باوربانك 20,000mAh بشاشة رقمية 22.5W': '20,000mAh 22.5W power bank with digital display', 'كفر شفاف MagSafe مضاد للاصفرار': 'Clear anti-yellowing MagSafe case',
+      'شاحن جداري مدمج 30W PD سريع': 'Compact 30W PD fast wall charger', 'وصلة آيفون Lightning أصلية 2 متر PD': 'Original 2m Lightning PD iPhone cable',
+      // colours
+      'أسود': 'Black', 'أبيض': 'White', 'أحمر': 'Red', 'أزرق': 'Blue', 'أخضر': 'Green', 'أصفر': 'Yellow', 'رمادي': 'Grey', 'زهري': 'Pink', 'بنفسجي': 'Purple',
+      'برتقالي': 'Orange', 'ذهبي': 'Gold', 'فضي': 'Silver', 'بني': 'Brown', 'شفاف': 'Clear', 'كحلي': 'Navy',
+      'أسود مطفي': 'Matte black', 'أبيض لؤلؤي': 'Pearl white', 'تيتانيوم داكن': 'Dark titanium', 'أزرق ليلي': 'Midnight blue', 'أسود كربوني': 'Carbon black',
+      'سيان تقني': 'Tech cyan', 'أبيض نقي': 'Pure white', 'أسود أوبسيديان': 'Obsidian black', 'شفاف كريستال': 'Crystal clear', 'حواف سوداء': 'Black edges', 'رمادي فضائي': 'Space grey',
+      // ratings
+      'تقييمات الزبائن': 'Customer reviews', 'لسا ما في تقييمات لهالمنتج.': 'No reviews for this product yet.', 'تقييم': 'reviews',
+      'عشان تقيّم المنتج لازم تدخل بحساب Google وتكون استلمته.': 'To review this product, sign in with Google after you receive it.',
+      '⭐ بتقدر تقيّم هالمنتج بعد ما يوصلك (لما يصير طلبك "تم التسليم").': '⭐ You can review this product once it reaches you (when your order is "Delivered").',
+      'تقييمك (بتقدر تعدّله)': 'Your review (you can edit it)', 'قيّم المنتج': 'Review this product', 'مخفي من الإدارة': 'Hidden by the store',
+      'عدد النجوم': 'Stars', 'اكتب رأيك بالمنتج (اختياري)': 'Write what you think (optional)', 'حفظ التعديل': 'Save changes', 'إرسال التقييم': 'Submit review',
+      'ما زبط حفظ التقييم، جرّب مرة ثانية': "Couldn't save your review, please try again", 'التقييم للزبائن اللي استلموا المنتج': 'Only customers who received the product can review it',
+      'اختار عدد النجوم ⭐': 'Choose the number of stars ⭐', 'زبون': 'Customer', 'شكراً على تقييمك ⭐': 'Thanks for your review ⭐',
+      'ممتاز ووصل بسرعة 👌': 'Excellent and arrived fast 👌', 'جودة حلوة مقابل السعر': 'Good quality for the price', 'شغال تمام بس التغليف بسيط': 'Works great, simple packaging',
+      'أنصح فيه للطلاب': 'Recommended for students', 'نفس الوصف بالضبط': 'Exactly as described', 'كان بدي لون ثاني بس منيح': 'Wanted another colour but it is good',
+      // wishlist / cart
+      'قائمة المفضلة ❤️': 'Wishlist ❤️', 'متابعة التسوق': 'Continue shopping', 'قائمة المفضلة فارغة حالياً': 'Your wishlist is empty',
+      'تمت الإزالة من المفضلة': 'Removed from wishlist', 'تمت الإضافة للمفضلة ❤️': 'Added to wishlist ❤️', 'اختار اللون أول 🎨': 'Choose a colour first 🎨',
+      'هاللون نفد ❌': 'This colour is sold out ❌', 'عذراً، نفدت كمية هذا المنتج حالياً ❌': 'Sorry, this product is sold out ❌',
+      'تمت الإضافة للسلة ⚡': 'Added to cart ⚡', 'تمت إضافة بكج الطالب الجامعي للسلة 🎓⚡': 'Student Bundle added to cart 🎓⚡',
+      'سلة المشتريات 🛒': 'Shopping cart 🛒', 'سلتك فارغة حالياً 🛒': 'Your cart is empty 🛒', 'مبروك! حصلت على توصيل مجاني 🚚⚡': 'Congrats! You get free delivery 🚚⚡',
+      'كود الخصم': 'Promo code', 'تطبيق': 'Apply', 'المجموع الفرعي:': 'Subtotal:', 'الخصم:': 'Discount:', 'الإجمالي (قبل التوصيل):': 'Total (before delivery):',
+      'إتمام الطلب الآن ⚡': 'Checkout now ⚡', 'أكواد الخصم غير مفعلة حالياً': 'Promo codes are not active right now', 'كود الخصم غير صحيح': 'Invalid promo code',
+      // checkout
+      'خطوة واحدة وتوصلك قطعتك': 'One step and it is on its way', 'معلومات التوصيل والدفع 🇯🇴': 'Delivery & payment details 🇯🇴',
+      'الاسم الكامل *': 'Full name *', 'مثال: أحمد الزعبي': 'e.g. Ahmad Al-Zoubi', 'رقم الهاتف (واتساب) *': 'Phone number (WhatsApp) *', 'المحافظة *': 'Governorate *',
+      'المنطقة / الجامعة / أقرب معلم *': 'Area / university / landmark *', 'مثال: البوابة الرئيسية - الجامعة الأردنية': 'e.g. Main gate - University of Jordan',
+      'طريقة الدفع *': 'Payment method *', 'كاش عند الاستلام 💵': 'Cash on delivery 💵', 'كاش عند الاستلام': 'Cash on delivery', 'ادفع للمندوب': 'Pay the courier',
+      'قيمة المنتجات:': 'Products:', 'رسوم التوصيل:': 'Delivery:', 'المبلغ الإجمالي المطلوب:': 'Total to pay:', 'تأكيد وإرسال الطلب الآن ✅': 'Confirm and place order ✅',
+      'تم استلام طلبك بنجاح يا غالي! ⚡': 'Your order is in, thank you! ⚡', 'إرسال الطلب عبر واتساب 💬': 'Send the order on WhatsApp 💬',
+      'تابع طلبك من حسابي 📦': 'Track it from My account 📦', 'العودة للمتجر': 'Back to the store', 'تمت العملية بنجاح': 'Done successfully',
+      'جاري إرسال طلبك... ⏳': 'Placing your order... ⏳', 'اكتب اسمك (من 2 لـ 60 حرف)': 'Enter your name (2 to 60 characters)',
+      'رقم الهاتف لازم يكون رقم أردني صحيح مثل 0791234567': 'Enter a valid Jordanian number like 0791234567', 'اختار المحافظة من القائمة': 'Choose a governorate from the list',
+      'اكتب العنوان (من 3 لـ 150 حرف)': 'Enter the address (3 to 150 characters)', 'استنى دقيقة قبل ما تبعث طلب ثاني 🙏': 'Please wait a minute before placing another order 🙏',
+      'المنتجات اللي بسلتك ما عادت متوفرة': 'The products in your cart are no longer available',
+      'ما قدرنا نبعث الطلب. إذا بعثت طلب قبل شوي استنى دقيقة وجرّب، أو تأكد من المعلومات.': "We couldn't place the order. If you just placed one, wait a minute and try again, or check your details.",
+      'حدث خطأ أثناء إرسال الطلب، حاول مرة ثانية.': 'Something went wrong placing the order, please try again.',
+      '✓ طالب باسم': '✓ Ordering as', '، وبتقدر تتابع الطلب من "حسابي"': ', and you can track it from "My account"',
+      // account / sign-in
+      'حسابي 👤': 'My account 👤', 'سجّل دخول وتابع طلبياتك لحظة بلحظة': 'Sign in and follow your orders live',
+      '📦 سجل كل طلبياتك بمكان واحد': '📦 All your orders in one place', '🛵 بتعرف إذا طلبك بيتحضر، مع المندوب، أو وصل': '🛵 See if your order is being prepared, with the courier, or delivered',
+      '⚡ معلومات التوصيل بتنعبى لحالها بالطلب الجاي': '⚡ Your delivery details fill in by themselves next time',
+      'ما بنشارك معلوماتك مع حدا. وبتقدر تطلب كزائر بدون تسجيل كمان.': "We never share your details. You can also order as a guest without signing in.",
+      'معاينة: الزر بيدخلك بحساب تجريبي، وعلى موقعك بيفتح اختيار حساب Google.': 'Preview: the button signs you in with a demo account; on your site it opens the Google account picker.',
+      'سجّل دخول عشان تتابع حالة طلبك وتنحفظ معلوماتك للمرة الجاية': 'Sign in to track your order and save your details for next time',
+      'دخول سريع بحساب Google': 'Quick sign-in with Google', 'أو كمّل كزائر عادي 👇': 'or continue as a guest 👇',
+      'الدخول بحساب Google': 'Sign in with Google', 'الدخول بـ Google': 'Sign in with Google', 'أهلاً فيك': 'Welcome', 'أهلاً فيك ✓': 'Welcome ✓', 'خروج': 'Sign out', 'تم تسجيل الخروج': 'Signed out',
+      'طلبياتي (': 'My orders (', 'معلومات التوصيل المحفوظة 📍': 'Saved delivery details 📍', 'رقم الهاتف (واتساب)': 'Phone number (WhatsApp)', 'المحافظة': 'Governorate',
+      'المنطقة / الجامعة / أقرب معلم': 'Area / university / landmark', 'حفظ المعلومات ✓': 'Save details ✓', 'لسا ما عندك طلبيات': "You don't have any orders yet", 'تصفح المنتجات': 'Browse products',
+      'بدك تسأل عن الطلب؟ واتساب 💬': 'Questions about your order? WhatsApp 💬',
+      'استلمنا طلبك': 'Received', 'بتتحضر': 'Preparing', 'مع المندوب': 'With courier', 'وصلت': 'Delivered', 'الطلب ملغي ❌': 'Order cancelled ❌',
+      'لازم تضيف دومين الموقع بـ Firebase (Authentication ← Settings ← Authorized domains)': 'The site domain must be added in Firebase (Authentication → Settings → Authorized domains)',
+      'تسجيل الدخول بـ Google مش مفعّل بـ Firebase لسا': 'Google sign-in is not enabled in Firebase yet', 'في مشكلة بالإنترنت، جرّب مرة ثانية': 'Connection problem, please try again',
+      'المتصفح منع نافذة تسجيل الدخول، اسمحله وجرّب مرة ثانية': 'The browser blocked the sign-in window; allow it and try again',
+      'تسجيل الدخول مسكّر من إعدادات Firebase': 'Sign-in is disabled in the Firebase settings', 'صار خطأ بتسجيل الدخول، جرّب مرة ثانية': 'Sign-in failed, please try again',
+      'ما زبط تسجيل الدخول، جرّب مرة ثانية': "Sign-in didn't work, please try again", 'لحظة، لسا عم نتصل بالمتجر...': 'One moment, still connecting to the store...',
+      'معاينة: دخلت بحساب تجريبي. على موقعك بيطلع اختيار حساب Google': 'Preview: signed in with a demo account. On your site the Google account picker opens',
+      'تم نسخ الكود ✓': 'Code copied ✓', 'تم حفظ معلوماتك ✓': 'Your details are saved ✓'
+    };
+    const i18nNorm = (s) => String(s).replace(/\s+/g, ' ').trim();
+    const I18N_MAP = new Map(Object.entries(I18N_EN).map(([k, v]) => [i18nNorm(k), v]));
+    const i18nWord = (s) => { const k = i18nNorm(s); return GOV_EN[k] || I18N_MAP.get(k) || s; };
+    // texts with numbers or names in them
+    const I18N_RE = [
+      [/^(.+) \(([\d.]+) د\.أ\)$/, (m) => `${i18nWord(m[1])} (${m[2]} JOD)`],
+      [/^([-+]?[\d.,]+) د\.أ$/, (m) => `${m[1]} JOD`],
+      [/^د\.أ$/, () => 'JOD'],
+      [/^مجاني ([\d.]+) د\.أ$/, (m) => `Free ${m[1]} JOD`],
+      [/^\| توصيل مجاني للطلبات فوق (\d+) د\.أ 🇯🇴$/, (m) => `| Free delivery on orders over ${m[1]} JOD 🇯🇴`],
+      [/^تشكيلة (.+) الأصلية$/, (m) => `Original ${i18nWord(m[1])} range`],
+      [/^عرض المزيد \((\d+)\)$/, (m) => `Show more (${m[1]})`],
+      [/^(\d) من 5$/, (m) => `${m[1]} of 5`],
+      [/^المتوفر من هاللون (\d+) بس$/, (m) => `Only ${m[1]} left in this colour`],
+      [/^الكمية المتبقية بالمخزون هي (\d+) فقط!$/, (m) => `Only ${m[1]} left in stock!`],
+      [/^الحد الأقصى المتوفر هو (\d+) قطع!$/, (m) => `Only ${m[1]} available!`],
+      [/^الحد الأقصى (\d+) قطع من نفس المنتج بالطلب الواحد$/, (m) => `Up to ${m[1]} pieces of one product per order`],
+      [/^الحد الأقصى (\d+) منتج بالطلب الواحد$/, (m) => `Up to ${m[1]} products per order`],
+      [/^أضف منتجات بقيمة ([\d.]+) د\.أ للحصول على توصيل مجاني$/, (m) => `Add ${m[1]} JOD more for free delivery`],
+      [/^تم تفعيل كود الخصم \((.+)\) بنجاح 🎉$/, (m) => `Promo code (${m[1]}) applied 🎉`],
+      [/^اشترى: (.+)$/, (m) => `Bought: ${m[1]}`],
+      [/^وصلتنا طلبيتك \((.+)\) للمحافظة: (.+) — (.+)\. المجموع الإجمالي: ([\d.]+) د\.أ \((.+)\)\. رح نتواصل معك قريباً لتأكيد التسليم!$/s,
+        (m) => `We got your order (${m[1]}) for ${i18nWord(m[2])} — ${m[3]}. Total: ${m[4]} JOD (${i18nWord(m[5])}). We'll contact you soon to confirm delivery!`]
+    ];
+    const ARABIC_RE = /[؀-ۿ]/;
+    function trStr(s) {
+      const k = i18nNorm(s);
+      if (!k || !ARABIC_RE.test(k)) return null;
+      let out = I18N_MAP.get(k);
+      if (out === undefined && GOV_EN[k]) out = GOV_EN[k];
+      if (out === undefined) {
+        for (const [re, fn] of I18N_RE) { const m = k.match(re); if (m) { out = fn(m); break; } }
+      }
+      if (out === undefined) { // a quoted review: "..."
+        const q = k.match(/^"([\s\S]*)"$/);
+        if (q && I18N_MAP.has(i18nNorm(q[1]))) out = `"${I18N_MAP.get(i18nNorm(q[1]))}"`;
+      }
+      if (out === undefined) return null;
+      return s.match(/^\s*/)[0] + out + s.match(/\s*$/)[0];
+    }
+    function trMsg(s) { return (isEn() && trStr(s)) || s; }
+
+    // the customer-facing parts of the page (the admin panel and its windows are not here)
+    const I18N_ROOTS = ['buyerInterface', 'quickViewModal', 'wishlistDrawer', 'accountDrawer', 'cartDrawer', 'checkoutModal'];
+    const I18N_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+    const i18nTextOrig = new WeakMap(); // text node -> [arabic, english]
+    const i18nAttrOrig = new WeakMap(); // element -> { attr: [arabic, english] }
+    function i18nAttrsOf(el) {
+      for (const a of I18N_ATTRS) {
+        const v = el.getAttribute(a);
+        if (!v) continue;
+        const rec = i18nAttrOrig.get(el) || {};
+        if (rec[a] && rec[a][1] === v) continue;
+        const t = trStr(v);
+        if (t !== null && t !== v) { rec[a] = [v, t]; i18nAttrOrig.set(el, rec); el.setAttribute(a, t); }
+      }
+    }
+    function i18nTextOf(n) {
+      const v = n.nodeValue;
+      const rec = i18nTextOrig.get(n);
+      if (rec && rec[1] === v) return;
+      const t = trStr(v);
+      if (t !== null && t !== v) { i18nTextOrig.set(n, [v, t]); n.nodeValue = t; }
+    }
+    function i18nWalk(root, fn) {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => n.nodeType === 1 && (n.hasAttribute('data-no-i18n') || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE' || n.nodeName === 'TEXTAREA')
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      let n = w.currentNode;
+      while (n) { fn(n); n = w.nextNode(); }
+    }
+    function i18nApply(node) {
+      if (node.nodeType !== 1 && node.nodeType !== 3) return; // comments etc.
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      if (!el || el.closest('[data-no-i18n], textarea, script, style')) return;
+      if (node.nodeType === 3) { i18nTextOf(node); return; }
+      i18nWalk(node, (n) => (n.nodeType === 3 ? i18nTextOf(n) : i18nAttrsOf(n)));
+    }
+    function i18nRestore(root) {
+      i18nWalk(root, (n) => {
+        if (n.nodeType === 3) {
+          const rec = i18nTextOrig.get(n);
+          if (rec && rec[1] === n.nodeValue) n.nodeValue = rec[0];
+          i18nTextOrig.delete(n);
+        } else {
+          const rec = i18nAttrOrig.get(n);
+          if (rec) { for (const a in rec) if (n.getAttribute(a) === rec[a][1]) n.setAttribute(a, rec[a][0]); i18nAttrOrig.delete(n); }
+        }
+      });
+    }
+    const i18nObserver = new MutationObserver((records) => {
+      if (isEn()) {
+        for (const r of records) {
+          if (r.type === 'childList') r.addedNodes.forEach(i18nApply);
+          else if (r.type === 'characterData') i18nApply(r.target);
+          else if (r.type === 'attributes' && !r.target.closest('[data-no-i18n]')) i18nAttrsOf(r.target);
+        }
+      }
+      i18nObserver.takeRecords(); // drop the changes made just now by the translation itself
+    });
+    function i18nRoots() { return I18N_ROOTS.map((id) => document.getElementById(id)).filter(Boolean); }
+    function applyLangAttrs() {
+      const h = document.documentElement;
+      h.lang = isEn() ? 'en' : 'ar';
+      h.dir = isEn() ? 'ltr' : 'rtl';
+      const btn = document.getElementById('langToggleBtn');
+      if (btn) {
+        btn.textContent = isEn() ? 'ع' : 'EN';
+        btn.setAttribute('aria-label', isEn() ? 'التبديل للعربي' : 'Switch to English');
+        btn.setAttribute('title', isEn() ? 'عربي' : 'English');
+      }
+    }
+    function i18nInit() {
+      applyLangAttrs();
+      i18nRoots().forEach((r) => {
+        i18nObserver.observe(r, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
+        if (isEn()) i18nApply(r);
+      });
+      document.documentElement.classList.remove('i18n-pending');
+    }
+    function fmtDateL(ms, withTime) {
+      const opts = withTime
+        ? { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
+        : { year: 'numeric', month: 'short', day: 'numeric' };
+      return new Date(ms).toLocaleString(isEn() ? 'en-GB' : 'ar-JO-u-nu-latn', { ...opts, timeZone: 'Asia/Amman' });
+    }
+    function setLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'ar';
+      try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) { /* private mode: only this visit */ }
+      applyLangAttrs();
+      if (!isEn()) i18nRoots().forEach(i18nRestore);
+      // re-render what shows product names / colours / dates
+      renderAllBuyerUI();
+      updateCartUI();
+      renderWishlistUI();
+      renderAccountUI();
+      const qv = document.getElementById('quickViewModal');
+      if (qvProductId && qv && !qv.classList.contains('hidden')) openQuickView(qvProductId);
+      if (isEn()) i18nRoots().forEach(i18nApply);
+    }
+    document.getElementById('langToggleBtn').addEventListener('click', () => setLang(isEn() ? 'ar' : 'en'));
+    i18nInit();
 
     // ---------------- INPUT / DATA SANITIZERS ----------------
     // Everything that comes from Firestore (or a backup file) is untrusted: it goes through these
@@ -2292,6 +2654,8 @@
         category: str(p.category, 40),
         badge: str(p.badge, 40),
         description: str(p.description, 1000),
+        nameEn: str(p.nameEn, 150),
+        descEn: str(p.descEn, 1000),
         price: Math.max(0, num(p.price)),
         oldPrice: Math.max(0, num(p.oldPrice)),
         // Old products (no flag yet) keep the old behaviour: show it when it is higher than the price
@@ -2987,7 +3351,7 @@
       document.getElementById('buyerHeaderStoreName').textContent = cfg.storeName || 'وصلة';
       document.getElementById('buyerFooterStoreName').textContent = cfg.storeName || 'وصلة';
       document.getElementById('buyerHeaderStoreSubtitle').textContent = cfg.storeSubtitle || '';
-      document.title = `${cfg.storeName || 'وصلة'} | Wasleh.jo — ${cfg.storeSubtitle || ''}`;
+      document.title = `${trMsg(cfg.storeName || 'وصلة')} | Wasleh.jo — ${trMsg(cfg.storeSubtitle || '')}`;
 
       // https:// only: a javascript: or other link saved in the settings is ignored
       document.getElementById('footerInstaLink').href = safeHttpsUrl(cfg.instagramUrl) || 'https://instagram.com';
@@ -3203,7 +3567,13 @@
     }
     function colorIndex(p, name) { return (Array.isArray(p.colors) ? p.colors : []).findIndex((c) => c.name === name); }
     function colorSoldOut(p, idx) { return isColorTracked(p) && !(p.colorStock[idx] > 0); }
-    function colorLabel(c) { return c ? c.name : ''; }
+    function colorLabel(c) { return c ? (isEn() && c.nameEn) || c.name : ''; }
+    // a cart/order line's colour in the current language (the saved value stays the Arabic name)
+    function variantLabel(docId, variant) {
+      const p = appState.products.find((x) => x.docId === docId);
+      const i = p ? colorIndex(p, variant) : -1;
+      return i > -1 ? colorLabel(p.colors[i]) : variant;
+    }
 
     // Stock change a new order makes on one product (what the customer's browser writes; the rules check it)
     function stockTakeForOrder(p, lines) {
@@ -3270,10 +3640,10 @@
 
       if (stock <= 4) {
         const text = stock === 1
-          ? 'متبقي قطعة واحدة فقط 🔥'
+          ? L('متبقي قطعة واحدة فقط 🔥', 'Only 1 left 🔥')
           : stock === 2
-            ? 'متبقي قطعتين فقط 🔥'
-            : `متبقي <span class="font-num font-black">${stock}</span> قطع فقط 🔥`;
+            ? L('متبقي قطعتين فقط 🔥', 'Only 2 left 🔥')
+            : L(`متبقي <span class="font-num font-black">${stock}</span> قطع فقط 🔥`, `Only <span class="font-num font-black">${stock}</span> left 🔥`);
         return `
           <div class="mt-2.5 p-2 rounded-xl bg-amber-500/10 border border-amber-500/30">
             <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-600 dark:text-amber-300 mb-1.5">
@@ -3291,7 +3661,7 @@
       return `
         <div class="mt-2.5 p-2 rounded-xl bg-brand/10 border border-brand/25">
           <div class="flex items-center justify-between text-[11px] font-extrabold text-brand dark:text-brandBright mb-1.5">
-            <span>متبقي <span class="font-num font-black">${stock}</span> ${stock <= 10 ? 'قطع' : 'قطعة'}</span>
+            <span>${L(`متبقي <span class="font-num font-black">${stock}</span> ${stock <= 10 ? 'قطع' : 'قطعة'}`, `<span class="font-num font-black">${stock}</span> left`)}</span>
             <span class="text-[10px] opacity-80">متوفر ✓</span>
           </div>
           <div class="w-full h-1.5 rounded-full bg-brand/20 overflow-hidden">
@@ -3314,6 +3684,7 @@
         const q = appState.search.trim().toLowerCase();
         list = list.filter((p) =>
           (p.name || '').toLowerCase().includes(q) ||
+          (p.nameEn || '').toLowerCase().includes(q) ||
           (p.category || '').toLowerCase().includes(q) ||
           (p.description || '').toLowerCase().includes(q)
         );
@@ -3335,7 +3706,7 @@
         const out = isOutOfStock(p);
         const colors = Array.isArray(p.colors) && p.colors.length ? p.colors : [{ name: 'قياسي', hex: '#0F172A' }];
         const swatchesHtml = colors.map((c) => `
-          <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-white/25 inline-block" style="background:${safeHex(c.hex)}" title="${escapeHtml(c.name)}"></span>
+          <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-white/25 inline-block" style="background:${safeHex(c.hex)}" title="${escapeHtml(colorLabel(c))}"></span>
         `).join('');
         const pid = escapeHtml(p.docId);
 
@@ -3374,7 +3745,7 @@
                   <span class="font-bold text-brand dark:text-brandBright">${escapeHtml(p.category)}</span>
                   ${ratingSummaryHtml(p.docId)}
                 </div>
-                <h3 class="font-black text-base leading-snug mb-2 line-clamp-2">${escapeHtml(p.name)}</h3>
+                <h3 class="font-black text-base leading-snug mb-2 line-clamp-2">${escapeHtml(pName(p))}</h3>
                 <div class="flex items-center gap-1.5">${swatchesHtml}</div>
                 ${buildStockBadgeHTML(p)}
               </div>
@@ -3447,7 +3818,7 @@
       document.getElementById('quickViewBody').innerHTML = `
         <div class="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 via-obsidian to-indigo-950 h-72 md:h-full min-h-[260px] flex items-center justify-center relative">
           ${renderProductMedia(p, 'w-36 h-36', 'w-full h-full object-cover')}
-          ${p.badge ? `<span class="absolute top-3 right-3 px-3 py-1 rounded-lg bg-obsidian/85 text-brandBright text-xs font-black">${escapeHtml(p.badge)}</span>` : ''}
+          ${p.badge ? `<span class="qv-badge absolute top-3 right-3 px-3 py-1 rounded-lg bg-obsidian/85 text-brandBright text-xs font-black">${escapeHtml(p.badge)}</span>` : ''}
         </div>
 
         <div class="flex flex-col justify-between">
@@ -3456,13 +3827,13 @@
               <span class="font-extrabold text-brand dark:text-brandBright">${escapeHtml(p.category)}</span>
               ${ratingSummaryHtml(p.docId)}
             </div>
-            <h3 class="text-2xl font-black leading-snug mb-2">${escapeHtml(p.name)}</h3>
+            <h3 class="text-2xl font-black leading-snug mb-2">${escapeHtml(pName(p))}</h3>
             <div class="mb-3">${buildStockBadgeHTML(p)}</div>
             <div class="flex items-baseline gap-2.5 mb-4">
               <span class="font-num text-3xl font-black text-brand dark:text-brandBright">${Number(p.price).toFixed(2)} <span class="font-cairo text-lg">د.أ</span></span>
               ${oldPriceHtml(p, 'text-sm')}
             </div>
-            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">${escapeHtml(p.description || '')}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">${escapeHtml(pDesc(p))}</p>
 
             <div class="mb-4">
               <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">${mustPick ? 'اختار اللون: <span class="text-rose-500">*</span>' : 'الخيار / اللون:'}</div>
@@ -3598,7 +3969,7 @@
               <span class="text-sm font-black">${escapeHtml(r.firstName)}</span>
               <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✓ اشترى المنتج</span>
             </div>
-            <span class="text-[11px] font-bold text-slate-400">${r.createdAtMs ? escapeHtml(RATING_DATE_FMT.format(new Date(r.createdAtMs))) : ''}</span>
+            <span class="text-[11px] font-bold text-slate-400">${r.createdAtMs ? escapeHtml(fmtDateL(r.createdAtMs)) : ''}</span>
           </div>
           <div>${starsHtml(r.stars)}</div>
           ${r.comment ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.comment)}</p>` : ''}
@@ -3845,7 +4216,7 @@
           <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3.5">
             <div class="w-14 h-14 rounded-xl bg-obsidian overflow-hidden flex items-center justify-center shrink-0">${renderProductMedia(p, 'w-10 h-10')}</div>
             <div class="flex-1 min-w-0">
-              <h4 class="font-black text-xs sm:text-sm truncate">${escapeHtml(p.name)}</h4>
+              <h4 class="font-black text-xs sm:text-sm truncate">${escapeHtml(pName(p))}</h4>
               <div class="font-num text-xs font-extrabold text-brand dark:text-brandBright mt-1">${Number(p.price).toFixed(2)} د.أ</div>
               <button type="button" data-action="add-to-cart" data-id="${escapeHtml(p.docId)}" class="mt-1.5 text-xs font-black text-indigo-500 hover:underline cursor-pointer">${hasRealColors(p) ? 'اختار اللون 🎨' : 'أضف للسلة +'}</button>
             </div>
@@ -4024,8 +4395,8 @@
           <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3.5">
             <div class="w-14 h-14 rounded-xl bg-obsidian overflow-hidden flex items-center justify-center shrink-0">${thumbHtml}</div>
             <div class="flex-1 min-w-0">
-              <h4 class="font-black text-xs sm:text-sm truncate">${escapeHtml(item.name)}</h4>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">${escapeHtml(item.variant)}</div>
+              <h4 class="font-black text-xs sm:text-sm truncate">${escapeHtml(prod ? pName(prod) : item.name)}</h4>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">${escapeHtml(variantLabel(item.docId, item.variant))}</div>
               <div class="flex items-center justify-between mt-2">
                 <span class="font-num text-xs sm:text-sm font-black text-brand dark:text-brandBright">${(item.price * item.qty).toFixed(2)} د.أ</span>
                 <div class="flex items-center gap-1.5">
@@ -5737,6 +6108,8 @@
       document.getElementById('productEditorTitle').textContent = 'تعديل المنتج ✏️';
       document.getElementById('editProdDocId').value = p.docId;
       document.getElementById('editProdName').value = p.name || '';
+      document.getElementById('editProdNameEn').value = p.nameEn || '';
+      document.getElementById('editProdDescEn').value = p.descEn || '';
       populateProductCategoryDropdown(p.category || 'شواحن');
       document.getElementById('editProdBadge').value = p.badge || '';
       document.getElementById('editProdPrice').value = p.price || 0;
@@ -5814,6 +6187,8 @@
         oldPrice: Math.max(0, Number(document.getElementById('editProdOldPrice').value || 0) || 0),
         imageUrl: finalImage,
         description: str(document.getElementById('editProdDesc').value.trim(), 1000),
+        nameEn: str(document.getElementById('editProdNameEn').value.trim(), 150),
+        descEn: str(document.getElementById('editProdDescEn').value.trim(), 1000),
         showOldPrice: document.getElementById('editProdShowOldPrice').checked,
         visible: document.getElementById('editProdVisible').checked
       };
@@ -6027,7 +6402,9 @@
     let toastTimer = null;
     function showToast(msg) {
       const t = $('toastNotification');
-      $('toastMessage').textContent = msg;
+      const inAdmin = !adminInterface.classList.contains('hidden');
+      $('toastMessage').textContent = inAdmin ? msg : trMsg(msg);
+      t.dir = inAdmin || !isEn() ? 'rtl' : 'ltr';
       t.classList.remove('hidden'); t.classList.add('flex');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2600);
@@ -6276,14 +6653,17 @@
       }
       const cfg = appState.config;
       listEl.innerHTML = orders.map((o) => {
-        const items = (o.items || []).map((i) => `${escapeHtml(i.name)} × <span class="font-num">${Number(i.qty || 0)}</span>`).join('، ');
+        const items = (o.items || []).map((i) => {
+          const prod = appState.products.find((x) => x.docId === i.docId);
+          return `${escapeHtml(prod ? pName(prod) : i.name)} × <span class="font-num">${Number(i.qty || 0)}</span>`;
+        }).join(L('، ', ', '));
         const wa = `https://wa.me/${digitsOnly(cfg.whatsappNumber)}?text=${encodeURIComponent(`مرحباً ${cfg.storeName || 'وصلة'}، بسأل عن طلبي رقم #${o.orderNumber}`)}`;
         return `
           <div class="glass-card rounded-2xl p-4 space-y-3.5 ${o.status === 'ملغي' ? 'opacity-70' : ''}">
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="font-num text-sm font-black text-brand dark:text-brandBright">#${escapeHtml(o.orderNumber)}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(o.createdAtText || '')}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(isEn() && o.createdAtMs ? fmtDateL(o.createdAtMs, true) : (o.createdAtText || ''))}</div>
               </div>
               <div class="font-num text-base font-black whitespace-nowrap">${Number(o.grandTotal || 0).toFixed(2)} <span class="font-cairo text-xs">د.أ</span></div>
             </div>
@@ -6340,7 +6720,7 @@
           <div class="w-12 h-12 rounded-full brand-gradient-bg text-white text-lg font-black flex items-center justify-center shrink-0">${escapeHtml((c.name || c.email || 'ز').trim().charAt(0))}</div>
           <div class="flex-1 min-w-0">
             <div class="font-black text-sm truncate">${escapeHtml(c.name || 'أهلاً فيك')}</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 truncate" dir="ltr" style="text-align:right">${escapeHtml(c.email)}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 truncate" dir="ltr" style="text-align:${isEn() ? 'left' : 'right'}">${escapeHtml(c.email)}</div>
           </div>
           <button type="button" data-signout="1" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black transition-colors cursor-pointer shrink-0">خروج</button>
         </div>
