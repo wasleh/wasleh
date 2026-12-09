@@ -1,0 +1,64 @@
+# CLAUDE.md — متجر وصلة (Wasleh.jo)
+
+Online store for phone accessories, aimed at students in Jordan. The UI is Arabic (RTL).
+The owner speaks **Jordanian Arabic**. Reply to them in Jordanian Arabic and keep explanations simple and non-technical.
+
+## Project layout
+- `index.html` holds the whole site (store, customer account and admin panel) in one file.
+  - Tailwind comes from a CDN. Fonts are Cairo and Space Grotesk.
+  - Firebase v10.12.2 loads with a dynamic `import()` from gstatic, inside try/catch. If it fails, the site goes into **preview mode** with demo data.
+- `firestore.rules` is the real protection. Anything checked only in the UI is cosmetic.
+- `tools/update-csp.mjs` updates the script hashes in the Content-Security-Policy.
+- `.github/workflows/csp-hash.yml` runs that tool automatically on every push to `main`.
+- `SECURITY.md` explains the protections and the manual steps.
+
+## Hosting
+- GitHub Pages serves branch `main`, root folder: https://wasleh.github.io/wasleh/
+- Firebase project `wasleh-37af8`. appId: `wasleh-jo-default`.
+
+## Data (Firestore)
+Everything lives under `artifacts/wasleh-jo-default/public/data/`:
+
+| Path | What it holds |
+|---|---|
+| `storeConfig/main` | Store settings. Public read. Must never contain `adminPin` or any secret. |
+| `products/{id}` | Products and stock. |
+| `orders/{id}` | Orders. Status is one of: جديد / قيد التجهيز / مع المندوب / تم التسليم / ملغي. |
+| `customers/{uid}` | Customer profiles. `lastOrderAt` / `lastOrderId` hold the throttle (one order per minute). |
+| `adminPrivate/productCosts` | Cost prices. Admin only. |
+| `adminPrivate/customerOverrides` | Admin edits and deletions of customers. Admin only. |
+
+- Cancelling an order restores its stock automatically.
+- The monthly reports are computed from the orders.
+
+## Hard rules: don't break these
+1. **Any change to how data is written** (new order fields, new collection, new customer field) needs a matching change in `firestore.rules`.
+   - `validNewOrder` uses `hasOnly`, so any new field gets rejected otherwise.
+   - Tell the owner they must re-**Publish** the rules in Firebase Console → Firestore → Rules.
+2. **Never weaken the rules** to make something work, for example `allow read, write: if true` or `if request.auth != null` on everything. Find the correct narrow rule instead.
+3. **CSP**: after editing anything inside `<script>`, run `node tools/update-csp.mjs`. Without it the site loads blank. The workflow fixes this too, but run it locally to be safe.
+   - Don't add `onclick=` or other inline handlers. Use `data-*` attributes plus `addEventListener`.
+   - Any new external domain has to be added to the CSP.
+4. **XSS**: any text that comes from a user or from the database must pass through the escaping function before it goes into `innerHTML`. Never put raw strings in.
+5. `ADMIN_EMAILS` in `index.html` must match `isAdmin()` in `firestore.rules` exactly.
+6. Admin sign-in is Google only (the provider is `google.com`). Guests sign in anonymously. Don't add a PIN or password stored in the frontend.
+7. Prices: the cart is repriced from the catalog, and the admin panel shows "⚠️ السعر مش مطابق" on any mismatch. Keep both behaviours.
+8. Forms are submitted from script by dispatching a submit event, because sandboxed iframes block native submit. Keep this pattern.
+
+## Validation limits (must match the rules)
+- Phone: `^07[789][0-9]{7}$`
+- Name: 2–60 characters. Address: 3–150 characters.
+- Governorate: one of the 12 Jordanian governorates.
+- Up to 10 lines per order, and 1–10 pieces per line.
+- Payment: cash on delivery only (`كاش عند الاستلام`).
+- Order number: `WSL-` followed by 10 uppercase letters or digits.
+
+## Workflow
+- Work on a new branch and open a PR. Don't push straight to `main`.
+- In the PR description, write in plain Arabic what changed, and whether the owner needs to re-publish the rules.
+- Before finishing, check:
+  - The page loads with no CSP errors in the console.
+  - A guest order goes through.
+  - The order shows up in the admin panel.
+  - Cancelling an order restores stock.
+  - The invoice prints.
