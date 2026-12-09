@@ -23,7 +23,7 @@ Everything lives under `artifacts/wasleh-jo-default/public/data/`:
 |---|---|
 | `storeConfig/main` | Store settings. Public read. Must never contain `adminPin` or any secret. |
 | `products/{id}` | Products and stock. |
-| `orders/{id}` | Orders. Status is one of: جديد / قيد التجهيز / مع المندوب / تم التسليم / ملغي. Each line has `colorId` (colour id, `#<position>` for an old colour without id, `''` = no colour); lines are sorted by (docId, colorId). `stockTake` = `{ docId or docId__colorId: qty }`, exactly the lines; a buyer may lower a product's stock only by that (checked in the product, order and `customers/{uid}` rules, split because of the 1000-expression limit per document). |
+| `orders/{id}` | Orders. Status is one of: جديد / قيد التجهيز / مع المندوب / تم التسليم / ملغي. Each line has `colorId` (colour id, `#<position>` for an old colour without id, `''` = no colour); lines are sorted by (docId, colorId). `stockTake` = `{ docId or docId__colorId: qty }`, exactly the lines; a buyer may lower a product's stock only by that (checked in the product, order and `customers/{uid}` rules, split because of the 1000-expression limit per document). `promoPercent` = the store's promo % when `promoApplied`, else 0 (rules check it; `productsTotal` is checked by the rules for ≤5 lines, and the admin panel shows "⚠️ الخصم مش مطابق" for any order). |
 | `customers/{uid}` | Customer profiles. `lastOrderAt` / `lastOrderId` hold the throttle (one order per minute). |
 | `adminPrivate/productCosts` | Cost prices. Admin only. |
 | `adminPrivate/orderCosts` | The cost frozen for each order: `orders: { orderId: [cost per item] }`. Admin only. Never put costs on the order (the customer can read their order). |

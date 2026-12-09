@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-GqGPxvuyp9MzQ2qM0fBzKe+wrtaWoFJoF+Mkppmsms4=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tnBWssPAobZtcpWmpxOEIxHEwllnxnv/1xq+QjU//AE=' 'sha256-GlUsDK230dB16Cw8TKZ2Q38XcdFeLd4YBcKIuCOv8dg=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -4696,6 +4696,8 @@
           shippingFee: Number(shippingFee.toFixed(2)),
           grandTotal: Number(grandTotal.toFixed(2)),
           promoApplied: Boolean(appState.appliedPromo && appState.config.promoActive !== false),
+          // the store's % at the time (the rules check it), so the admin panel can re-check the discount later
+          promoPercent: appState.appliedPromo && appState.config.promoActive !== false ? Number(appState.config.promoPercent) || 0 : 0,
           status: 'جديد',
           createdAtMs: live ? await serverNowMs() : Date.now(),
           createdAtText: timeFormatted,
@@ -4859,6 +4861,7 @@
         const waPhone = cleanPhone.startsWith('0') ? '962' + cleanPhone.slice(1) : cleanPhone;
         const waReplyText = encodeURIComponent(`مرحباً ${ord.customerName}، معك ${appState.config.storeName || 'متجر وصلة'} ⚡ بخصوص طلبك رقم #${ord.orderNumber}`);
         const check = verifyOrderPricing(ord);
+        const promoProblem = verifyOrderPromo(ord);
         const oid = escapeHtml(ord.docId);
 
         const itemsHtml = (ord.items || []).map((i, idx) => {
@@ -4879,8 +4882,9 @@
           </div>` : '';
 
         return `
-          <div class="glass-card rounded-3xl p-5 space-y-4 border ${check.mismatch ? 'border-rose-500 ring-2 ring-rose-500/60' : 'border-slate-200 dark:border-white/10'}">
+          <div class="glass-card rounded-3xl p-5 space-y-4 border ${check.mismatch || promoProblem ? 'border-rose-500 ring-2 ring-rose-500/60' : 'border-slate-200 dark:border-white/10'}">
             ${priceCheckBannerHtml(check)}
+            ${promoCheckBannerHtml(promoProblem)}
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2">
@@ -5013,6 +5017,29 @@
       return result;
     }
 
+    // Promo code check: productsTotal must be sum(price x qty) of the order, minus the promo % if used.
+    // (The rules check this too, but only for orders of up to 5 lines.) Returns the reason, or ''.
+    function verifyOrderPromo(ord) {
+      const items = Array.isArray(ord.items) ? ord.items : [];
+      if (!items.length || typeof ord.promoApplied !== 'boolean') return ''; // very old order: nothing to compare
+      const orig = ord.originalTotals || null;
+      const sent = num(orig ? orig.productsTotal : ord.productsTotal, 0);
+      const sum = items.reduce((s, i) => s + num(i.price) * num(i.qty), 0);
+      const pct = ord.promoApplied
+        ? Math.min(90, Math.max(0, Number.isFinite(ord.promoPercent) ? ord.promoPercent : num(appState.config.promoPercent)))
+        : 0;
+      const expected = sum * (1 - pct / 100);
+      if (Math.abs(expected - sent) <= 0.02) return '';
+      return `مجموع المنتجات بالطلب ${sent.toFixed(2)} د.أ، والمفروض ${expected.toFixed(2)} د.أ (${ord.promoApplied ? `مع خصم ${pct}%` : 'بدون خصم'})`;
+    }
+    function promoCheckBannerHtml(reason) {
+      if (!reason) return '';
+      return `
+          <div class="px-3.5 py-3 rounded-2xl bg-rose-600 text-white text-xs font-bold space-y-1">
+            <div class="text-sm font-black">⚠️ الخصم مش مطابق — تأكد قبل ما تبعث الطلب</div>
+            <div>• ${escapeHtml(reason)}</div>
+          </div>`;
+    }
     function priceCheckBannerHtml(check) {
       if (check.mismatch) {
         return `
