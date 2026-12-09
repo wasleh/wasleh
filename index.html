@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-RkFNWvOD3h5lK5w0dW81V8AW3BAda7+SUACNMFw45fs=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-+MH3nr32U/3FIAVGjpRT3BA/VEZEHJz6WC3H7+zqU1U=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1669,6 +1669,10 @@
           <div>
             <label class="block text-xs font-extrabold mb-1.5">السعر قبل الخصم</label>
             <input id="editProdOldPrice" type="number" step="0.1" min="0" placeholder="16.0" class="font-num w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+            <label class="mt-1.5 flex items-center gap-1.5 text-[11px] font-extrabold cursor-pointer">
+              <input id="editProdShowOldPrice" type="checkbox" checked class="w-4 h-4 accent-brand cursor-pointer" />
+              <span>إظهار السعر القديم ونسبة الخصم</span>
+            </label>
           </div>
           <div>
             <label class="block text-xs font-extrabold mb-1.5">الكمية المتبقية *</label>
@@ -2199,6 +2203,8 @@
         description: str(p.description, 1000),
         price: Math.max(0, num(p.price)),
         oldPrice: Math.max(0, num(p.oldPrice)),
+        // Old products (no flag yet) keep the old behaviour: show it when it is higher than the price
+        showOldPrice: p.showOldPrice === undefined ? num(p.oldPrice) > num(p.price) : Boolean(p.showOldPrice),
         stock: Math.max(0, Math.floor(num(p.stock))),
         rating: num(p.rating, 4.9),
         reviewsCount: num(p.reviewsCount),
@@ -2310,6 +2316,15 @@
         </svg>`
       };
       return svgs[category] || svgs['شواحن'];
+    }
+
+    // "السعر قبل الخصم": struck-through old price + discount %, only if switched on and higher than the price
+    function oldPriceHtml(p, size = 'text-xs') {
+      const price = Number(p.price), old = Number(p.oldPrice);
+      if (!p.showOldPrice || !(old > price) || !(price > 0)) return '';
+      const pct = Math.round((1 - price / old) * 100);
+      return `<span class="font-num ${size} font-bold text-slate-400 line-through">${old.toFixed(2)} د.أ</span>`
+        + (pct > 0 ? `<span class="font-num ${size} font-black px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-500" dir="ltr">-${pct}%</span>` : '');
     }
 
     function renderProductMedia(p, sizeClass = 'w-28 h-28', imgClass = 'w-full h-full object-cover') {
@@ -3126,7 +3141,7 @@
             <div class="px-5 pb-5 pt-2">
               <div class="flex items-baseline gap-2 mb-3.5">
                 <span class="font-num text-xl font-black text-brand dark:text-brandBright">${Number(p.price).toFixed(2)} <span class="font-cairo text-sm">د.أ</span></span>
-                ${Number(p.oldPrice) > Number(p.price) ? `<span class="font-num text-xs font-bold text-slate-400 line-through">${Number(p.oldPrice).toFixed(2)} د.أ</span>` : ''}
+                ${oldPriceHtml(p, 'text-xs')}
               </div>
               <div class="flex gap-2">
                 <button
@@ -3199,7 +3214,7 @@
             <div class="mb-3">${buildStockBadgeHTML(p)}</div>
             <div class="flex items-baseline gap-2.5 mb-4">
               <span class="font-num text-3xl font-black text-brand dark:text-brandBright">${Number(p.price).toFixed(2)} <span class="font-cairo text-lg">د.أ</span></span>
-              ${Number(p.oldPrice) > Number(p.price) ? `<span class="font-num text-sm text-slate-400 line-through font-bold">${Number(p.oldPrice).toFixed(2)} د.أ</span>` : ''}
+              ${oldPriceHtml(p, 'text-sm')}
             </div>
             <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">${escapeHtml(p.description || '')}</p>
 
@@ -4652,7 +4667,7 @@
                 <h4 class="font-black text-sm sm:text-base truncate mt-0.5">${escapeHtml(p.name)}</h4>
                 <div class="flex items-baseline gap-2 mt-1">
                   <span class="font-num text-sm font-black text-brand dark:text-brandBright">${Number(p.price).toFixed(2)} د.أ</span>
-                  ${Number(p.oldPrice) > Number(p.price) ? `<span class="font-num text-xs text-slate-400 line-through">${Number(p.oldPrice).toFixed(2)}</span>` : ''}
+                  ${oldPriceHtml(p, 'text-xs')}
                 </div>
               </div>
             </div>
@@ -4832,6 +4847,7 @@
       populateProductCategoryDropdown('شواحن');
       document.getElementById('editProdStock').value = 10;
       document.getElementById('editProdShowStock').checked = true;
+      document.getElementById('editProdShowOldPrice').checked = true;
       document.getElementById('editProdVisible').checked = true;
       uploadedProdDataUrl = '';
       document.getElementById('editProdImagePreviewWrap').classList.add('hidden');
@@ -4854,6 +4870,7 @@
       document.getElementById('editProdDesc').value = p.description || '';
       document.getElementById('editProdColors').value = Array.isArray(p.colors) ? p.colors.map((c) => c.name).join('، ') : '';
       document.getElementById('editProdShowStock').checked = Boolean(p.showStock);
+      document.getElementById('editProdShowOldPrice').checked = Boolean(p.showOldPrice);
       document.getElementById('editProdVisible').checked = p.visible !== false;
 
       uploadedProdDataUrl = '';
@@ -4908,6 +4925,7 @@
         colors: colorsArr,
         description: str(document.getElementById('editProdDesc').value.trim(), 1000),
         showStock: document.getElementById('editProdShowStock').checked,
+        showOldPrice: document.getElementById('editProdShowOldPrice').checked,
         visible: document.getElementById('editProdVisible').checked
       };
 

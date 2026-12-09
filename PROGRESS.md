@@ -1,0 +1,11 @@
+# PROGRESS — new features
+
+Order of work: 7 → 3 → 2 → 6 → 1 → 4 → 5. Step 0 (`firebase.json` + `deploy-rules.yml`) is done and the deploy works.
+
+- [x] 7. "السعر قبل الخصم": an on/off checkbox in the product editor ("إظهار السعر القديم ونسبة الخصم"). When on, the old price shows struck through with the discount % (e.g. -20%) on the card, in the product details and in the admin list. Old products keep showing it as before. No rules change.
+- [ ] 3. "تعديل" button: order, stock and product fields are read-only until you press it, then "حفظ" / "إلغاء".
+- [ ] 2. Admin control of order price, shipping and discount (amount or %), keeping the original total, shown in the invoice and the reports.
+- [ ] 6. Separate "المخزون" tab and colors (quantity per color, "نفد", the color goes into the order and comes back on cancel).
+- [ ] 1. Star ratings (Google customers, one per product, "✓ اشترى المنتج", admin can hide or delete, "إظهار بآراء الزبائن").
+- [ ] 4. Arabic / English switch (rtl/ltr, saved in the browser; the admin panel stays Arabic).
+- [ ] 5. Mobile at 360 / 390 / 414 (no horizontal scroll, tabs scroll sideways, tables become cards).
