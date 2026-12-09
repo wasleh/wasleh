@@ -185,6 +185,59 @@ service cloud.firestore {
           && itemAt(items, 5) && itemAt(items, 6) && itemAt(items, 7) && itemAt(items, 8) && itemAt(items, 9);
       }
 
+      // ---------- ratings: one per Google customer per product (doc id = productId_uid),
+      // and only for a product that is in one of THEIR OWN orders marked "تم التسليم".
+      // The admin may only hide/unhide (or delete); a customer can't unhide what the admin hid.
+      match /ratings/{ratingId} {
+        allow get: if validApp(appId)
+          && (resource == null || resource.data.hidden == false || isAdmin()
+              || (signedIn() && resource.data.uid == request.auth.uid));
+        allow list: if validApp(appId)
+          && (resource.data.hidden == false || isAdmin()
+              || (signedIn() && resource.data.uid == request.auth.uid));
+        allow create: if validApp(appId) && validRating(appId, ratingId)
+          && request.resource.data.hidden == false
+          && request.resource.data.createdAt == request.time;
+        allow update: if validApp(appId) && (
+             (isAdmin()
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+              && request.resource.data.hidden is bool)
+          || (validRating(appId, ratingId)
+              && request.resource.data.hidden == resource.data.hidden
+              && request.resource.data.createdAt == resource.data.createdAt));
+        allow delete: if validApp(appId) && isAdmin();
+      }
+
+      function validRating(appId, ratingId) {
+        let r = request.resource.data;
+        let o = get(orderPath(appId, r.orderId)).data;
+        return signedIn()
+          && request.auth.token.firebase.sign_in_provider == 'google.com'
+          && request.auth.token.email_verified == true
+          && r.keys().hasOnly(['productId', 'uid', 'stars', 'comment', 'firstName',
+                               'orderId', 'createdAt', 'updatedAt', 'hidden'])
+          && r.uid == request.auth.uid
+          && r.productId is string && r.productId.size() > 0 && r.productId.size() <= 120
+          && ratingId == r.productId + '_' + request.auth.uid
+          && r.stars is int && r.stars >= 1 && r.stars <= 5
+          && r.comment is string && r.comment.size() <= 300
+          && r.firstName is string && r.firstName.size() <= 30
+          && r.orderId is string && r.orderId.size() > 0 && r.orderId.size() <= 128
+          && r.updatedAt == request.time
+          && o.uid == request.auth.uid
+          && o.status == 'تم التسليم'
+          && orderHasProduct(o.items, r.productId);
+      }
+      function itemIs(items, i, pid) {
+        return i < items.size() && items[i].docId == pid;
+      }
+      function orderHasProduct(items, pid) {
+        return itemIs(items, 0, pid) || itemIs(items, 1, pid) || itemIs(items, 2, pid)
+          || itemIs(items, 3, pid) || itemIs(items, 4, pid) || itemIs(items, 5, pid)
+          || itemIs(items, 6, pid) || itemIs(items, 7, pid) || itemIs(items, 8, pid)
+          || itemIs(items, 9, pid);
+      }
+
       // ---------- customers (one doc per account; uid = doc id)
       match /customers/{uid} {
         allow get: if validApp(appId) && (isAdmin() || (signedIn() && request.auth.uid == uid));

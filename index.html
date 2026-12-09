@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-nv228+VtZ4YPplmpdJFb0YnsKIUMTw3o2tYTH8qJ9mE=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FTMQ+0q6I678Ply+ZAuTNvWt6TKp7xJsnB70HiiJ40A=' 'sha256-FB7ZeY+5tqwKW0Ncv3aXIy89oCzvLYAXtMRH09gRNb4=' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -563,7 +563,7 @@
     <!-- 7. CUSTOMER REVIEWS SECTION (Dynamic from Admin) -->
     <section id="reviews" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-extrabold text-brand dark:text-brandBright">نماذج تجريبية — استبدلها بآراء زبائن حقيقيين</span>
+        <span id="reviewsKicker" class="text-xs font-extrabold text-brand dark:text-brandBright">نماذج تجريبية — استبدلها بآراء زبائن حقيقيين</span>
         <h2 class="text-2xl sm:text-4xl font-black mt-1">شو بحكوا عنا طلاب الجامعات والزبائن؟</h2>
       </div>
 
@@ -798,6 +798,14 @@
 
             <button
               type="button"
+              data-admin-tab="ratings"
+              class="admin-tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 cursor-pointer"
+            >
+              <span>⭐ التقييمات</span>
+            </button>
+
+            <button
+              type="button"
               data-admin-tab="profits"
               class="admin-tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 cursor-pointer"
             >
@@ -968,6 +976,16 @@
           </div>
           <p class="text-xs font-bold text-slate-500 dark:text-slate-400 px-1">لكل منتج: كمية وحدة، أو ألوان (لحد 6) لكل لون كميته. اللون اللي كميته صفر بيظهر للزبون "نفد" وما بينختار. اضغط "تعديل" عشان تغيّر.</p>
           <div id="adminStockList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB: CUSTOMER RATINGS ==================== -->
+        <section id="adminTab-ratings" class="admin-tab-panel hidden space-y-6">
+          <div class="glass-card rounded-3xl p-4 sm:p-6">
+            <h3 class="font-black text-sm sm:text-base">تقييمات الزبائن ⭐</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">بيقيّم بس زبون داخل بـ Google واستلم المنتج (طلبه "تم التسليم"). بتقدر تخفي أو تحذف أي تقييم، أو تعرضه بقسم "آراء الزبائن" بالصفحة الرئيسية.</p>
+            <div id="adminRatingsSummary" class="mt-3 text-xs font-bold text-slate-500 dark:text-slate-400"></div>
+          </div>
+          <div id="adminRatingsList" class="space-y-3"></div>
         </section>
 
         <!-- ==================== TAB: PROFITS & COST PRICES ==================== -->
@@ -2142,7 +2160,11 @@
       customer: null,
       profile: null,
       myOrders: [],
-      customers: []
+      customers: [],
+      ratings: [],        // visible ratings (everyone)
+      adminRatings: [],   // all ratings incl. hidden (admin only)
+      myRatings: [],      // the signed-in customer's own ratings (even if hidden)
+      ratingStats: {}
     };
 
     // =========================================================================
@@ -2337,6 +2359,25 @@
       if (ap && ap.itemPrices[idx] !== undefined) return ap.itemPrices[idx];
       return num(items[idx] && items[idx].price);
     }
+    function tsMillis(v) {
+      if (v && typeof v.toMillis === 'function') return v.toMillis();
+      return Math.max(0, num(v));
+    }
+    function sanitizeRating(r, docId) {
+      r = r || {};
+      return {
+        docId: str(docId, 260),
+        productId: str(r.productId, 120),
+        uid: str(r.uid, 128),
+        stars: Math.min(5, Math.max(1, Math.round(num(r.stars, 5)))),
+        comment: str(r.comment, 300),
+        firstName: str(r.firstName, 30) || 'زبون',
+        orderId: str(r.orderId, 128),
+        createdAtMs: tsMillis(r.createdAt) || tsMillis(r.createdAtMs),
+        updatedAtMs: tsMillis(r.updatedAt) || tsMillis(r.updatedAtMs),
+        hidden: r.hidden === true
+      };
+    }
     function sanitizeCustomer(c, docId) {
       return {
         ...c,
@@ -2370,7 +2411,12 @@
       ['bundlePrice', 'bundleOldPrice', 'ammanFee', 'govFee', 'freeShipMin'].forEach((k) => { c[k] = Math.max(0, num(c[k], DEFAULT_CONFIG[k])); });
       c.promoPercent = Math.min(90, Math.max(0, num(c.promoPercent, 0)));
       c.categories = Array.isArray(c.categories) ? c.categories.slice(0, 30).map((x) => str(x, 40)).filter(Boolean) : DEFAULT_CONFIG.categories;
-      c.reviews = sanitizeTextList(c.reviews, [['name', 60], ['location', 80], ['text', 600]]);
+      const rawReviews = Array.isArray(c.reviews) ? c.reviews : [];
+      c.reviews = sanitizeTextList(c.reviews, [['name', 60], ['location', 80], ['text', 600]]).map((r, i) => {
+        // a real customer rating shown on the homepage keeps its id and stars
+        const raw = rawReviews[i] || {};
+        return raw.ratingId ? { ...r, ratingId: str(raw.ratingId, 260), stars: Math.min(5, Math.max(1, Math.round(num(raw.stars, 5)))) } : r;
+      });
       c.faqs = sanitizeTextList(c.faqs, [['q', 300], ['a', 1500]]);
       c.aboutStats = sanitizeTextList(c.aboutStats, [['value', 20], ['label', 60]], 4);
       return c;
@@ -2486,6 +2532,9 @@
     let privateUnsubs = [];
     let lastIdentityKey = null;
 
+    function ratingsColRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'ratings');
+    }
     function customersColRef() {
       return collection(db, 'artifacts', appId, 'public', 'data', 'customers');
     }
@@ -2532,6 +2581,9 @@
         appState.orders = demo.orders;
         appState.costs = demo.costs;
         appState.customers = demo.customers;
+        appState.ratings = buildPreviewRatings();
+        appState.adminRatings = appState.ratings.slice();
+        computeRatingStats();
         const syncBadge = document.getElementById('adminSyncBadge');
         if (syncBadge) {
           syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>وضع المعاينة</span>`;
@@ -2603,6 +2655,25 @@
           (error) => console.error('Customer overrides listener error:', error)
         ));
         attachCostsListener();
+        privateUnsubs.push(onSnapshot(
+          ratingsColRef(),
+          (snapshot) => {
+            appState.adminRatings = snapshot.docs.map((d) => sanitizeRating(d.data({ serverTimestamps: 'estimate' }), d.id));
+            renderAdminRatingsTab();
+          },
+          (error) => console.error('Admin ratings listener error:', error)
+        ));
+      }
+      appState.myRatings = [];
+      if (appState.customer) {
+        privateUnsubs.push(onSnapshot(
+          query(ratingsColRef(), where('uid', '==', user.uid)),
+          (snapshot) => {
+            appState.myRatings = snapshot.docs.map((d) => sanitizeRating(d.data({ serverTimestamps: 'estimate' }), d.id));
+            refreshQvRateBoxIfIdle();
+          },
+          (error) => console.error('My ratings listener error:', error)
+        ));
       }
 
       // The signed-in person's own orders (guests too, for orders placed in this browser session)
@@ -2613,6 +2684,7 @@
             .map((d) => sanitizeOrder(d.data(), d.id))
             .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
           renderAccountUI();
+          refreshQvRateBoxIfIdle();
         },
         (error) => console.error('My orders listener error:', error)
       ));
@@ -2678,6 +2750,16 @@
           renderAllAdminUI();
         },
         (error) => console.error('Config listener error:', error)
+      );
+
+      // visible ratings (the rules only allow this query with hidden == false)
+      onSnapshot(
+        query(ratingsColRef(), where('hidden', '==', false)),
+        (snapshot) => {
+          appState.ratings = snapshot.docs.map((d) => sanitizeRating(d.data({ serverTimestamps: 'estimate' }), d.id));
+          onRatingsChanged();
+        },
+        (error) => console.error('Ratings listener error:', error)
       );
 
       onSnapshot(
@@ -3005,14 +3087,19 @@
 
       // Reviews
       const reviews = Array.isArray(cfg.reviews) ? cfg.reviews : [];
+      document.getElementById('reviewsKicker').textContent = reviews.some((r) => r.ratingId)
+        ? 'آراء زبائن حقيقيين اشتروا من عنا ✓'
+        : 'نماذج تجريبية — استبدلها بآراء زبائن حقيقيين';
       document.getElementById('buyerReviewsGrid').innerHTML = reviews.map((rev, idx) => {
         const avatarBg = ['bg-brand/20 text-brand', 'bg-indigo-500/20 text-indigo-400', 'bg-emerald-500/20 text-emerald-400'][idx % 3];
         const initial = (rev.name || 'ز').trim().charAt(0);
         return `
           <div class="glass-card rounded-3xl p-6 space-y-4">
             <div class="flex items-center justify-between">
-              <div></div>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-500">نموذج</span>
+              <div>${rev.ratingId ? starsHtml(rev.stars, 'text-base') : ''}</div>
+              ${rev.ratingId
+                ? '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✓ اشترى المنتج</span>'
+                : '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-500">نموذج</span>'}
             </div>
             <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">"${escapeHtml(rev.text)}"</p>
             <div class="flex items-center gap-3 pt-2 border-t border-slate-200 dark:border-white/10">
@@ -3285,7 +3372,7 @@
               <div class="p-5 pb-3">
                 <div class="flex items-center justify-between text-xs mb-1.5">
                   <span class="font-bold text-brand dark:text-brandBright">${escapeHtml(p.category)}</span>
-
+                  ${ratingSummaryHtml(p.docId)}
                 </div>
                 <h3 class="font-black text-base leading-snug mb-2 line-clamp-2">${escapeHtml(p.name)}</h3>
                 <div class="flex items-center gap-1.5">${swatchesHtml}</div>
@@ -3367,7 +3454,7 @@
           <div>
             <div class="flex items-center justify-between text-xs mb-2">
               <span class="font-extrabold text-brand dark:text-brandBright">${escapeHtml(p.category)}</span>
-
+              ${ratingSummaryHtml(p.docId)}
             </div>
             <h3 class="text-2xl font-black leading-snug mb-2">${escapeHtml(p.name)}</h3>
             <div class="mb-3">${buildStockBadgeHTML(p)}</div>
@@ -3404,11 +3491,303 @@
             ${out ? 'نفدت الكمية ❌' : 'أضف للسلة ⚡'}
           </button>
         </div>
+
+        <!-- تقييمات الزبائن -->
+        <div class="md:col-span-2 border-t border-slate-200 dark:border-white/10 pt-5 space-y-4">
+          <h4 class="text-lg font-black">تقييمات الزبائن</h4>
+          <div id="qvReviewsSummary"></div>
+          <div id="qvRateBox"></div>
+          <div id="qvReviewsList" class="space-y-3"></div>
+        </div>
       `;
+      qvReviewsLimit = 5;
+      refreshQvReviews(true);
 
       const modal = document.getElementById('quickViewModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    // ---------------- RATINGS (stars + comments) ----------------
+    let qvReviewsLimit = 5;
+    let qvRateStars = 0;
+    const RATING_DATE_FMT = new Intl.DateTimeFormat('ar-JO-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' });
+
+    function starsHtml(n, cls = 'text-sm') {
+      const full = Math.round(n);
+      return `<span class="inline-flex ${cls} leading-none" aria-label="${full} من 5">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= full ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'}">★</span>`).join('')}</span>`;
+    }
+    function computeRatingStats() {
+      const stats = {};
+      appState.ratings.forEach((r) => {
+        if (r.hidden) return;
+        const s = stats[r.productId] || (stats[r.productId] = { count: 0, sum: 0, dist: [0, 0, 0, 0, 0, 0] });
+        s.count += 1; s.sum += r.stars; s.dist[r.stars] += 1;
+      });
+      Object.values(stats).forEach((s) => { s.avg = s.count ? s.sum / s.count : 0; });
+      appState.ratingStats = stats;
+    }
+    function onRatingsChanged() {
+      computeRatingStats();
+      renderBuyerProducts();
+      refreshQvReviews(false);
+      renderAdminRatingsTab();
+    }
+    // Card / header summary: ★ 4.6 (23)
+    function ratingSummaryHtml(pid) {
+      const s = appState.ratingStats[pid];
+      if (!s || !s.count) return '';
+      return `<span class="inline-flex items-center gap-1 font-bold text-slate-600 dark:text-slate-300" dir="ltr"><span class="text-amber-400">★</span><span class="font-num">${s.avg.toFixed(1)}</span><span class="font-num text-slate-400">(${s.count})</span></span>`;
+    }
+    // Can the signed-in customer rate this product? Needs Google + a delivered order with it.
+    function ratingEligibility(pid) {
+      if (!appState.customer) return { ok: false, reason: 'signin' };
+      const ord = getMyOrders().find((o) => o.status === 'تم التسليم' && (o.items || []).some((i) => i.docId === pid));
+      if (!ord) return { ok: false, reason: 'not-delivered' };
+      return { ok: true, orderId: ord.docId };
+    }
+    function myRatingFor(pid) {
+      const uid = appState.customer && appState.customer.uid;
+      if (!uid) return null;
+      return appState.myRatings.find((r) => r.productId === pid) || appState.ratings.find((r) => r.productId === pid && r.uid === uid) || null;
+    }
+    function setRateStars(n) {
+      qvRateStars = Math.min(5, Math.max(1, Math.floor(Number(n) || 0)));
+      document.querySelectorAll('#qvRateForm [data-action="rate-star"]').forEach((b) => {
+        const on = Number(b.dataset.idx) <= qvRateStars;
+        b.classList.toggle('text-amber-400', on);
+        b.classList.toggle('text-slate-300', !on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    // full = also rebuild the form (only when opening / after sign-in), so typing isn't wiped by live updates
+    function refreshQvReviews(full) {
+      const sumEl = document.getElementById('qvReviewsSummary');
+      const modal = document.getElementById('quickViewModal');
+      if (!sumEl || !qvProductId || modal.classList.contains('hidden') && !full) return;
+      const pid = qvProductId;
+      const s = appState.ratingStats[pid] || { count: 0, avg: 0, dist: [0, 0, 0, 0, 0, 0] };
+
+      sumEl.innerHTML = s.count === 0
+        ? `<div class="text-sm font-bold text-slate-400">لسا ما في تقييمات لهالمنتج.</div>`
+        : `<div class="flex items-center gap-5">
+            <div class="text-center shrink-0">
+              <div class="font-num text-5xl font-black leading-none">${s.avg.toFixed(1)}</div>
+              <div class="mt-1.5">${starsHtml(s.avg, 'text-base')}</div>
+              <div class="text-[11px] font-bold text-slate-400 mt-1"><span class="font-num">${s.count}</span> تقييم</div>
+            </div>
+            <div class="flex-1 space-y-1.5">
+              ${[5, 4, 3, 2, 1].map((n) => {
+                const pct = s.count ? Math.round((s.dist[n] / s.count) * 100) : 0;
+                return `<div class="flex items-center gap-2 text-xs font-bold">
+                  <span class="font-num w-3 text-center">${n}</span><span class="text-amber-400">★</span>
+                  <div class="flex-1 h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-amber-400" style="width:${pct}%"></div></div>
+                  <span class="font-num w-6 text-slate-400">${s.dist[n]}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+
+      const list = appState.ratings.filter((r) => r.productId === pid && !r.hidden).sort((a, b) => b.createdAtMs - a.createdAtMs);
+      const shown = list.slice(0, qvReviewsLimit);
+      document.getElementById('qvReviewsList').innerHTML = shown.map((r) => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-black">${escapeHtml(r.firstName)}</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✓ اشترى المنتج</span>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400">${r.createdAtMs ? escapeHtml(RATING_DATE_FMT.format(new Date(r.createdAtMs))) : ''}</span>
+          </div>
+          <div>${starsHtml(r.stars)}</div>
+          ${r.comment ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.comment)}</p>` : ''}
+        </div>`).join('')
+        + (list.length > shown.length ? `<button type="button" data-action="qv-more-reviews" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-black hover:border-brand hover:text-brand cursor-pointer">عرض المزيد (${list.length - shown.length})</button>` : '');
+
+      if (!full) return;
+      const box = document.getElementById('qvRateBox');
+      const elig = ratingEligibility(pid);
+      if (!elig.ok) {
+        box.innerHTML = elig.reason === 'signin'
+          ? `<div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs font-bold space-y-2"><div>عشان تقيّم المنتج لازم تدخل بحساب Google وتكون استلمته.</div><div class="max-w-xs">${googleButtonHtml('الدخول بـ Google')}</div></div>`
+          : `<div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian text-xs font-bold text-slate-500 dark:text-slate-400">⭐ بتقدر تقيّم هالمنتج بعد ما يوصلك (لما يصير طلبك "تم التسليم").</div>`;
+        return;
+      }
+      const mine = myRatingFor(pid);
+      qvRateStars = mine ? mine.stars : 0;
+      box.innerHTML = `
+        <form id="qvRateForm" class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-black">${mine ? 'تقييمك (بتقدر تعدّله)' : 'قيّم المنتج'}</span>
+            ${mine && mine.hidden ? '<span class="text-[11px] font-bold text-rose-500">مخفي من الإدارة</span>' : ''}
+          </div>
+          <div class="flex gap-1" role="group" aria-label="عدد النجوم">
+            ${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-action="rate-star" data-idx="${i}" aria-label="${i} نجوم" aria-pressed="${i <= qvRateStars}" class="text-3xl leading-none w-10 h-10 cursor-pointer ${i <= qvRateStars ? 'text-amber-400' : 'text-slate-300'}">★</button>`).join('')}
+          </div>
+          <textarea id="qvRateComment" rows="2" maxlength="300" placeholder="اكتب رأيك بالمنتج (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:border-brand">${escapeHtml(mine ? mine.comment : '')}</textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-400"><span id="qvRateCount" class="font-num">${mine ? mine.comment.length : 0}</span>/300</span>
+            <button type="submit" class="px-5 py-2.5 rounded-xl brand-gradient-bg text-white text-xs font-black cursor-pointer">${mine ? 'حفظ التعديل' : 'إرسال التقييم'}</button>
+          </div>
+        </form>`;
+    }
+
+    // rebuild the rating form after sign-in / new orders, but never while the customer is typing in it
+    function refreshQvRateBoxIfIdle() {
+      const form = document.getElementById('qvRateForm');
+      if (form && form.contains(document.activeElement)) return;
+      if (document.getElementById('quickViewModal').classList.contains('hidden')) return;
+      refreshQvReviews(true);
+    }
+
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'qvRateComment') {
+        const c = document.getElementById('qvRateCount');
+        if (c) c.textContent = e.target.value.length;
+      }
+    });
+    document.addEventListener('submit', (e) => {
+      if (!e.target || e.target.id !== 'qvRateForm') return;
+      e.preventDefault();
+      submitRating().catch((err) => { console.error('Rating error:', err); showToast('ما زبط حفظ التقييم، جرّب مرة ثانية'); });
+    });
+
+    async function submitRating() {
+      const pid = qvProductId;
+      if (!pid) return;
+      const elig = ratingEligibility(pid);
+      if (!elig.ok) { showToast('التقييم للزبائن اللي استلموا المنتج'); return; }
+      if (!(qvRateStars >= 1 && qvRateStars <= 5)) { showToast('اختار عدد النجوم ⭐'); return; }
+      const comment = String(document.getElementById('qvRateComment').value || '').trim().slice(0, 300);
+      const fullName = (appState.profile && appState.profile.name) || appState.customer.name || '';
+      const firstName = (fullName.trim().split(/\s+/)[0] || 'زبون').slice(0, 30);
+      const uid = appState.customer.uid;
+      const base = { productId: pid, uid, stars: qvRateStars, comment, firstName, orderId: elig.orderId };
+
+      if (appState.firebaseReady && db) {
+        const ref = doc(ratingsColRef(), `${pid}_${uid}`);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (snap.exists()) tx.update(ref, { ...base, updatedAt: serverTimestamp() });
+          else tx.set(ref, { ...base, hidden: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        });
+      } else {
+        // preview: keep it in memory
+        const id = `${pid}_${uid}`;
+        const old = appState.ratings.find((r) => r.docId === id);
+        const next = sanitizeRating({ ...base, hidden: false, createdAtMs: old ? old.createdAtMs : Date.now(), updatedAtMs: Date.now() }, id);
+        appState.ratings = appState.ratings.filter((r) => r.docId !== id).concat(next);
+        appState.adminRatings = appState.ratings.slice();
+        appState.myRatings = [next];
+        onRatingsChanged();
+        refreshQvReviews(true);
+      }
+      showToast('شكراً على تقييمك ⭐');
+    }
+
+    // Sample ratings for the offline preview only
+    function buildPreviewRatings() {
+      let seed = 7;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const names = ['أحمد', 'سارة', 'محمد', 'لين', 'عمر', 'رهف', 'يزن', 'دانة', 'خالد', 'تالا'];
+      const comments = ['ممتاز ووصل بسرعة 👌', 'جودة حلوة مقابل السعر', 'شغال تمام بس التغليف بسيط', 'أنصح فيه للطلاب', '', 'نفس الوصف بالضبط', 'كان بدي لون ثاني بس منيح'];
+      const out = [];
+      appState.products.forEach((p, pi) => {
+        const n = [6, 3, 9, 4, 0, 2, 5, 1][pi % 8];
+        for (let k = 0; k < n; k++) {
+          const stars = rnd() < 0.6 ? 5 : rnd() < 0.7 ? 4 : 3;
+          const ms = Date.now() - Math.floor(rnd() * 40) * 86400000 - k * 3600000;
+          out.push(sanitizeRating({ productId: p.docId, uid: 'demo_rater_' + k, stars, comment: comments[Math.floor(rnd() * comments.length)], firstName: names[(pi + k) % names.length], orderId: 'demo', createdAtMs: ms, updatedAtMs: ms, hidden: false }, `${p.docId}_demo_rater_${k}`));
+        }
+      });
+      return out;
+    }
+
+    // ---------------- ADMIN: RATINGS TAB ----------------
+    function renderAdminRatingsTab() {
+      const listEl = document.getElementById('adminRatingsList');
+      if (!listEl || !appState.adminUnlocked) return;
+      const all = appState.adminRatings.slice().sort((a, b) => b.createdAtMs - a.createdAtMs);
+      const featured = new Set((appState.config.reviews || []).map((r) => r.ratingId).filter(Boolean));
+      const hiddenCount = all.filter((r) => r.hidden).length;
+      document.getElementById('adminRatingsSummary').innerHTML = `المجموع <span class="font-num">${all.length}</span> — مخفي <span class="font-num">${hiddenCount}</span> — معروض بالصفحة الرئيسية <span class="font-num">${featured.size}</span>`;
+      if (all.length === 0) {
+        listEl.innerHTML = `<div class="glass-card rounded-3xl p-10 text-center text-sm font-bold text-slate-400">لسا ما في تقييمات.</div>`;
+        return;
+      }
+      listEl.innerHTML = all.map((r) => {
+        const p = appState.products.find((x) => x.docId === r.productId);
+        const rid = escapeHtml(r.docId);
+        const isFeatured = featured.has(r.docId);
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2 ${r.hidden ? 'opacity-60 border-dashed' : ''}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-black truncate">${escapeHtml(p ? p.name : '(منتج محذوف)')}</div>
+                <div class="text-[11px] font-bold text-slate-400">${escapeHtml(r.firstName)} — ${r.createdAtMs ? escapeHtml(RATING_DATE_FMT.format(new Date(r.createdAtMs))) : ''}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${starsHtml(r.stars)}
+                ${r.hidden ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500">مخفي</span>' : ''}
+                ${isFeatured ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">بالصفحة الرئيسية</span>' : ''}
+              </div>
+            </div>
+            ${r.comment ? `<p class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line">${escapeHtml(r.comment)}</p>` : '<p class="text-xs text-slate-400">(بدون تعليق)</p>'}
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" data-action="rating-hide" data-id="${rid}" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black cursor-pointer">${r.hidden ? 'إظهار 👁️' : 'إخفاء 🙈'}</button>
+              <button type="button" data-action="rating-feature" data-id="${rid}" ${isFeatured || r.hidden || !r.comment ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-black ${isFeatured || r.hidden || !r.comment ? 'opacity-50 cursor-not-allowed' : 'hover:bg-amber-500 hover:text-white cursor-pointer'}">${isFeatured ? '✓ معروض بآراء الزبائن' : 'إظهار بآراء الزبائن ⭐'}</button>
+              <button type="button" data-action="rating-delete" data-id="${rid}" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">حذف 🗑️</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // a rating that is hidden or deleted also leaves the homepage
+    function unfeatureRating(ratingId) {
+      const a = cfgList('reviews');
+      const kept = a.filter((r) => r.ratingId !== ratingId);
+      if (kept.length !== a.length) return persistConfigUpdates({ reviews: kept });
+      return Promise.resolve();
+    }
+    async function adminToggleRatingHidden(ratingId) {
+      const r = appState.adminRatings.find((x) => x.docId === ratingId);
+      if (!r) return;
+      const hidden = !r.hidden;
+      if (appState.firebaseReady && db) {
+        await updateDoc(doc(ratingsColRef(), ratingId), { hidden });
+      } else {
+        appState.ratings = appState.ratings.map((x) => (x.docId === ratingId ? { ...x, hidden } : x));
+        appState.adminRatings = appState.ratings.slice();
+        onRatingsChanged();
+      }
+      if (hidden) await unfeatureRating(ratingId);
+      showToast(hidden ? 'انخفى التقييم عن الزبائن' : 'رجع التقييم ظاهر ✓');
+    }
+    async function adminFeatureRating(ratingId) {
+      const r = appState.adminRatings.find((x) => x.docId === ratingId);
+      if (!r || r.hidden || !r.comment) return;
+      const a = cfgList('reviews');
+      if (a.some((x) => x.ratingId === ratingId)) return;
+      const p = appState.products.find((x) => x.docId === r.productId);
+      a.push({ name: r.firstName, location: str(p ? 'اشترى: ' + p.name : 'زبون اشترى من المتجر', 80), text: r.comment, stars: r.stars, ratingId });
+      await persistConfigUpdates({ reviews: a });
+      showToast('انضاف التقييم لقسم آراء الزبائن ✓');
+    }
+    function requestDeleteRating(ratingId) {
+      const r = appState.adminRatings.find((x) => x.docId === ratingId);
+      if (!r) return;
+      openConfirmModal('حذف التقييم', `متأكد بدك تحذف تقييم ${r.firstName}؟`, async () => {
+        if (appState.firebaseReady && db) {
+          await deleteDoc(doc(ratingsColRef(), ratingId));
+        } else {
+          appState.ratings = appState.ratings.filter((x) => x.docId !== ratingId);
+          appState.adminRatings = appState.ratings.slice();
+          onRatingsChanged();
+        }
+        await unfeatureRating(ratingId);
+        showToast('انحذف التقييم 🗑️');
+      });
     }
 
     function selectQvVariant(btn, idx) {
@@ -3917,6 +4296,7 @@
       renderAdminProfitsTab();
       renderAdminReportsTab();
       renderAdminCustomersTab();
+      renderAdminRatingsTab();
       populateAdminBrandingForm();
       populateAdminContentTab();
       populateAdminPaymentsForm();
@@ -6413,6 +6793,11 @@
         case 'qv-variant': selectQvVariant(el, idx); break;
         case 'qv-qty': changeQvQty(delta); break;
         case 'qv-add': addFromQuickView(); break;
+        case 'rate-star': setRateStars(idx); break;
+        case 'qv-more-reviews': qvReviewsLimit += 5; refreshQvReviews(false); break;
+        case 'rating-hide': if (appState.adminUnlocked) adminToggleRatingHidden(id).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
+        case 'rating-feature': if (appState.adminUnlocked) adminFeatureRating(id).catch((err) => { console.error(err); showToast('ما زبط الحفظ'); }); break;
+        case 'rating-delete': if (appState.adminUnlocked) requestDeleteRating(id); break;
         case 'cart-qty': updateCartItemQty(Number(idx), delta); break;
         case 'cart-remove': removeCartItem(Number(idx)); break;
         // admin-only actions (the Firestore rules refuse them for anyone else anyway)
