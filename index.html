@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-X95X/P3UBA42J37PHyNE8yZM63JtbXmbGYexeaCC3cA=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-yj4BClP6OVWsbRRU6O/UYWOvDz2cl0vRdRvk1V59nCc=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -2249,7 +2249,7 @@
         <p id="orderSuccessDetails" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto mb-6"></p>
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
           <a id="successWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-[#25D366] text-obsidian font-black text-sm">
-            إرسال الطلب عبر واتساب 💬
+            أكّد طلبك على واتساب 💬
           </a>
           <button id="successTrackBtn" type="button" class="hidden px-6 py-3.5 rounded-2xl brand-gradient-bg text-white font-black text-sm cursor-pointer">
             تابع طلبك من حسابي 📦
@@ -2969,7 +2969,7 @@
       'المنطقة / الجامعة / أقرب معلم *': 'Area / university / landmark *', 'مثال: البوابة الرئيسية - الجامعة الأردنية': 'e.g. Main gate - University of Jordan',
       'طريقة الدفع *': 'Payment method *', 'كاش عند الاستلام 💵': 'Cash on delivery 💵', 'كاش عند الاستلام': 'Cash on delivery', 'ادفع للمندوب': 'Pay the courier',
       'قيمة المنتجات:': 'Products:', 'رسوم التوصيل:': 'Delivery:', 'المبلغ الإجمالي المطلوب:': 'Total to pay:', 'تأكيد وإرسال الطلب الآن ✅': 'Confirm and place order ✅',
-      'تم استلام طلبك بنجاح يا غالي! ⚡': 'Your order is in, thank you! ⚡', 'إرسال الطلب عبر واتساب 💬': 'Send the order on WhatsApp 💬',
+      'تم استلام طلبك بنجاح يا غالي! ⚡': 'Your order is in, thank you! ⚡', 'إرسال الطلب عبر واتساب 💬': 'Send the order on WhatsApp 💬', 'أكّد طلبك على واتساب 💬': 'Confirm your order on WhatsApp 💬',
       'تابع طلبك من حسابي 📦': 'Track it from My account 📦', 'العودة للمتجر': 'Back to the store', 'تمت العملية بنجاح': 'Done successfully',
       'جاري إرسال طلبك... ⏳': 'Placing your order... ⏳', 'اكتب اسمك (من 2 لـ 60 حرف)': 'Enter your name (2 to 60 characters)',
       'رقم الهاتف لازم يكون رقم أردني صحيح مثل 0791234567': 'Enter a valid Jordanian number like 0791234567', 'اختار المحافظة من القائمة': 'Choose a governorate from the list',
@@ -3361,6 +3361,56 @@
       if (ap && ap.itemPrices[idx] !== undefined) return ap.itemPrices[idx];
       return num(items[idx] && items[idx].price);
     }
+    // The full order as a WhatsApp text (a wa.me link carries text only, no file).
+    // toCustomer = false: the customer confirms with the store; true: the store sends it to the customer.
+    function orderWhatsappText(ord, toCustomer) {
+      const cfg = appState.config;
+      const store = cfg.storeName || 'متجر وصلة';
+      const jd = (n) => `${num(n).toFixed(2)} د.أ`;
+      const items = Array.isArray(ord.items) ? ord.items : [];
+      const ms = num(ord.createdAtMs) || Date.now();
+      const day = new Date(ms).toLocaleDateString('ar-JO-u-nu-latn', { timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const time = new Date(ms).toLocaleTimeString('ar-JO-u-nu-latn', { timeZone: 'Asia/Amman', hour: 'numeric', minute: '2-digit' });
+      const subtotal = items.reduce((s2, i, idx) => s2 + orderUnitPrice(ord, idx) * num(i.qty), 0);
+      const products = ord.productsTotal !== undefined ? num(ord.productsTotal) : subtotal;
+      const discount = Math.max(0, Math.round((subtotal - products) * 100) / 100);
+      const code = orderPromoText(ord);
+      const lines = items.map((i, idx) => {
+        const unit = orderUnitPrice(ord, idx);
+        const colour = i.variant && i.variant !== 'قياسي' ? ` — ${i.variant}` : '';
+        return `• ${i.name}${colour}\n   ${num(i.qty)} × ${jd(unit)} = ${jd(unit * num(i.qty))}`;
+      });
+      const out = [
+        toCustomer ? `مرحباً ${ord.customerName}، معك ${store} ⚡` : `مرحباً ${store} ⚡`,
+        toCustomer ? `هاي تفاصيل طلبك رقم #${ord.orderNumber}:` : `بدي أأكد طلبي رقم #${ord.orderNumber}:`,
+        '',
+        `📅 التاريخ: ${day}`,
+        `⏰ الساعة: ${time}`,
+        `👤 الاسم: ${ord.customerName}`,
+        `📞 الهاتف: ${ord.customerPhone}`,
+        `📍 ${ord.governorate} — ${ord.address}`,
+        '',
+        '🛒 المنتجات:',
+        ...lines,
+        '',
+        `المجموع: ${jd(subtotal)}`,
+        ...(discount > 0 ? [`الخصم${code ? ` — كود ${code}` : ''}: -${jd(discount)}`] : []),
+        `التوصيل: ${num(ord.shippingFee) > 0 ? jd(ord.shippingFee) : 'مجاني'}`,
+        `💰 الإجمالي: ${jd(ord.grandTotal !== undefined ? ord.grandTotal : products + num(ord.shippingFee))}`,
+        `💵 الدفع: ${ord.paymentMethod || 'كاش عند الاستلام'}`
+      ];
+      if (toCustomer) {
+        out.push(`📦 حالة الطلب: ${ord.status}`);
+        out.push('', 'إذا في أي تعديل احكيلنا هون 🙏');
+      }
+      return out.join('\n');
+    }
+    function waLink(phone, text) {
+      let d = digitsOnly(phone);
+      if (d.startsWith('0')) d = '962' + d.slice(1);
+      return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+    }
+
     function tsMillis(v) {
       if (v && typeof v.toMillis === 'function') return v.toMillis();
       return Math.max(0, num(v));
@@ -5419,13 +5469,8 @@
           renderAllAdminUI();
         }
 
-        const itemsText = orderPayload.items
-          .map((i) => `• ${i.name} (${i.variant}) × ${i.qty} = ${(i.price * i.qty).toFixed(2)} د.أ`)
-          .join('\n');
-        const waFullMsg = encodeURIComponent(
-          `مرحباً ${appState.config.storeName || 'متجر وصلة'} ⚡\nطلب جديد رقم: #${orderNumber}\n\nالاسم: ${custName}\nالهاتف: ${custPhone}\nالمحافظة: ${custGov}\nالعنوان: ${custAddress}\nطريقة الدفع: ${paymentMethod}\n\nالمنتجات:\n${itemsText}\n\nالتوصيل: ${shippingFee.toFixed(2)} د.أ\nالإجمالي: ${grandTotal.toFixed(2)} د.أ`
-        );
-        document.getElementById('successWhatsappLink').href = `https://wa.me/${digitsOnly(appState.config.whatsappNumber)}?text=${waFullMsg}`;
+        // the customer confirms on WhatsApp with the whole order
+        document.getElementById('successWhatsappLink').href = waLink(appState.config.whatsappNumber, orderWhatsappText(orderPayload, false));
 
         document.getElementById('generatedOrderId').textContent = `#${orderNumber}`;
         document.getElementById('orderSuccessDetails').textContent =
@@ -5615,6 +5660,7 @@
                 <div class="flex items-center gap-2">
                   <a href="tel:${escapeHtml(cleanPhone)}" class="px-3 py-2.5 rounded-xl bg-slate-900 dark:bg-white/10 text-white text-xs font-bold">اتصال 📞</a>
                   <a href="https://wa.me/${escapeHtml(waPhone)}?text=${waReplyText}" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl bg-[#25D366] text-obsidian text-xs font-black">واتساب 💬</a>
+                  <a href="${escapeHtml(waLink(ord.customerPhone, orderWhatsappText(ord, true)))}" target="_blank" rel="noopener noreferrer" title="ابعث للزبون كل تفاصيل الطلب" class="px-3 py-2.5 rounded-xl bg-[#25D366]/15 text-emerald-600 dark:text-emerald-300 border border-[#25D366]/40 text-xs font-black">تفاصيل الطلب 🧾</a>
                 </div>
               </div>
               <div class="text-xs font-bold text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200 dark:border-white/10">
