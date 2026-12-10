@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-R4rAoLlK8WXBsdMTQBq7yFm1nqfYQFe4yWhKqX+ennM=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-RRmeZtuNOUg4rUHrv8Zu6Vjr4IUz/jlUTjalI+n7/F4=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1135,9 +1135,11 @@
               <button type="button" data-action="fin-view" data-view="expenses" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🧾 المصاريف</button>
               <button type="button" data-action="fin-view" data-view="purchases" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📦 المشتريات والموردين</button>
               <button type="button" data-action="fin-view" data-view="stock" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🗃️ المخزون</button>
+              <button type="button" data-action="fin-view" data-view="returns" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">↩️ المرتجعات</button>
               <button type="button" data-action="fin-view" data-view="couriers" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🛵 المندوبين</button>
               <button type="button" data-action="fin-view" data-view="debts" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📒 الذمم</button>
               <button type="button" data-action="fin-view" data-view="owners" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">👤 رأس المال والشركاء</button>
+              <button type="button" data-action="fin-view" data-view="analysis" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📈 تحليل وتصدير</button>
             </div>
             <select id="finMonthSelect" aria-label="اختر الشهر" class="px-4 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-black focus:outline-none focus:border-brand cursor-pointer"></select>
           </div>
@@ -1409,6 +1411,92 @@
             <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
               <h3 class="text-lg font-black">حركات المخزون بهالفترة</h3>
               <div id="finStockMoves" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- returns -->
+          <div id="finPanel-returns" class="fin-panel hidden space-y-6">
+            <div id="finRetKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+            <form id="finReturnForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                <h3 class="text-lg font-black">مرتجع جديد ↩️</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">للطلبات اللي انسلّمت بس (الطلب اللي ما انسلّم بتلغيه). بتختار شو رجع من كل سطر، وإذا القطعة سليمة بترجع لنفس اللون بالمخزون، وإذا خربانة بتنحسب خسارة. المبلغ اللي رجّعته للزبون بنطلع من الحساب اللي بتختاره.</p>
+              </div>
+              <select id="finRetOrder" aria-label="الطلب" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+              <div id="finRetLines" class="space-y-2"></div>
+              <div id="finRetMore" class="hidden space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <select id="finRetReason" aria-label="سبب الرجعة" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer">
+                    <option value="ما عجبه">ما عجبه / غيّر رأيه</option>
+                    <option value="خربان من المصنع">خربان من المصنع</option>
+                    <option value="غلط بالطلب">غلط بالطلب (لون أو منتج)</option>
+                    <option value="تأخر التوصيل">تأخر التوصيل</option>
+                    <option value="غير ذلك">غير ذلك</option>
+                  </select>
+                  <input id="finRetDate" type="date" required aria-label="التاريخ" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <select id="finRetAccount" required aria-label="من أي حساب رجّعت المصاري" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <label class="col-span-2 sm:col-span-3 flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="finRetShipBack" type="checkbox" class="w-4 h-4 accent-brand" /> رجّعتله أجرة التوصيل كمان (<span id="finRetShipFee" class="font-num">0.00</span> د.أ)</label>
+                  <label class="text-xs font-bold space-y-1"><span>المبلغ اللي رجّعته للزبون</span>
+                    <input id="finRetRefund" type="number" min="0" step="0.01" required class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" /></label>
+                  <label class="text-xs font-bold space-y-1"><span>أجرة توصيل الرجعة اللي دفعتها إنت</span>
+                    <input id="finRetShipCost" type="number" min="0" step="0.01" placeholder="0 = الزبون دفعها" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" /></label>
+                  <input id="finRetNote" maxlength="120" placeholder="ملاحظة (اختياري)" class="w-full self-end px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                </div>
+                <div id="finRetHint" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-xs font-bold leading-6"></div>
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">تسجيل المرتجع</button>
+              </div>
+            </form>
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <h3 class="text-lg font-black">المرتجعات بهالفترة</h3>
+              <div id="finReturnsList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- analysis + export -->
+          <div id="finPanel-analysis" class="fin-panel hidden space-y-6">
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+                <div>
+                  <h3 class="text-lg font-black">من وين بيجي الربح؟ 📈</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مبيعات وتكلفة وربح الفترة اللي مختارها، بعد الخصم وبعد المرتجعات. الطلبات الملغية مش محسوبة.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <select id="finAnaBy" data-change="fin-ana-by" aria-label="حسب" class="px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer">
+                    <option value="product">حسب المنتج</option>
+                    <option value="category">حسب القسم</option>
+                    <option value="governorate">حسب المحافظة</option>
+                    <option value="promo">حسب كود الخصم</option>
+                  </select>
+                  <button type="button" data-action="fin-csv" data-kind="analysis" class="px-4 py-2.5 rounded-xl glass-card font-black text-xs cursor-pointer">⬇️ Excel</button>
+                </div>
+              </div>
+              <div id="finAnaTable" class="space-y-2"></div>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-6">
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                  <h3 class="text-lg font-black">حركة المصاري بكل حساب 💸</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">قديش كان بأول الفترة، شو دخل وشو طلع ومن وين، وقديش صار بآخرها.</p>
+                </div>
+                <div id="finCashFlow" class="space-y-3"></div>
+              </div>
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                  <h3 class="text-lg font-black">شو بتملك وشو عليك (هلأ) ⚖️</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ميزانية مبسّطة: كل اللي بتملكه، ناقص اللي عليك، بساوي قيمة المتجر إلك ولشركائك.</p>
+                </div>
+                <div id="finBalanceSheet" class="space-y-2"></div>
+              </div>
+            </div>
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <h3 class="text-lg font-black">تنزيل ملفات Excel ⬇️</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">بتنزل ملفات CSV بتنفتح بـ Excel أو Google Sheets، للفترة اللي مختارها فوق.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-action="fin-csv" data-kind="orders" class="px-4 py-3 rounded-xl glass-card font-black text-xs cursor-pointer">🛒 الطلبات</button>
+                <button type="button" data-action="fin-csv" data-kind="moves" class="px-4 py-3 rounded-xl glass-card font-black text-xs cursor-pointer">💵 الحركات المالية</button>
+                <button type="button" data-action="fin-csv" data-kind="stock" class="px-4 py-3 rounded-xl glass-card font-black text-xs cursor-pointer">🗃️ المخزون (هلأ)</button>
+                <button type="button" data-action="fin-csv" data-kind="income" class="px-4 py-3 rounded-xl glass-card font-black text-xs cursor-pointer">📑 قائمة الدخل</button>
+              </div>
             </div>
           </div>
 
@@ -5290,6 +5378,7 @@
             </div>
 
             ${renderOrderProfitStrip(ord)}
+            ${renderOrderReturnBadge(ord)}
             ${editedHtml}
 
             <div class="space-y-1">
@@ -5317,6 +5406,9 @@
               >
                 فاتورة 🧾
               </button>
+
+              ${ord.status === 'تم التسليم' && !finReturnState(ord).full ? `<button type="button" data-action="fin-return-open" data-id="${oid}"
+                class="px-3.5 py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500 text-orange-600 dark:text-orange-300 hover:text-white text-xs font-black transition-colors cursor-pointer whitespace-nowrap">مرتجع ↩️</button>` : ''}
 
               <button
                 type="button"
@@ -5441,6 +5533,11 @@
       if (!ord || statusChangeInFlight.has(docId)) return;
       const oldStatus = ord.status;
       if (oldStatus === newStatus) return;
+      if (finReturnsOf(docId).length) {
+        showToast('هالطلب عليه مرتجع. احذف المرتجع من المالية أول إذا بدك تغيّر حالته');
+        renderAdminOrdersTab();
+        return;
+      }
 
       const cancelling = newStatus === 'ملغي' && oldStatus !== 'ملغي' && !ord.stockRestored;
       const reviving = oldStatus === 'ملغي' && newStatus !== 'ملغي' && ord.stockRestored;
@@ -6025,14 +6122,16 @@
       s.margin = s.costedSales > 0 ? (s.profit / s.costedSales) * 100 : 0;
       s.avg = s.count ? s.products / s.count : 0;
       // net profit = profit + delivery fees the customers paid − expenses − courier pay ± cash-count differences
-      //              − stock losses (damaged, lost, count differences) − goods given away (gifts, samples)   (finance tab)
+      //              − stock losses (damaged, lost, count differences) − goods given away (gifts, samples)
+      //              − refunds + cost of returned pieces back in stock − return delivery we paid   (finance tab)
       const x = finMonthExtras(key);
       const assign = (appState.fin && appState.fin.assign) || {};
       s.courierPay = valid.reduce((t, o) => t + (o.status === 'تم التسليم' && assign[o.docId] ? assign[o.docId].pay : 0), 0);
       s.expenses = x.expenses;
       s.stockLoss = x.stockLoss;
       s.stockMarketing = x.stockMarketing;
-      s.net = s.profit + s.shipping - x.expenses - s.courierPay + x.adjust - x.stockLoss - x.stockMarketing;
+      s.refunds = x.refunds;
+      s.net = s.profit + s.shipping - x.expenses - s.courierPay + x.adjust - x.stockLoss - x.stockMarketing - x.refunds + x.costBack - x.retShip;
       return s;
     }
 
@@ -6306,9 +6405,12 @@
     //   stockAdjust {date, reason, partnerId, lines [{docId, colorId, variant, name, qty (+ in / − out), unitCost, systemQty?, countedQty?}],
     //                amount (= Σ qty × unitCost, − = stock lost)}   moves stock, no cash
     //     reason: damaged / lost / found / count → stock loss; gift / sample → marketing; personal → goods drawing (not profit)
+    //   return {date, orderId, orderNumber, reason, lines [{item (index in the order), docId, colorId, variant, name, qty, unitPrice (after discount),
+    //           unitCost, restock}], refund (= amount, cash paid back), shipRefund (delivery fee paid back, part of refund), shipCost (we paid
+    //           for the return trip), accountId}   restock lines go back into stock in the same write
     // Sales come from the orders: delivered orders count into the sales account (from the day finance started).
     // Buying stock is not an expense: it becomes cost when the pieces sell (the product's cost price).
-    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing', 'stockAdjust'];
+    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing', 'stockAdjust', 'return'];
     const FIN_DEFAULT_TYPES = ['تغليف', 'إعلانات', 'اشتراكات', 'مواصلات', 'توصيل', 'إيجار', 'رواتب', 'رسوم كليك/بنك', 'غيره'];
     const FIN_INPUT = 'px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand';
     let finCfgUnsub = null, finEntriesUnsub = null, finCfgLoaded = false, finEntriesLoaded = false, finRecurringBusy = false;
@@ -6372,6 +6474,17 @@
         out.pay = round2(e.pay);
       }
       if (e.kind === 'capital' || e.kind === 'drawing') out.partnerId = str(e.partnerId, 40);
+      if (e.kind === 'return') {
+        out.orderId = str(e.orderId, 120);
+        out.orderNumber = str(e.orderNumber, 30);
+        out.reason = str(e.reason, 40);
+        out.lines = (Array.isArray(e.lines) ? e.lines.slice(0, 20) : []).filter((l) => l && typeof l === 'object').map((l) => ({
+          item: Math.max(0, Math.floor(num(l.item))), docId: str(l.docId, 120), colorId: str(l.colorId, 60), variant: str(l.variant, 60), name: str(l.name, 150),
+          qty: Math.max(0, Math.floor(num(l.qty))), unitPrice: round2(l.unitPrice), unitCost: round2(l.unitCost), restock: l.restock === true
+        }));
+        out.shipRefund = Math.max(0, round2(e.shipRefund));
+        out.shipCost = Math.max(0, round2(e.shipCost));
+      }
       if (e.kind === 'stockAdjust') {
         out.reason = FIN_STOCK_REASONS[e.reason] ? e.reason : 'damaged';
         out.partnerId = str(e.partnerId, 40);
@@ -6393,7 +6506,7 @@
       }
       return out;
     }
-    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], assign: {}, view: 'summary', month: null, stockQ: '', stockSort: 'value', item: '' };
+    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], assign: {}, view: 'summary', month: null, stockQ: '', stockSort: 'value', item: '', anaBy: 'product', retOrder: '' };
     function sanitizeAssign(raw) {
       const out = {};
       if (raw && typeof raw === 'object') Object.keys(raw).slice(0, 5000).forEach((k) => {
@@ -6444,7 +6557,8 @@
       renderAdminFinanceTab();
       renderAdminReportsTab();
       renderAdminProfitsTab();
-      if (appState.fin.cfg.couriers.length) renderAdminOrdersTab(); // courier select on the order cards
+      // the order cards show the courier select and the return badge
+      if (appState.fin.cfg.couriers.length || appState.fin.entries.some((e) => e.kind === 'return')) renderAdminOrdersTab();
     }
 
     function finNotReady() {
@@ -6516,19 +6630,30 @@
     }
     function finCourierName(id) { const c = appState.fin.cfg.couriers.find((x) => x.id === id); return c ? c.name : 'مندوب محذوف'; }
     function finPartnerName(id) { if (!id) return 'المالك'; const x = appState.fin.cfg.partners.find((p) => p.id === id); return x ? x.name : 'شريك محذوف'; }
-    function finBalances() {
+    // every movement of cash: { date, acc, amount (+ in / − out), cat }
+    function finCashMoves() {
       const cfg = appState.fin.cfg;
-      const bal = {};
-      cfg.accounts.forEach((a) => { bal[a.id] = a.opening; });
-      const add = (id, v) => { if (id in bal) bal[id] += v; };
-      finSalesOrders().forEach((o) => add(cfg.salesAccountId, num(o.grandTotal)));
+      const out = [];
+      const add = (date, acc, amount, cat) => { if (amount) out.push({ date, acc, amount, cat }); };
+      finSalesOrders().forEach((o) => add(finMsISO(o.deliveredAtMs > 0 ? o.deliveredAtMs : o.createdAtMs), cfg.salesAccountId, num(o.grandTotal), 'مبيعات (طلبات مسلّمة)'));
       appState.fin.entries.forEach((e) => {
-        if (e.kind === 'expense' || e.kind === 'supplierPay') add(e.accountId, -e.amount);
-        else if (e.kind === 'purchase') add(e.accountId, -e.paid);
-        else if (e.kind === 'adjust' || e.kind === 'courierSettle' || e.kind === 'capital') add(e.accountId, e.amount);
-        else if (e.kind === 'drawing') add(e.accountId, -e.amount);
-        else if (e.kind === 'transfer') { add(e.accountId, -e.amount); add(e.toAccountId, e.amount); }
+        const d = e.date;
+        if (e.kind === 'expense') add(d, e.accountId, -e.amount, 'مصاريف');
+        else if (e.kind === 'supplierPay') add(d, e.accountId, -e.amount, 'دفعات للموردين');
+        else if (e.kind === 'purchase') add(d, e.accountId, -e.paid, 'شراء بضاعة');
+        else if (e.kind === 'adjust') add(d, e.accountId, e.amount, 'جرد الصندوق');
+        else if (e.kind === 'courierSettle') add(d, e.accountId, e.amount, 'استلام من المندوبين');
+        else if (e.kind === 'capital') add(d, e.accountId, e.amount, 'رأس مال');
+        else if (e.kind === 'drawing') add(d, e.accountId, -e.amount, 'سحوبات شخصية');
+        else if (e.kind === 'return') { add(d, e.accountId, -e.amount, 'مرتجعات للزباين'); add(d, e.accountId, -e.shipCost, 'توصيل المرتجعات'); }
+        else if (e.kind === 'transfer') { add(d, e.accountId, -e.amount, 'تحويل لحساب ثاني'); add(d, e.toAccountId, e.amount, 'تحويل من حساب ثاني'); }
       });
+      return out;
+    }
+    function finBalances() {
+      const bal = {};
+      appState.fin.cfg.accounts.forEach((a) => { bal[a.id] = a.opening; });
+      finCashMoves().forEach((m) => { if (m.acc in bal) bal[m.acc] += m.amount; });
       Object.keys(bal).forEach((k) => { bal[k] = round2(bal[k]); });
       return bal;
     }
@@ -6554,13 +6679,20 @@
     // expenses, cash-count differences and purchases of a month ('all' = every month)
     function finMonthExtras(key) {
       const fin = appState.fin || { entries: [] };
-      const r = { expenses: 0, byType: {}, adjust: 0, purchases: 0, purchasesPaid: 0, supplierPays: 0, stockLoss: 0, stockMarketing: 0, stockDrawn: 0 };
+      const r = { expenses: 0, byType: {}, adjust: 0, purchases: 0, purchasesPaid: 0, supplierPays: 0, stockLoss: 0, stockMarketing: 0, stockDrawn: 0, refunds: 0, shipRefunds: 0, costBack: 0, lostCost: 0, retShip: 0, retPieces: 0, returns: 0 };
       fin.entries.forEach((e) => {
         if (key !== 'all' && e.date.slice(0, 7) !== key) return;
         if (e.kind === 'expense') { r.expenses += e.amount; r.byType[e.type || 'غيره'] = (r.byType[e.type || 'غيره'] || 0) + e.amount; }
         else if (e.kind === 'adjust') r.adjust += e.amount;
         else if (e.kind === 'purchase') { r.purchases += e.total; r.purchasesPaid += e.paid; }
         else if (e.kind === 'supplierPay') r.supplierPays += e.amount;
+        else if (e.kind === 'return') {
+          r.returns += 1;
+          r.refunds += e.amount;
+          r.shipRefunds += Math.min(e.shipRefund, e.amount);
+          r.retShip += e.shipCost;
+          e.lines.forEach((l) => { r.retPieces += l.qty; if (l.restock) r.costBack += l.qty * l.unitCost; else r.lostCost += l.qty * l.unitCost; });
+        }
         else if (e.kind === 'stockAdjust') {
           if (e.reason === 'gift' || e.reason === 'sample') r.stockMarketing -= e.amount;
           else if (e.reason === 'personal') r.stockDrawn -= e.amount;
@@ -6571,7 +6703,7 @@
     }
 
     // ---- rendering ----
-    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد', courierSettle: 'استلام من مندوب', capital: 'رأس مال', drawing: 'سحب شخصي', stockAdjust: 'حركة مخزون' };
+    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد', courierSettle: 'استلام من مندوب', capital: 'رأس مال', drawing: 'سحب شخصي', stockAdjust: 'حركة مخزون', return: 'مرتجع' };
     function finMonthKey() { return appState.fin.month || currentMonthKey(); }
     function finEntriesOfMonth(kinds) {
       const k = finMonthKey();
@@ -6621,7 +6753,7 @@
       document.querySelectorAll('.fin-partner-select').forEach((s) => finFillSelect(s, [['', 'المالك']].concat(cfg.partners.map((x) => [x.id, x.name])), true));
       finFillSelect(document.getElementById('finSalesAccount'), accOpts, false);
       document.getElementById('finSalesAccount').value = cfg.salesAccountId;
-      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate', 'finOwnDate', 'finAdjDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
+      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate', 'finOwnDate', 'finAdjDate', 'finRetDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
       if (!document.querySelector('#finPurLines .fin-line')) finAddPurchaseLine();
       else document.querySelectorAll('#finPurLines [data-fin-line="docId"]').forEach((s) => finFillProductSelect(s));
 
@@ -6641,6 +6773,8 @@
       renderFinExpenses();
       renderFinPurchases(debts);
       renderFinStock();
+      renderFinReturns();
+      renderFinAnalysis(key);
       renderFinCouriers();
       renderFinDebts(debts);
       renderFinOwners(key);
@@ -6694,17 +6828,25 @@
       const s = monthStats(key);
       const x = finMonthExtras(key);
       document.getElementById('finIncomeTitle').textContent = monthLabel(key);
-      const line = (label, v, opts = {}) => `
+      const rows = appState.fin.incomeRows = [];
+      const line = (label, v, opts = {}) => (rows.push([label, round2(v)]), `
         <div class="flex justify-between gap-3 px-3.5 py-2 rounded-xl ${opts.total ? 'bg-brand/10 font-black text-base' : 'bg-slate-100 dark:bg-white/5 font-bold'} ${opts.indent ? 'mr-4 text-xs' : ''}">
           <span>${escapeHtml(label)}</span>
           <span class="font-num whitespace-nowrap ${v < 0 ? 'text-rose-500' : opts.total ? 'text-emerald-500' : ''}" dir="ltr">${v.toFixed(2)}</span>
-        </div>`;
+        </div>`);
       const uncosted = s.products - s.costedSales;
       const parts = [line('المبيعات (المنتجات بعد الخصم)', s.products)];
       if (uncosted > 0.004) parts.push(line(`مبيعات بدون سعر تكلفة (${s.missing} طلبية، مش داخلة بالربح)`, -uncosted));
       parts.push(line('تكلفة البضاعة المباعة', -(s.costedSales - s.profit)));
-      parts.push(line('الربح (قبل المصاريف)', s.profit, { total: true }));
+      if (x.returns) {
+        parts.push(line(`مرتجعات: اللي رجّعته للزباين (${x.returns} مرتجع، ${x.retPieces} قطعة)`, -(x.refunds - x.shipRefunds)));
+        if (x.costBack > 0.004) parts.push(line('تكلفة القطع اللي رجعت سليمة للمخزون', x.costBack, { indent: true }));
+        if (x.lostCost > 0.004) parts.push(`<div class="mr-4 px-3.5 text-[11px] font-bold text-slate-400">منها خربانة ما رجعت للمخزون بتكلفة <span class="font-num">${x.lostCost.toFixed(2)}</span> د.أ (خسارتها داخلة بالسطر فوق)</div>`);
+      }
+      parts.push(line(x.returns ? 'الربح (قبل المصاريف والمرتجعات)' : 'الربح (قبل المصاريف)', s.profit, { total: true }));
       parts.push(line('رسوم التوصيل اللي دفعها الزبائن', s.shipping));
+      if (x.shipRefunds > 0.004) parts.push(line('أجرة توصيل رجّعتها مع المرتجعات', -x.shipRefunds));
+      if (x.retShip > 0.004) parts.push(line('أجرة توصيل المرتجعات (دفعتها إنت)', -x.retShip));
       if (s.courierPay > 0.004) parts.push(line('أجرة المندوبين', -s.courierPay));
       if (x.stockMarketing > 0.004) parts.push(line('بضاعة للتسويق (هدايا وعيّنات، بسعر التكلفة)', -x.stockMarketing));
       if (Math.abs(x.stockLoss) > 0.004) parts.push(line(x.stockLoss > 0 ? 'خسائر المخزون (تالف، ضايع، فروقات جرد)' : 'زيادة بالمخزون (جرد أو قطع لقيتها)', -x.stockLoss));
@@ -6734,8 +6876,8 @@
 
       const sales = finSalesOrders().filter((o) => { const k = monthKeyOf(o.deliveredAtMs || o.createdAtMs); return finMonthKey() === 'all' || k === finMonthKey(); });
       const salesSum = sales.reduce((a, o) => a + num(o.grandTotal), 0);
-      const moves = finEntriesOfMonth(['transfer', 'adjust', 'expense', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing']).map((e) => {
-        const amt = e.kind === 'purchase' ? e.paid : e.amount;
+      const moves = finEntriesOfMonth(['transfer', 'adjust', 'expense', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing', 'return']).map((e) => {
+        const amt = e.kind === 'purchase' ? e.paid : e.kind === 'return' ? e.amount + e.shipCost : e.amount;
         const where = e.kind === 'transfer' ? `${escapeHtml(finAccName(e.accountId))} ← ${escapeHtml(finAccName(e.toAccountId))}` : escapeHtml(finAccName(e.accountId));
         const sign = e.kind === 'adjust' ? (e.amount >= 0 ? '+' : '') : e.kind === 'transfer' ? '' : ['courierSettle', 'capital'].includes(e.kind) ? '+' : '−';
         return finRowHtml(
@@ -6976,7 +7118,8 @@
     async function finSaveStockEntry(entry, id, undo) {
       const sign = undo ? -1 : 1;
       const by = {};
-      entry.lines.forEach((l) => { if (l.qty && appState.products.some((p) => p.docId === l.docId)) (by[l.docId] = by[l.docId] || []).push(l); });
+      (entry.kind === 'return' ? entry.lines.filter((l) => l.restock) : entry.lines)
+        .forEach((l) => { if (l.qty && appState.products.some((p) => p.docId === l.docId)) (by[l.docId] = by[l.docId] || []).push(l); });
       if (finLive()) {
         const batch = writeBatch(db);
         if (undo) batch.delete(doc(finColRef(), id)); else batch.set(doc(finColRef(), id), entry);
@@ -6993,6 +7136,7 @@
         appState.fin.entries = appState.fin.entries.filter((x) => x.id !== id);
         if (!undo) appState.fin.entries.push(sanitizeFinEntry(entry, id));
         renderAllAdminUI();
+        if (entry.kind === 'return') renderAdminOrdersTab();
         renderBuyerProducts();
       }
     }
@@ -7076,6 +7220,7 @@
       appState.fin.entries.forEach((e) => {
         if (e.kind === 'purchase') e.lines.forEach((l) => { if (l.docId === p.docId) moves.push({ date: e.date, ms: e.createdAtMs, kind: 'buy', label: `📦 شراء من ${escapeHtml(finSupName(e.supplierId))}`, variant: l.variant, qty: l.qty }); });
         else if (e.kind === 'stockAdjust') e.lines.forEach((l) => { if (l.docId === p.docId && l.qty) moves.push({ date: e.date, ms: e.createdAtMs, kind: 'adj', label: FIN_STOCK_REASONS[e.reason], variant: l.variant, qty: l.qty }); });
+        else if (e.kind === 'return') e.lines.forEach((l) => { if (l.docId === p.docId && l.qty && l.restock) moves.push({ date: e.date, ms: e.createdAtMs, kind: 'adj', label: `↩️ مرتجع ${escapeHtml(e.orderNumber)}`, variant: l.variant, qty: l.qty }); });
       });
       appState.orders.forEach((o) => {
         if (o.status === 'ملغي') return;
@@ -7096,6 +7241,322 @@
         ${moves.slice(0, 80).map((m) => finRowHtml(
           `<div class="font-black">${m.label}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(m.date)}</span>${m.variant ? ' · ' + escapeHtml(m.variant) : ''}</div>`,
           `<span class="font-num font-black ${m.qty < 0 ? 'text-rose-500' : 'text-emerald-500'}" dir="ltr">${m.qty > 0 ? '+' : ''}${m.qty}</span>`)).join('') || finEmpty('ما في حركات مسجّلة لهالمنتج')}`;
+    }
+
+    // ---- returns ----
+    function finReturnsOf(orderId) { return appState.fin.entries.filter((e) => e.kind === 'return' && e.orderId === orderId); }
+    // pieces already returned, per line of the order
+    function finReturnedQty(orderId) {
+      const q = {};
+      finReturnsOf(orderId).forEach((e) => e.lines.forEach((l) => { q[l.item] = (q[l.item] || 0) + l.qty; }));
+      return q;
+    }
+    // what one piece of an order line really sold for (the promo discount spread over the lines)
+    function finOrderRatio(o) {
+      const items = Array.isArray(o.items) ? o.items : [];
+      const sub = items.reduce((t, i) => t + num(i.price) * num(i.qty), 0);
+      return sub > 0 && o.productsTotal !== undefined ? num(o.productsTotal) / sub : 1;
+    }
+    function finOrderUnitCost(o, idx) {
+      const frozen = appState.orderCosts[o.docId];
+      const i = (o.items || [])[idx] || {};
+      if (Array.isArray(frozen) && frozen[idx] !== null && frozen[idx] !== undefined) return num(frozen[idx]);
+      if (o.costLocked === true && i.unitCost !== undefined && i.unitCost !== null) return num(i.unitCost);
+      return getCurrentCost(i.docId);
+    }
+    function finReturnState(o) {
+      const done = finReturnedQty(o.docId);
+      const total = (o.items || []).reduce((t, i) => t + Math.max(0, num(i.qty)), 0);
+      const back = Object.values(done).reduce((t, n) => t + n, 0);
+      return { back, total, full: back > 0 && back >= total };
+    }
+    function renderOrderReturnBadge(o) {
+      const r = finReturnState(o);
+      if (!r.back) return '';
+      return `<div class="px-3.5 py-2 rounded-xl bg-orange-500/10 text-orange-500 text-xs font-black">↩️ ${r.full ? 'مرتجع كامل' : 'مرتجع جزئي'} · رجع <span class="font-num">${r.back}</span> من <span class="font-num">${r.total}</span> قطعة</div>`;
+    }
+    function finReturnableOrders() {
+      return appState.orders.filter((o) => o.status === 'تم التسليم' && !finReturnState(o).full)
+        .sort((a, b) => num(b.createdAtMs) - num(a.createdAtMs));
+    }
+    function finRetOrderObj() { return appState.orders.find((o) => o.docId === appState.fin.retOrder) || null; }
+    function finRetRenderLines() {
+      const o = finRetOrderObj();
+      const box = document.getElementById('finRetLines');
+      document.getElementById('finRetMore').classList.toggle('hidden', !o);
+      document.getElementById('finRetRefund').dataset.touched = '';
+      if (!o) { box.innerHTML = ''; return; }
+      const done = finReturnedQty(o.docId);
+      box.innerHTML = (o.items || []).map((i, idx) => {
+        const left = Math.max(0, num(i.qty) - (done[idx] || 0));
+        const canStock = appState.products.some((p) => p.docId === i.docId);
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 text-xs">
+            <div class="min-w-0"><div class="font-black">${escapeHtml(i.name)}${i.variant ? ' (' + escapeHtml(i.variant) + ')' : ''}</div>
+              <div class="text-slate-400 font-bold">انطلب <span class="font-num">${num(i.qty)}</span>${done[idx] ? ` · رجع قبل <span class="font-num">${done[idx]}</span>` : ''} · سعر القطعة بعد الخصم <span class="font-num">${(num(i.price) * finOrderRatio(o)).toFixed(2)}</span></div></div>
+            <div class="flex items-center gap-2">
+              <input type="number" min="0" max="${left}" step="1" value="0" ${left ? '' : 'disabled'} data-ret-qty data-idx="${idx}" aria-label="كم قطعة رجعت" class="font-num w-16 text-center px-2 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand" />
+              <select data-ret-restock data-idx="${idx}" aria-label="حالة القطعة" class="px-2 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand cursor-pointer">
+                ${canStock ? '<option value="yes">✅ سليمة، ترجع للمخزون</option>' : ''}<option value="no">💥 خربانة (خسارة)</option>
+              </select>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('finRetShipFee').textContent = num(o.shippingFee).toFixed(2);
+      document.getElementById('finRetShipBack').checked = false;
+      document.getElementById('finRetShipCost').value = '';
+      finRetUpdate();
+    }
+    function finRetRead() {
+      const o = finRetOrderObj();
+      if (!o) return null;
+      const ratio = finOrderRatio(o);
+      const lines = [...document.querySelectorAll('#finRetLines [data-ret-qty]')].map((el) => {
+        const idx = Number(el.dataset.idx);
+        const i = o.items[idx];
+        const max = Number(el.max);
+        const qty = Math.min(max, Math.max(0, Math.floor(num(el.value))));
+        const cost = finOrderUnitCost(o, idx);
+        return {
+          item: idx, docId: i.docId, colorId: str(i.colorId, 60), variant: str(i.variant, 60), name: str(i.name, 150), qty,
+          unitPrice: round2(num(i.price) * ratio), unitCost: cost === null ? 0 : round2(cost), costKnown: cost !== null,
+          restock: document.querySelector(`#finRetLines [data-ret-restock][data-idx="${idx}"]`).value === 'yes'
+        };
+      }).filter((l) => l.qty > 0);
+      const shipRefund = document.getElementById('finRetShipBack').checked ? round2(num(o.shippingFee)) : 0;
+      const value = round2(lines.reduce((t, l) => t + l.qty * l.unitPrice, 0));
+      const refundEl = document.getElementById('finRetRefund');
+      if (!refundEl.dataset.touched) refundEl.value = round2(value + shipRefund).toFixed(2);
+      return { o, lines, shipRefund, value, refund: round2(num(refundEl.value)), shipCost: Math.max(0, round2(num(document.getElementById('finRetShipCost').value))) };
+    }
+    function finRetUpdate() {
+      const r = finRetRead();
+      const hint = document.getElementById('finRetHint');
+      if (!r) return;
+      if (!r.lines.length) { hint.textContent = 'اكتب كم قطعة رجعت من كل سطر.'; return; }
+      const pcs = (f) => r.lines.filter(f).reduce((t, l) => t + l.qty, 0);
+      const back = pcs((l) => l.restock), broken = pcs((l) => !l.restock);
+      const costBack = r.lines.filter((l) => l.restock).reduce((t, l) => t + l.qty * l.unitCost, 0);
+      const effect = round2(-r.refund + costBack - r.shipCost);
+      const acc = finAccName(document.getElementById('finRetAccount').value);
+      hint.innerHTML = [
+        back ? `✅ <span class="font-num">${back}</span> قطعة بترجع لنفس اللون بالمخزون.` : '',
+        broken ? `💥 <span class="font-num">${broken}</span> قطعة خربانة، تكلفتها بتنحسب خسارة.` : '',
+        `💵 بترجّع للزبون <span class="font-num">${r.refund.toFixed(2)}</span> د.أ من "${escapeHtml(acc)}"${r.shipCost ? ` + <span class="font-num">${r.shipCost.toFixed(2)}</span> أجرة توصيل الرجعة` : ''}.`,
+        r.refund > num(r.o.grandTotal) + 0.004 ? '⚠️ المبلغ أكثر من قيمة الطلب كله.' : '',
+        r.lines.some((l) => !l.costKnown) ? '⚠️ في قطعة ما إلها سعر تكلفة، فرح تنحسب بصفر.' : '',
+        `📉 أثرها على صافي الربح: <span class="font-num" dir="ltr">${effect.toFixed(2)}</span> د.أ.`
+      ].filter(Boolean).join('<br>');
+    }
+    async function finSaveReturn() {
+      const r = finRetRead();
+      if (!r) { showToast('اختر الطلب'); return; }
+      if (!r.lines.length) { showToast('اكتب كم قطعة رجعت'); return; }
+      if (!(r.refund >= 0)) { showToast('اكتب المبلغ اللي رجّعته'); return; }
+      const entry = {
+        kind: 'return', date: isoDate(finVal('finRetDate')) || todayISO(), orderId: r.o.docId, orderNumber: str(r.o.orderNumber, 30),
+        reason: str(finVal('finRetReason'), 40), lines: r.lines.map(({ costKnown, ...l }) => l),
+        amount: r.refund, shipRefund: Math.min(r.shipRefund, r.refund), shipCost: r.shipCost,
+        accountId: finVal('finRetAccount'), note: str(finVal('finRetNote').trim(), 120), createdAtMs: Date.now()
+      };
+      await finSaveStockEntry(entry, finId('x'));
+      appState.fin.retOrder = '';
+      document.getElementById('finRetNote').value = '';
+      renderFinReturns();
+      showToast('انسجّل المرتجع ✓');
+    }
+    function finOpenReturn(orderId) {
+      openAdminTab('finance');
+      appState.fin.retOrder = orderId;
+      setFinView('returns');
+      document.getElementById('finReturnForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function renderFinReturns() {
+      const key = finMonthKey();
+      const x = finMonthExtras(key);
+      const s = monthStats(key);
+      const reasons = {};
+      finEntriesOfMonth(['return']).forEach((e) => { reasons[e.reason] = (reasons[e.reason] || 0) + 1; });
+      const top = Object.keys(reasons).sort((a, b) => reasons[b] - reasons[a])[0];
+      document.getElementById('finRetKpis').innerHTML = [
+        finKpi('المرتجعات', String(x.returns), { border: 'border-r-orange-500', text: 'text-orange-500' }, `<span class="font-num">${x.retPieces}</span> قطعة`),
+        finKpi('نسبة الرجعة', `${s.pieces ? ((x.retPieces / s.pieces) * 100).toFixed(1) : '0.0'}%`, { border: 'border-r-amber-500', text: 'text-amber-500' }, 'من القطع اللي انباعت'),
+        finKpi('رجّعت للزباين', x.refunds.toFixed(2), { border: 'border-r-rose-500', text: 'text-rose-500' }, x.retShip ? `+ <span class="font-num">${x.retShip.toFixed(2)}</span> توصيل` : 'د.أ'),
+        finKpi('أكثر سبب', top ? escapeHtml(top) : '—', { border: 'border-r-slate-500', text: 'text-slate-500 text-base' }, top ? `<span class="font-num">${reasons[top]}</span> مرة` : '')
+      ].join('');
+      const opts = finReturnableOrders().map((o) => [o.docId, `${o.orderNumber || o.docId} · ${o.customerName} · ${num(o.grandTotal).toFixed(2)} د.أ${finReturnState(o).back ? ' · فيه مرتجع' : ''}`]);
+      const sel = document.getElementById('finRetOrder');
+      const prev = sel.value;
+      finFillSelect(sel, [['', opts.length ? 'اختر الطلب اللي رجع' : 'ما في طلبات مسلّمة']].concat(opts), false);
+      if (!opts.some(([v]) => v === appState.fin.retOrder)) appState.fin.retOrder = '';
+      sel.value = appState.fin.retOrder;
+      if (prev !== sel.value || !document.querySelector('#finRetLines [data-ret-qty]') !== !appState.fin.retOrder) finRetRenderLines();
+      document.getElementById('finReturnsList').innerHTML = finEntriesOfMonth(['return']).map((e) => finRowHtml(
+        `<div class="font-black">↩️ ${escapeHtml(e.orderNumber || e.orderId)} · ${escapeHtml(e.reason)}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${e.lines.map((l) => `${escapeHtml(l.name)}${l.variant ? ' (' + escapeHtml(l.variant) + ')' : ''} × <span class="font-num">${l.qty}</span> ${l.restock ? '✅' : '💥'}`).join('، ')} · ${escapeHtml(finAccName(e.accountId))}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+        `<div class="text-left"><div class="font-num font-black text-rose-500">−${e.amount.toFixed(2)}</div>${e.shipCost ? `<div class="text-[10px] font-bold text-slate-400">+ توصيل <span class="font-num">${e.shipCost.toFixed(2)}</span></div>` : ''}</div>`, e.id)).join('') || finEmpty('ما في مرتجعات بهالفترة');
+    }
+
+    // ---- analysis: where the profit comes from ----
+    function finAnalysisRows(key) {
+      const by = appState.fin.anaBy;
+      const groups = {};
+      const prodOf = (id) => appState.products.find((p) => p.docId === id);
+      const keyOf = (o, i) => {
+        if (by === 'governorate') return [o.governorate || '—', o.governorate || '—'];
+        if (by === 'promo') return o.promoApplied ? ['promo', `بكود الخصم (${num(o.promoPercent)}%)`] : ['none', 'بدون كود خصم'];
+        if (by === 'category') { const p = prodOf(i.docId); const c = i.docId === 'student_bundle' ? 'باكج' : (p && p.category) || 'بدون قسم'; return [c, c]; }
+        return [i.docId, i.name];
+      };
+      const g = (k, label) => (groups[k] = groups[k] || { label, qty: 0, sales: 0, costedSales: 0, cost: 0, missing: 0, retQty: 0, orders: new Set() });
+      ordersInMonth(key).forEach((o) => {
+        if (o.status === 'ملغي') return;
+        const ratio = finOrderRatio(o);
+        (o.items || []).forEach((i, idx) => {
+          const [k, label] = keyOf(o, i);
+          const b = g(k, label);
+          const q = Math.max(0, num(i.qty)), sale = num(i.price) * q * ratio, c = finOrderUnitCost(o, idx);
+          b.qty += q; b.sales += sale; b.orders.add(o.docId);
+          if (c === null) b.missing += 1; else { b.cost += c * q; b.costedSales += sale; }
+        });
+      });
+      // returns of the period: the money paid back for the pieces leaves the sales, pieces back in stock leave the cost
+      appState.fin.entries.forEach((e) => {
+        if (e.kind !== 'return' || (key !== 'all' && e.date.slice(0, 7) !== key)) return;
+        const o = appState.orders.find((x) => x.docId === e.orderId) || { governorate: '—', promoApplied: false, items: [] };
+        e.lines.forEach((l) => {
+          const [k, label] = keyOf(o, l);
+          const b = g(k, label);
+          b.retQty += l.qty; b.qty -= l.qty;
+          b.sales -= l.qty * l.unitPrice; b.costedSales -= l.qty * l.unitPrice;
+          if (l.restock) b.cost -= l.qty * l.unitCost;
+        });
+      });
+      return Object.values(groups).map((b) => ({ ...b, orders: b.orders.size, profit: b.costedSales - b.cost }))
+        .sort((a, b) => b.profit - a.profit);
+    }
+    function renderFinAnalysis(key) {
+      document.getElementById('finAnaBy').value = appState.fin.anaBy;
+      const rows = appState.fin.anaRows = finAnalysisRows(key);
+      const totalProfit = rows.reduce((t, r) => t + r.profit, 0);
+      const cell = (label, value, cls) => `<div class="rounded-xl bg-white dark:bg-white/5 px-2.5 py-1.5"><div class="text-[10px] text-slate-400 font-bold">${label}</div><div class="font-num font-black ${cls || ''}" dir="ltr">${value}</div></div>`;
+      document.getElementById('finAnaTable').innerHTML = rows.map((r) => {
+        const share = totalProfit > 0 ? Math.max(0, (r.profit / totalProfit) * 100) : 0;
+        return `
+          <div class="rounded-2xl bg-slate-100 dark:bg-white/5 p-3 text-xs space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-black text-sm">${escapeHtml(r.label)}${r.missing ? ' <span class="text-[10px] text-rose-500">⚠️ فيه سطور بدون تكلفة</span>' : ''}</div>
+              <div class="font-black ${r.profit < 0 ? 'text-rose-500' : 'text-emerald-500'}"><span class="font-num">${share.toFixed(0)}</span>% من الربح</div>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${share.toFixed(1)}%"></div></div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              ${cell('قطع', String(r.qty))}${cell('طلبات', String(r.orders))}${cell('المبيعات', r.sales.toFixed(2), 'text-cyan-500')}
+              ${cell('التكلفة', r.cost.toFixed(2), 'text-amber-500')}${cell('الربح', r.profit.toFixed(2), r.profit < 0 ? 'text-rose-500' : 'text-emerald-500')}${cell('الهامش', (r.costedSales > 0 ? (r.profit / r.costedSales) * 100 : 0).toFixed(1) + '%')}
+            </div>
+            ${r.retQty ? `<div class="text-[10px] font-bold text-orange-500">↩️ رجع <span class="font-num">${r.retQty}</span> قطعة (مطروحة)</div>` : ''}
+          </div>`;
+      }).join('') || finEmpty('ما في مبيعات بهالفترة');
+      renderFinCashFlow(key);
+      renderFinBalanceSheet();
+    }
+    function renderFinCashFlow(key) {
+      const cfg = appState.fin.cfg;
+      const moves = finCashMoves();
+      const inPeriod = (d) => key === 'all' || d.slice(0, 7) === key;
+      const before = (d) => key !== 'all' && d.slice(0, 7) < key;
+      document.getElementById('finCashFlow').innerHTML = cfg.accounts.map((a) => {
+        const mine = moves.filter((m) => m.acc === a.id);
+        const open = round2(a.opening + mine.filter((m) => before(m.date)).reduce((t, m) => t + m.amount, 0));
+        const cats = {};
+        mine.filter((m) => inPeriod(m.date)).forEach((m) => { cats[m.cat] = (cats[m.cat] || 0) + m.amount; });
+        const ins = Object.keys(cats).filter((c) => cats[c] > 0), outs = Object.keys(cats).filter((c) => cats[c] < 0);
+        const sumIn = ins.reduce((t, c) => t + cats[c], 0), sumOut = outs.reduce((t, c) => t + cats[c], 0);
+        const row = (label, v, cls) => `<div class="flex justify-between gap-2 ${cls || ''}"><span>${escapeHtml(label)}</span><span class="font-num" dir="ltr">${v.toFixed(2)}</span></div>`;
+        return `
+          <div class="rounded-2xl bg-slate-100 dark:bg-white/5 p-3 text-xs font-bold space-y-1">
+            <div class="font-black text-sm pb-1">${escapeHtml(a.name)}</div>
+            ${row(key === 'all' ? 'الرصيد الافتتاحي' : 'بأول الفترة', open, 'text-slate-500')}
+            ${ins.map((c) => row('➕ ' + c, cats[c], 'text-emerald-600 dark:text-emerald-400')).join('')}
+            ${outs.map((c) => row('➖ ' + c, cats[c], 'text-rose-500')).join('')}
+            ${!ins.length && !outs.length ? '<div class="text-slate-400">ما في حركة بهالفترة</div>' : ''}
+            ${row('صافي الحركة', sumIn + sumOut, 'border-t border-slate-200 dark:border-white/10 pt-1')}
+            ${row('بآخر الفترة', open + sumIn + sumOut, 'font-black text-sm')}
+          </div>`;
+      }).join('');
+    }
+    function renderFinBalanceSheet() {
+      const cfg = appState.fin.cfg;
+      const bal = finBalances();
+      const debts = finSupplierDebts();
+      const cash = Object.values(bal).reduce((t, v) => t + v, 0);
+      let atCour = 0, owedCour = 0;
+      cfg.couriers.forEach((c) => { const n = finCourierOpen(c.id).net; if (n > 0) atCour += n; else owedCour -= n; });
+      const stock = finStockValue();
+      const supIn = Object.values(debts).filter((v) => v < 0).reduce((t, v) => t - v, 0);
+      const supOut = Object.values(debts).filter((v) => v > 0).reduce((t, v) => t + v, 0);
+      const assets = cash + atCour + stock.value + supIn, liab = supOut + owedCour, equity = assets - liab;
+      const opening = cfg.accounts.reduce((t, a) => t + a.opening, 0);
+      let capital = opening, drawings = 0;
+      appState.fin.entries.forEach((e) => {
+        if (e.kind === 'capital') capital += e.amount;
+        else if (e.kind === 'drawing') drawings += e.amount;
+        else if (e.kind === 'stockAdjust' && e.reason === 'personal') drawings -= e.amount;
+      });
+      const rest = equity - capital + drawings;
+      const row = (label, v, cls) => `<div class="flex justify-between gap-2 px-3.5 py-2 rounded-xl ${cls || 'bg-slate-100 dark:bg-white/5 font-bold'} text-xs"><span>${label}</span><span class="font-num whitespace-nowrap ${v < 0 ? 'text-rose-500' : ''}" dir="ltr">${v.toFixed(2)}</span></div>`;
+      const head = (t) => `<div class="pt-2 text-xs font-black text-slate-500 dark:text-slate-400">${t}</div>`;
+      document.getElementById('finBalanceSheet').innerHTML = [
+        head('🟢 اللي بتملكه'),
+        row('المصاري بكل الحسابات', cash), atCour ? row('مصاري عند المندوبين', atCour) : '',
+        row(`البضاعة بسعر التكلفة${stock.missing ? ` (<span class="font-num">${stock.missing}</span> منتج بدون تكلفة مش محسوب)` : ''}`, stock.value),
+        supIn ? row('دفعات زيادة عند الموردين', supIn) : '',
+        row('المجموع', assets, 'bg-emerald-500/10 font-black'),
+        head('🔴 اللي عليك'),
+        row('للموردين', supOut), owedCour ? row('للمندوبين', owedCour) : '',
+        row('المجموع', liab, 'bg-rose-500/10 font-black'),
+        head('⚖️ قيمة المتجر إلك ولشركائك'),
+        row('رأس المال (الأرصدة الافتتاحية + اللي حطيته)', capital), row('ناقص السحوبات (مصاري وبضاعة)', -drawings),
+        row('أرباح متراكمة وفروقات', rest),
+        row('صافي قيمة المتجر', equity, 'bg-brand/10 font-black text-sm'),
+        '<p class="text-[11px] font-bold text-slate-400">"أرباح متراكمة وفروقات" بتشمل الربح من يوم ما بلّشت، وقيمة البضاعة اللي كانت عندك قبل ما تستخدم المالية.</p>'
+      ].join('');
+    }
+
+    // ---- CSV (opens in Excel / Google Sheets) ----
+    async function finCsv(kind) {
+      const key = finMonthKey();
+      let head = [], rows = [];
+      if (kind === 'orders') {
+        head = ['رقم الطلب', 'التاريخ', 'الحالة', 'الزبون', 'الهاتف', 'المحافظة', 'المنتجات', 'المنتجات بعد الخصم', 'التوصيل', 'الإجمالي', 'كود الخصم', 'الربح', 'رجع (قطع)'];
+        rows = ordersInMonth(key).map((o) => {
+          const r = computeOrderProfit(o);
+          return [o.orderNumber, finMsISO(num(o.createdAtMs)), o.status, o.customerName, o.customerPhone, o.governorate,
+            (o.items || []).map((i) => `${i.name}${i.variant ? ' (' + i.variant + ')' : ''} ×${i.qty}`).join(' | '),
+            round2(r.sales), round2(num(o.shippingFee)), round2(num(o.grandTotal)), o.promoApplied ? num(o.promoPercent) + '%' : '',
+            r.complete ? round2(r.profit) : '', finReturnState(o).back || ''];
+        });
+      } else if (kind === 'moves') {
+        head = ['التاريخ', 'النوع', 'التفاصيل', 'الحساب', 'المبلغ', 'ملاحظة'];
+        rows = finEntriesOfMonth(FIN_KINDS).map((e) => [e.date, FIN_KIND_LABEL[e.kind],
+          e.kind === 'expense' ? e.type : e.kind === 'stockAdjust' ? FIN_STOCK_REASONS[e.reason] : e.kind === 'return' ? `${e.orderNumber} · ${e.reason}` : e.supplierId ? finSupName(e.supplierId) : e.courierId ? finCourierName(e.courierId) : e.kind === 'transfer' ? '→ ' + finAccName(e.toAccountId) : '',
+          e.accountId ? finAccName(e.accountId) : '', e.kind === 'purchase' ? e.total : e.kind === 'return' ? round2(e.amount + e.shipCost) : e.amount, e.note]);
+      } else if (kind === 'stock') {
+        head = ['المنتج', 'اللون', 'الكمية', 'تكلفة القطعة', 'القيمة بالتكلفة', 'القيمة بالبيع', 'انباع بآخر 30 يوم', 'بتكفي (يوم)', 'آخر بيع'];
+        finStockRows().forEach((r) => {
+          rows.push([r.p.name, '', r.qty, r.cost === null ? '' : r.cost, r.cost === null ? '' : r.costValue, r.saleValue, r.sold30, r.sold30 ? Math.floor(r.cover) : '', r.last ? finMsISO(r.last) : '']);
+          r.colors.forEach((c) => rows.push([r.p.name, c.name, c.qty, '', '', '', c.sold30, c.sold30 ? Math.floor(c.cover) : '', '']));
+        });
+      } else if (kind === 'income') {
+        renderFinIncome(key);
+        head = ['البند', 'المبلغ'];
+        rows = appState.fin.incomeRows || [];
+      } else if (kind === 'analysis') {
+        head = ['البند', 'قطع', 'طلبات', 'المبيعات', 'التكلفة', 'الربح', 'الهامش %', 'رجع (قطع)'];
+        rows = (appState.fin.anaRows || []).map((r) => [r.label, r.qty, r.orders, round2(r.sales), round2(r.cost), round2(r.profit), r.costedSales > 0 ? round2((r.profit / r.costedSales) * 100) : 0, r.retQty]);
+      } else return;
+      const cell = (v) => (typeof v === 'number' ? String(v) : csvSafe(v));
+      const text = '﻿' + [head].concat(rows).map((r) => r.map(cell).join(',')).join('\r\n');
+      await saveBackupFile(`wasleh-${kind}-${key}.csv`, text);
+      showToast(`نزل الملف (${rows.length} سطر) ✓`);
     }
 
     // ---- couriers ----
@@ -7369,11 +7830,13 @@
         ? 'بننحذف الفاتورة وبنطلّع قطعها من المخزون. سعر التكلفة بضل زي ما هو.'
         : e.kind === 'stockAdjust'
         ? 'بننحذف الحركة وبترجع الكميات بالمخزون زي ما كانت قبلها، وبتنشال من الربح.'
+        : e.kind === 'return'
+        ? `بننحذف المرتجع: القطع اللي رجعت للمخزون بتنطلع منه، والمبلغ (${(e.amount + e.shipCost).toFixed(2)} د.أ) برجع للحساب.`
         : `بننحذف هالـ${FIN_KIND_LABEL[e.kind]} (${(e.kind === 'purchase' ? e.paid : e.amount).toFixed(2)} د.أ) والأرصدة بتتحدّث.`;
       openConfirmModal('حذف الحركة', msg, async () => {
         try {
           if (e.kind === 'purchase') await finDeletePurchase(e);
-          else if (e.kind === 'stockAdjust') await finSaveStockEntry(e, e.id, true);
+          else if (e.kind === 'stockAdjust' || e.kind === 'return') await finSaveStockEntry(e, e.id, true);
           else if (finLive()) await deleteDoc(doc(finColRef(), id));
           else { appState.fin.entries = appState.fin.entries.filter((x) => x.id !== id); renderFinanceAndReports(); }
           showToast('انحذفت ✓');
@@ -7392,7 +7855,7 @@
     }
 
     function setFinView(v) {
-      if (!['summary', 'income', 'accounts', 'expenses', 'purchases', 'stock', 'couriers', 'debts', 'owners'].includes(v)) return;
+      if (!['summary', 'income', 'accounts', 'expenses', 'purchases', 'stock', 'returns', 'couriers', 'debts', 'owners', 'analysis'].includes(v)) return;
       appState.fin.view = v;
       renderAdminFinanceTab();
     }
@@ -7484,6 +7947,13 @@
       showToast('انسجّلت الحركة وتعدّل المخزون ✓');
     });
     finOnSubmit('finStkCountForm', async () => finCountCommit());
+    finOnSubmit('finReturnForm', () => finSaveReturn());
+    const finReturnForm = document.getElementById('finReturnForm');
+    finReturnForm.addEventListener('change', (e) => {
+      if (e.target.id === 'finRetOrder') { appState.fin.retOrder = e.target.value; finRetRenderLines(); return; }
+      finRetUpdate();
+    });
+    finReturnForm.addEventListener('input', (e) => { if (e.target.id === 'finRetRefund') e.target.dataset.touched = '1'; finRetUpdate(); });
     const finAdjForm = document.getElementById('finAdjForm');
     finAdjForm.addEventListener('change', (e) => { if (e.target.id === 'finAdjProduct') finAdjFillColors(); finAdjUpdate(); });
     finAdjForm.addEventListener('input', finAdjUpdate);
@@ -7531,6 +8001,7 @@
       if (el.dataset.change === 'fin-sales-account') save({ salesAccountId: el.value });
       else if (el.dataset.change === 'fin-stock-sort') { appState.fin.stockSort = el.value; renderFinStockTable(); }
       else if (el.dataset.change === 'fin-item') { appState.fin.item = el.value; renderFinItemCard(); }
+      else if (el.dataset.change === 'fin-ana-by') { appState.fin.anaBy = el.value; renderFinAnalysis(finMonthKey()); }
       else if (el.dataset.change === 'fin-cover-days') save({ coverDays: Math.min(90, Math.max(3, Math.floor(num(el.value, 14)))) });
       else if (el.dataset.change === 'fin-slow-days') save({ slowDays: Math.min(365, Math.max(7, Math.floor(num(el.value, 60)))) });
       else if (el.dataset.change === 'fin-order-courier') finAssignCourier(el.dataset.id, el.value).catch((err) => { console.error(err); showToast('ما زبط الحفظ'); });
@@ -7553,6 +8024,8 @@
       if (action === 'fin-del') { finRequestDelete(el.dataset.id); return; }
       if (action === 'fin-count-cancel') { finCountClose(); return; }
       if (action === 'fin-count-start') { finCountStart(); return; }
+      if (action === 'fin-return-open') { finOpenReturn(el.dataset.id); return; }
+      if (action === 'fin-csv') { finCsv(el.dataset.kind).catch((err) => { console.error(err); showToast('ما زبط التنزيل'); }); return; }
       if (finNotReady()) return;
       const cfg = appState.fin.cfg;
       const id = el.dataset.id;
