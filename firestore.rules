@@ -11,7 +11,10 @@ rules_version = '2';
 //    customers/{uid}           owner reads/updates own profile (limited fields);
 //                              also holds lastOrderAt/lastOrderId (order throttle)
 //    adminPrivate/{doc}        admin only (cost prices, customer edits)
-//    finance/{entry}           admin only (expenses, purchases, transfers, cash counts)
+//    finance/{entry}           admin only (expenses, purchases, transfers, cash counts);
+//                              nothing dated in a closed month (adminPrivate/finance.closedThrough)
+//                              can be added, changed or deleted
+//    finLog/{id}               admin change log: admin reads and adds, nobody edits or deletes
 //  Anything else: denied.
 //
 //  Keep ADMIN_EMAILS in index.html in sync with isAdmin() below.
@@ -76,7 +79,33 @@ service cloud.firestore {
 
       // ---------- finance entries (expenses, purchases, transfers...): admin only, never customers
       match /finance/{entryId} {
-        allow read, write: if validApp(appId) && isAdmin();
+        allow read: if validApp(appId) && isAdmin();
+        allow create: if validApp(appId) && isAdmin() && finOpenDate(appId, request.resource.data.date);
+        allow update: if validApp(appId) && isAdmin()
+          && finOpenDate(appId, resource.data.date) && finOpenDate(appId, request.resource.data.date);
+        allow delete: if validApp(appId) && isAdmin() && finOpenDate(appId, resource.data.date);
+      }
+
+      // A closed month (YYYY-MM in adminPrivate/finance.closedThrough, '' = none) is read-only.
+      // 'YYYY-MM-DD' > 'YYYY-MM-32' only for a date in a later month.
+      function finOpenDate(appId, d) {
+        let cfgPath = /databases/$(database)/documents/artifacts/$(appId)/public/data/adminPrivate/finance;
+        let lock = exists(cfgPath) ? get(cfgPath).data.get('closedThrough', '') : '';
+        return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && (lock == '' || d > lock + '-32');
+      }
+
+      // ---------- change log: append only (who did what, when), admin only
+      match /finLog/{logId} {
+        allow read: if validApp(appId) && isAdmin();
+        allow create: if validApp(appId) && isAdmin()
+          && request.resource.data.keys().hasOnly(['atMs', 'by', 'action', 'detail'])
+          && request.resource.data.by == request.auth.token.email.lower()
+          && request.resource.data.atMs is int
+          && request.resource.data.atMs > request.time.toMillis() - 300000
+          && request.resource.data.atMs < request.time.toMillis() + 300000
+          && request.resource.data.action is string && request.resource.data.action.size() <= 60
+          && request.resource.data.detail is string && request.resource.data.detail.size() <= 500;
       }
 
       // ---------- products

@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-RRmeZtuNOUg4rUHrv8Zu6Vjr4IUz/jlUTjalI+n7/F4=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-b6/qew4ijHKiKnByHPAuDCzJX/CBMupZYFDcpSzlDoM=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1140,6 +1140,7 @@
               <button type="button" data-action="fin-view" data-view="debts" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📒 الذمم</button>
               <button type="button" data-action="fin-view" data-view="owners" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">👤 رأس المال والشركاء</button>
               <button type="button" data-action="fin-view" data-view="analysis" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📈 تحليل وتصدير</button>
+              <button type="button" data-action="fin-view" data-view="security" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🔒 الإقفال والسجل</button>
             </div>
             <select id="finMonthSelect" aria-label="اختر الشهر" class="px-4 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-black focus:outline-none focus:border-brand cursor-pointer"></select>
           </div>
@@ -1497,6 +1498,57 @@
                 <button type="button" data-action="fin-csv" data-kind="stock" class="px-4 py-3 rounded-xl glass-card font-black text-xs cursor-pointer">🗃️ المخزون (هلأ)</button>
                 <button type="button" data-action="fin-csv" data-kind="income" class="px-4 py-3 rounded-xl glass-card font-black text-xs cursor-pointer">📑 قائمة الدخل</button>
               </div>
+            </div>
+          </div>
+
+          <!-- protection: month close, sales tax, backup, change log -->
+          <div id="finPanel-security" class="fin-panel hidden space-y-6">
+            <div class="grid lg:grid-cols-2 gap-6">
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                  <h3 class="text-lg font-black">إقفال الشهر 🔒</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">لما تخلص حسابات شهر، اقفله: ما بصير حدا يضيف أو يعدّل أو يحذف أي حركة مالية بتاريخه، ولا يغيّر حالة طلباته أو يحذفها. الأرقام بتنحفظ يوم الإقفال، وإذا تغيّرت بعدين بتشوف تنبيه.</p>
+                </div>
+                <div id="finLockState" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm font-black"></div>
+                <div class="flex flex-wrap gap-2">
+                  <select id="finCloseMonth" aria-label="الشهر اللي بدك تقفل لحده" class="flex-1 min-w-[10rem] px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <button type="button" data-action="fin-close-month" class="px-4 py-2.5 rounded-xl brand-gradient-bg text-white font-black text-xs cursor-pointer">🔒 اقفل لحد هالشهر</button>
+                  <button type="button" data-action="fin-open-month" class="px-4 py-2.5 rounded-xl glass-card font-black text-xs cursor-pointer">🔓 افتح آخر شهر مقفول</button>
+                </div>
+                <div id="finClosings" class="space-y-2"></div>
+              </div>
+
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                  <h3 class="text-lg font-black">ضريبة المبيعات 🧾</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">إذا متجرك مسجّل بالضريبة: أسعارك بالموقع بتنحسب <b>شاملة</b> الضريبة، والموقع بطلّع منها حصة الضريبة وبنزّلها من صافي الربح. دفعة الضريبة للدولة مش مصروف، بتسكّر اللي عليك.</p>
+                </div>
+                <label class="flex items-center gap-2 text-sm font-black cursor-pointer"><input id="finTaxOn" data-change="fin-tax-on" type="checkbox" class="w-5 h-5 accent-brand" /> شغّل حساب ضريبة المبيعات</label>
+                <label class="flex items-center gap-2 text-xs font-bold">النسبة
+                  <input id="finTaxRate" data-change="fin-tax-rate" type="number" min="0" max="50" step="0.5" aria-label="نسبة الضريبة" class="font-num w-20 text-center px-2 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand" /> %</label>
+                <div id="finTaxSummary" class="space-y-2"></div>
+                <form id="finTaxPayForm" class="grid grid-cols-2 gap-2">
+                  <input id="finTaxAmount" type="number" min="0.01" step="0.01" required placeholder="دفعت للضريبة (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <select id="finTaxAccount" required aria-label="من أي حساب" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finTaxDate" type="date" required aria-label="التاريخ" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="finTaxNote" maxlength="120" placeholder="ملاحظة (مثلاً: إقرار شهرين)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <button type="submit" class="col-span-2 px-5 py-2.5 rounded-xl glass-card font-black text-sm cursor-pointer">تسجيل دفعة ضريبة</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+                <div>
+                  <h3 class="text-lg font-black">سجل التغييرات 📜</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مين عمل شو وإيمتى: الحركات المالية، الإعدادات، حالات الطلبات، الحذف، والإقفال. السجل ما بنعدّل ولا بنحذف، ولا حتى من الأدمن.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <input id="finLogSearch" type="search" maxlength="60" placeholder="🔍 دوّر بالسجل" aria-label="بحث بالسجل" class="px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <button type="button" data-action="fin-backup" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs cursor-pointer">⬇️ نسخة احتياطية كاملة</button>
+                </div>
+              </div>
+              <div id="finLogList" class="space-y-2"></div>
             </div>
           </div>
 
@@ -2396,14 +2448,14 @@
   <script type="module">
     // Real Firebase SDK v10.12.2 Integration (Connected to wasleh-37af8)
     let initializeApp, getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut;
-    let getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch;
+    let getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit;
     const FIREBASE_SDK_BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
     async function loadFirebaseSdk() {
       const base = FIREBASE_SDK_BASE;
       const [a, au, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
       ({ initializeApp } = a);
       ({ getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } = au);
-      ({ getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch } = fs);
+      ({ getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit } = fs);
     }
 
     // ---- Firebase App Check (reCAPTCHA). Proves requests come from YOUR site, not a script.
@@ -5538,6 +5590,7 @@
         renderAdminOrdersTab();
         return;
       }
+      if (finOrderLocked(ord)) { renderAdminOrdersTab(); return; }
 
       const cancelling = newStatus === 'ملغي' && oldStatus !== 'ملغي' && !ord.stockRestored;
       const reviving = oldStatus === 'ملغي' && newStatus !== 'ملغي' && ord.stockRestored;
@@ -5588,6 +5641,7 @@
         if (sign === 1 && pieces > 0) showToast(`تم إلغاء الطلب ورجّعنا ${pieces} قطعة للمخزون ↩️`);
         else if (sign === -1 && pieces > 0) showToast(`تم تحديث الحالة إلى: ${newStatus} وانخصمت ${pieces} قطعة من المخزون مرة ثانية`);
         else showToast(`تم تحديث حالة الطلب إلى: ${newStatus} ✓`);
+        finLog('تغيير حالة طلب', `${ord.orderNumber}: ${oldStatus} ← ${newStatus}`);
       } catch (err) {
         console.error('Status change error:', err);
         showToast('صار خطأ أثناء تحديث الطلب، جرّب مرة ثانية');
@@ -5764,6 +5818,7 @@
       if (!(v.shipping <= 100)) { showToast('التوصيل لازم يكون بين 0 و 100'); return; }
       if (v.type === 'percent' && v.value > 100) { showToast('نسبة الخصم ما بتزيد عن 100%'); return; }
       const ord = v.ord;
+      if (finOrderLocked(ord)) return;
       const update = {
         adminPricing: {
           itemPrices: v.prices.map(r2),
@@ -5788,6 +5843,7 @@
           renderAllAdminUI();
         }
         closeOrderPriceEditor();
+        finLog('تعديل سعر طلب', `${ord.orderNumber}: ${num(ord.originalTotals ? ord.originalTotals.grandTotal : ord.grandTotal).toFixed(2)} ← ${v.grandTotal.toFixed(2)} د.أ`);
         showToast(`تم حفظ السعر الجديد: ${v.grandTotal.toFixed(2)} د.أ ✓`);
       } catch (err) {
         console.error('Order price edit error:', err);
@@ -5806,7 +5862,7 @@
 
     function requestDeleteOrder(docId) {
       const ord = appState.orders.find((o) => o.docId === docId);
-      if (!ord) return;
+      if (!ord || finOrderLocked(ord)) return;
       openConfirmModal(
         'حذف الطلب نهائياً',
         `هل أنت متأكد من حذف الطلب #${ord.orderNumber}؟`,
@@ -5818,6 +5874,7 @@
             appState.orders = appState.orders.filter((o) => o.docId !== docId);
             renderAdminOrdersTab();
           }
+          finLog('حذف طلب', `${ord.orderNumber} · ${ord.customerName} · ${num(ord.grandTotal).toFixed(2)} د.أ · ${ord.status}`);
           showToast('تم حذف الطلب 🗑️');
         }
       );
@@ -6111,8 +6168,11 @@
       const all = ordersInMonth(key);
       const valid = all.filter((o) => o.status !== 'ملغي');
       const s = { key, count: valid.length, cancelled: all.length - valid.length, products: 0, shipping: 0, grand: 0, profit: 0, costedSales: 0, missing: 0, pieces: 0 };
+      const tax = appState.fin && appState.fin.cfg ? appState.fin.cfg.tax : { on: false };
+      let taxBase = 0;
       valid.forEach((o) => {
         const r = computeOrderProfit(o);
+        if (tax.on && num(o.createdAtMs) >= tax.fromMs) taxBase += r.sales + Number(o.shippingFee || 0);
         s.products += r.sales;
         s.shipping += Number(o.shippingFee || 0);
         s.grand += Number(o.grandTotal || 0);
@@ -6131,7 +6191,10 @@
       s.stockLoss = x.stockLoss;
       s.stockMarketing = x.stockMarketing;
       s.refunds = x.refunds;
-      s.net = s.profit + s.shipping - x.expenses - s.courierPay + x.adjust - x.stockLoss - x.stockMarketing - x.refunds + x.costBack - x.retShip;
+      // sales tax (when on): the prices include it, so its share is base × rate / (100 + rate); refunds give it back
+      if (tax.on) (appState.fin.entries || []).forEach((e) => { if (e.kind === 'return' && e.createdAtMs >= tax.fromMs && (key === 'all' || e.date.slice(0, 7) === key)) taxBase -= e.amount; });
+      s.tax = tax.on ? Math.max(0, taxBase) * tax.rate / (100 + tax.rate) : 0;
+      s.net = -s.tax + s.profit + s.shipping - x.expenses - s.courierPay + x.adjust - x.stockLoss - x.stockMarketing - x.refunds + x.costBack - x.retShip;
       return s;
     }
 
@@ -6410,7 +6473,7 @@
     //           for the return trip), accountId}   restock lines go back into stock in the same write
     // Sales come from the orders: delivered orders count into the sales account (from the day finance started).
     // Buying stock is not an expense: it becomes cost when the pieces sell (the product's cost price).
-    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing', 'stockAdjust', 'return'];
+    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing', 'stockAdjust', 'return', 'taxPay'];
     const FIN_DEFAULT_TYPES = ['تغليف', 'إعلانات', 'اشتراكات', 'مواصلات', 'توصيل', 'إيجار', 'رواتب', 'رسوم كليك/بنك', 'غيره'];
     const FIN_INPUT = 'px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand';
     let finCfgUnsub = null, finEntriesUnsub = null, finCfgLoaded = false, finEntriesLoaded = false, finRecurringBusy = false;
@@ -6445,6 +6508,17 @@
           if (x.govPay && typeof x.govPay === 'object') GOVERNORATES.forEach((g) => { if (x.govPay[g] !== undefined && x.govPay[g] !== '' && Number.isFinite(Number(x.govPay[g]))) govPay[g] = round2(x.govPay[g]); });
           return { id: str(x.id, 40), name: str(x.name, 40) || 'مندوب', phone: str(x.phone, 20), pay: round2(x.pay), govPay };
         }),
+        closedThrough: /^\d{4}-\d{2}$/.test(str(c.closedThrough, 7)) ? str(c.closedThrough, 7) : '',
+        closings: (() => {
+          const out = {};
+          const src = c.closings && typeof c.closings === 'object' ? c.closings : {};
+          Object.keys(src).filter((k) => /^\d{4}-\d{2}$/.test(k)).slice(0, 240).forEach((k) => {
+            const x = src[k] && typeof src[k] === 'object' ? src[k] : {};
+            out[k] = { net: round2(x.net), sales: round2(x.sales), profit: round2(x.profit), expenses: round2(x.expenses), closedAtMs: num(x.closedAtMs), by: str(x.by, 120) };
+          });
+          return out;
+        })(),
+        tax: { on: Boolean(c.tax && c.tax.on === true), rate: Math.min(50, Math.max(0, round2(num(c.tax && c.tax.rate, 16)))), fromMs: num(c.tax && c.tax.fromMs) },
         slowDays: Math.min(365, Math.max(7, Math.floor(num(c.slowDays, 60)))),
         coverDays: Math.min(90, Math.max(3, Math.floor(num(c.coverDays, 14)))),
         partners: list(c.partners, 20).filter((x) => x && x.id).map((x) => ({ id: str(x.id, 40), name: str(x.name, 40) || 'شريك', share: Math.min(100, Math.max(0, round2(x.share))) })),
@@ -6506,7 +6580,7 @@
       }
       return out;
     }
-    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], assign: {}, view: 'summary', month: null, stockQ: '', stockSort: 'value', item: '', anaBy: 'product', retOrder: '' };
+    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], assign: {}, view: 'summary', month: null, stockQ: '', stockSort: 'value', item: '', anaBy: 'product', retOrder: '', logs: [], logQ: '' };
     function sanitizeAssign(raw) {
       const out = {};
       if (raw && typeof raw === 'object') Object.keys(raw).slice(0, 5000).forEach((k) => {
@@ -6517,6 +6591,7 @@
     }
     function finAssignRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'orderCouriers'); }
     let finAssignUnsub = null;
+    let finLogUnsub = null;
 
     function finCfgRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'finance'); }
     function finColRef() { return collection(db, 'artifacts', appId, 'public', 'data', 'finance'); }
@@ -6538,6 +6613,10 @@
         appState.fin.assign = sanitizeAssign(snap.exists() ? snap.data().orders : {});
         if (appState.adminUnlocked) renderFinanceAndReports();
       }, (e) => console.error('Order couriers listener error:', e));
+      finLogUnsub = onSnapshot(query(finLogCol(), orderBy('atMs', 'desc'), limit(300)), (snap) => {
+        appState.fin.logs = snap.docs.map((d) => sanitizeLog(d.data()));
+        if (appState.adminUnlocked) renderFinLog();
+      }, (e) => console.error('Change log listener error:', e));
       finEntriesUnsub = onSnapshot(finColRef(), (snap) => {
         appState.fin.entries = snap.docs.map((d) => sanitizeFinEntry(d.data(), d.id)).filter(Boolean);
         finEntriesLoaded = true;
@@ -6549,9 +6628,10 @@
       if (finCfgUnsub) { finCfgUnsub(); finCfgUnsub = null; }
       if (finEntriesUnsub) { finEntriesUnsub(); finEntriesUnsub = null; }
       if (finAssignUnsub) { finAssignUnsub(); finAssignUnsub = null; }
+      if (finLogUnsub) { finLogUnsub(); finLogUnsub = null; }
       finCfgLoaded = false;
       finEntriesLoaded = false;
-      if (appState.firebaseReady) appState.fin = { ...appState.fin, cfg: sanitizeFinCfg({}), entries: [], assign: {} };
+      if (appState.firebaseReady) appState.fin = { ...appState.fin, cfg: sanitizeFinCfg({}), entries: [], assign: {}, logs: [] };
     }
     function renderFinanceAndReports() {
       renderAdminFinanceTab();
@@ -6566,16 +6646,56 @@
       showToast('لحظة، بيانات المالية لسا بتحمّل');
       return true;
     }
+    // ---- closed months: nothing dated in them can change (firestore.rules checks it too) ----
+    function finLockedDate(d) { const c = appState.fin.cfg.closedThrough; return Boolean(c) && String(d).slice(0, 7) <= c; }
+    function finCheckOpen(d) {
+      if (!finLockedDate(d)) return;
+      const e = new Error('month closed'); e.finLocked = String(d).slice(0, 7); throw e;
+    }
+    function finLockMsg(month) { return `🔒 شهر ${monthLabel(month)} مقفول. افتحه من "🔒 الإقفال والسجل" إذا لازم تعدّل`; }
+    function finErr(err) {
+      if (!(err && err.finLocked)) console.error(err);
+      showToast(err && err.finLocked ? finLockMsg(err.finLocked) : 'ما زبط الحفظ، جرّب مرة ثانية');
+    }
+    // an order belongs to the month it was placed in
+    function finOrderLocked(ord) {
+      const m = finMsISO(num(ord.createdAtMs));
+      if (!finLockedDate(m)) return false;
+      showToast(finLockMsg(m.slice(0, 7)));
+      return true;
+    }
+
+    // ---- change log (finLog): append only ----
+    const FIN_CFG_LABELS = { accounts: 'الحسابات', salesAccountId: 'حساب المبيعات', expenseTypes: 'أنواع المصاريف', suppliers: 'الموردين', couriers: 'المندوبين', partners: 'الشركاء', recurring: 'المصاريف المتكررة', slowDays: 'أيام البضاعة الراكدة', coverDays: 'أيام تنبيه المخزون', tax: 'ضريبة المبيعات' };
+    function finLogCol() { return collection(db, 'artifacts', appId, 'public', 'data', 'finLog'); }
+    function sanitizeLog(l) { l = l && typeof l === 'object' ? l : {}; return { atMs: num(l.atMs), by: str(l.by, 120), action: str(l.action, 60), detail: str(l.detail, 500) }; }
+    function finLog(action, detail) {
+      const live = finLive();
+      const rec = { atMs: Date.now(), by: live ? String(appState.currentUser.email || '').toLowerCase() : 'المعاينة', action: str(action, 60), detail: str(detail, 500) };
+      if (live) { addDoc(finLogCol(), rec).catch((e) => console.error('Change log error:', e)); return; }
+      appState.fin.logs = [rec].concat(appState.fin.logs || []).slice(0, 300);
+      if (document.getElementById('finLogList')) renderFinLog();
+    }
+    function finEntryText(e) {
+      const extra = e.kind === 'expense' ? e.type : e.kind === 'stockAdjust' ? FIN_STOCK_REASONS[e.reason] : e.kind === 'return' ? e.orderNumber : e.supplierId ? finSupName(e.supplierId) : e.courierId ? finCourierName(e.courierId) : e.kind === 'capital' || e.kind === 'drawing' ? finPartnerName(e.partnerId) : '';
+      const amt = e.kind === 'purchase' ? e.total : e.kind === 'return' ? e.amount + (e.shipCost || 0) : e.amount;
+      return `${e.date} · ${round2(amt).toFixed(2)} د.أ${extra ? ' · ' + extra : ''}${e.accountId ? ' · ' + finAccName(e.accountId) : ''}${e.note ? ' · ' + e.note : ''}`;
+    }
+
     async function finSaveCfg(patch) {
       const next = sanitizeFinCfg({ ...appState.fin.cfg, ...patch });
+      const changed = Object.keys(FIN_CFG_LABELS).filter((k) => k in patch && JSON.stringify(next[k]) !== JSON.stringify(appState.fin.cfg[k]));
       if (finLive()) await setDoc(finCfgRef(), next);
       else { appState.fin.cfg = next; renderFinanceAndReports(); }
+      if (changed.length) finLog('تعديل إعدادات المالية', changed.map((k) => FIN_CFG_LABELS[k]).join('، '));
     }
     async function finAddEntry(entry, id) {
       id = id || finId('f');
+      finCheckOpen(entry.date);
       const e = { ...entry, createdAtMs: Date.now() };
       if (finLive()) await setDoc(doc(finColRef(), id), e);
       else { appState.fin.entries = appState.fin.entries.filter((x) => x.id !== id).concat(sanitizeFinEntry(e, id)); renderFinanceAndReports(); }
+      finLog(`إضافة ${FIN_KIND_LABEL[entry.kind]}${entry.recurringId ? ' (متكرر)' : ''}`, finEntryText(sanitizeFinEntry(e, id)));
     }
 
     // Monthly recurring expenses: each month (from the day set) gets its expense once.
@@ -6592,12 +6712,12 @@
         let last = r.lastMonth;
         for (let n = 0; m <= curM && n < 36; m = shiftMonth(m, 1), n++) {
           if (m === curM && r.day > day) break;
-          todo.push([`rec_${r.id}_${m}`, { kind: 'expense', date: `${m}-${String(r.day).padStart(2, '0')}`, amount: r.amount, accountId: r.accountId, type: r.type, note: r.note, recurringId: r.id }]);
+          if (!finLockedDate(m + '-01')) todo.push([`rec_${r.id}_${m}`, { kind: 'expense', date: `${m}-${String(r.day).padStart(2, '0')}`, amount: r.amount, accountId: r.accountId, type: r.type, note: r.note, recurringId: r.id }]);
           last = m;
         }
         return last === r.lastMonth ? r : { ...r, lastMonth: last };
       });
-      if (!todo.length) return;
+      if (!todo.length && updated.every((r, i) => r === appState.fin.cfg.recurring[i])) return;
       finRecurringBusy = true;
       Promise.all(todo.map(([id, e]) => finAddEntry(e, id)))
         .then(() => finSaveCfg({ recurring: updated }))
@@ -6645,6 +6765,7 @@
         else if (e.kind === 'courierSettle') add(d, e.accountId, e.amount, 'استلام من المندوبين');
         else if (e.kind === 'capital') add(d, e.accountId, e.amount, 'رأس مال');
         else if (e.kind === 'drawing') add(d, e.accountId, -e.amount, 'سحوبات شخصية');
+        else if (e.kind === 'taxPay') add(d, e.accountId, -e.amount, 'ضريبة المبيعات');
         else if (e.kind === 'return') { add(d, e.accountId, -e.amount, 'مرتجعات للزباين'); add(d, e.accountId, -e.shipCost, 'توصيل المرتجعات'); }
         else if (e.kind === 'transfer') { add(d, e.accountId, -e.amount, 'تحويل لحساب ثاني'); add(d, e.toAccountId, e.amount, 'تحويل من حساب ثاني'); }
       });
@@ -6679,13 +6800,14 @@
     // expenses, cash-count differences and purchases of a month ('all' = every month)
     function finMonthExtras(key) {
       const fin = appState.fin || { entries: [] };
-      const r = { expenses: 0, byType: {}, adjust: 0, purchases: 0, purchasesPaid: 0, supplierPays: 0, stockLoss: 0, stockMarketing: 0, stockDrawn: 0, refunds: 0, shipRefunds: 0, costBack: 0, lostCost: 0, retShip: 0, retPieces: 0, returns: 0 };
+      const r = { expenses: 0, byType: {}, adjust: 0, purchases: 0, purchasesPaid: 0, supplierPays: 0, stockLoss: 0, stockMarketing: 0, stockDrawn: 0, refunds: 0, shipRefunds: 0, costBack: 0, lostCost: 0, retShip: 0, retPieces: 0, returns: 0, taxPaid: 0 };
       fin.entries.forEach((e) => {
         if (key !== 'all' && e.date.slice(0, 7) !== key) return;
         if (e.kind === 'expense') { r.expenses += e.amount; r.byType[e.type || 'غيره'] = (r.byType[e.type || 'غيره'] || 0) + e.amount; }
         else if (e.kind === 'adjust') r.adjust += e.amount;
         else if (e.kind === 'purchase') { r.purchases += e.total; r.purchasesPaid += e.paid; }
         else if (e.kind === 'supplierPay') r.supplierPays += e.amount;
+        else if (e.kind === 'taxPay') r.taxPaid += e.amount;
         else if (e.kind === 'return') {
           r.returns += 1;
           r.refunds += e.amount;
@@ -6703,7 +6825,7 @@
     }
 
     // ---- rendering ----
-    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد', courierSettle: 'استلام من مندوب', capital: 'رأس مال', drawing: 'سحب شخصي', stockAdjust: 'حركة مخزون', return: 'مرتجع' };
+    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد', courierSettle: 'استلام من مندوب', capital: 'رأس مال', drawing: 'سحب شخصي', stockAdjust: 'حركة مخزون', return: 'مرتجع', taxPay: 'دفعة ضريبة' };
     function finMonthKey() { return appState.fin.month || currentMonthKey(); }
     function finEntriesOfMonth(kinds) {
       const k = finMonthKey();
@@ -6741,7 +6863,7 @@
       const months = listMonths();
       if (!appState.fin.month || (appState.fin.month !== 'all' && !months.includes(appState.fin.month))) appState.fin.month = months[0];
       finFillSelect(document.getElementById('finMonthSelect'),
-        months.map((k, i) => [k, monthLabel(k) + (i === 0 ? ' — الشهر الحالي' : '')]).concat([['all', 'كل الشهور']]), false);
+        months.map((k, i) => [k, monthLabel(k) + (i === 0 ? ' — الشهر الحالي' : '') + (finLockedDate(k + '-01') ? ' 🔒' : '')]).concat([['all', 'كل الشهور']]), false);
       document.getElementById('finMonthSelect').value = appState.fin.month;
 
       // shared selects
@@ -6753,7 +6875,7 @@
       document.querySelectorAll('.fin-partner-select').forEach((s) => finFillSelect(s, [['', 'المالك']].concat(cfg.partners.map((x) => [x.id, x.name])), true));
       finFillSelect(document.getElementById('finSalesAccount'), accOpts, false);
       document.getElementById('finSalesAccount').value = cfg.salesAccountId;
-      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate', 'finOwnDate', 'finAdjDate', 'finRetDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
+      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate', 'finOwnDate', 'finAdjDate', 'finRetDate', 'finTaxDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
       if (!document.querySelector('#finPurLines .fin-line')) finAddPurchaseLine();
       else document.querySelectorAll('#finPurLines [data-fin-line="docId"]').forEach((s) => finFillProductSelect(s));
 
@@ -6775,6 +6897,7 @@
       renderFinStock();
       renderFinReturns();
       renderFinAnalysis(key);
+      renderFinSecurity();
       renderFinCouriers();
       renderFinDebts(debts);
       renderFinOwners(key);
@@ -6850,6 +6973,7 @@
       if (s.courierPay > 0.004) parts.push(line('أجرة المندوبين', -s.courierPay));
       if (x.stockMarketing > 0.004) parts.push(line('بضاعة للتسويق (هدايا وعيّنات، بسعر التكلفة)', -x.stockMarketing));
       if (Math.abs(x.stockLoss) > 0.004) parts.push(line(x.stockLoss > 0 ? 'خسائر المخزون (تالف، ضايع، فروقات جرد)' : 'زيادة بالمخزون (جرد أو قطع لقيتها)', -x.stockLoss));
+      if (s.tax > 0.004) parts.push(line(`ضريبة المبيعات (${appState.fin.cfg.tax.rate}%) من ضمن الأسعار`, -s.tax));
       parts.push(line('المصاريف', -x.expenses));
       Object.keys(x.byType).sort().forEach((t) => parts.push(line(t, -x.byType[t], { indent: true })));
       if (Math.abs(x.adjust) > 0.004) parts.push(line('فروقات جرد الصندوق', x.adjust));
@@ -6876,7 +7000,7 @@
 
       const sales = finSalesOrders().filter((o) => { const k = monthKeyOf(o.deliveredAtMs || o.createdAtMs); return finMonthKey() === 'all' || k === finMonthKey(); });
       const salesSum = sales.reduce((a, o) => a + num(o.grandTotal), 0);
-      const moves = finEntriesOfMonth(['transfer', 'adjust', 'expense', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing', 'return']).map((e) => {
+      const moves = finEntriesOfMonth(['transfer', 'adjust', 'expense', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing', 'return', 'taxPay']).map((e) => {
         const amt = e.kind === 'purchase' ? e.paid : e.kind === 'return' ? e.amount + e.shipCost : e.amount;
         const where = e.kind === 'transfer' ? `${escapeHtml(finAccName(e.accountId))} ← ${escapeHtml(finAccName(e.toAccountId))}` : escapeHtml(finAccName(e.accountId));
         const sign = e.kind === 'adjust' ? (e.amount >= 0 ? '+' : '') : e.kind === 'transfer' ? '' : ['courierSettle', 'capital'].includes(e.kind) ? '+' : '−';
@@ -7116,6 +7240,7 @@
     }
     // save a stock entry and move the stock with it in one write; undo = delete it and move the stock back
     async function finSaveStockEntry(entry, id, undo) {
+      finCheckOpen(entry.date);
       const sign = undo ? -1 : 1;
       const by = {};
       (entry.kind === 'return' ? entry.lines.filter((l) => l.restock) : entry.lines)
@@ -7139,6 +7264,7 @@
         if (entry.kind === 'return') renderAdminOrdersTab();
         renderBuyerProducts();
       }
+      finLog(`${undo ? 'حذف' : 'إضافة'} ${FIN_KIND_LABEL[entry.kind]}`, finEntryText(sanitizeFinEntry(entry, id)));
     }
 
     // ---- stock count ----
@@ -7207,7 +7333,7 @@
           await finSaveStockEntry({ kind: 'stockAdjust', reason: 'count', date: todayISO(), partnerId: '', lines, amount, accountId: '', note: `جرد ${rows.length} صنف`, createdAtMs: Date.now() }, finId('k'));
           finCountClose();
           showToast('انعتمد الجرد ✓');
-        } catch (err) { console.error(err); showToast('ما زبط الحفظ'); }
+        } catch (err) { finErr(err); }
       });
     }
 
@@ -7559,6 +7685,97 @@
       showToast(`نزل الملف (${rows.length} سطر) ✓`);
     }
 
+    // ---- protection: month close, sales tax, change log, full backup ----
+    function finAmmanTime(ms) { return new Date(ms).toLocaleString('ar-JO-u-nu-latn', { timeZone: 'Asia/Amman', dateStyle: 'medium', timeStyle: 'short' }); }
+    function renderFinSecurity() {
+      const cfg = appState.fin.cfg;
+      const cur = currentMonthKey();
+      document.getElementById('finLockState').innerHTML = cfg.closedThrough
+        ? `🔒 مقفول لحد آخر ${escapeHtml(monthLabel(cfg.closedThrough))}`
+        : '🔓 ما في ولا شهر مقفول';
+      // only finished months after the last closed one can be closed
+      const months = listMonths().filter((k) => k < cur && (!cfg.closedThrough || k > cfg.closedThrough));
+      finFillSelect(document.getElementById('finCloseMonth'), months.length ? months.map((k) => [k, monthLabel(k)]) : [['', 'ما في شهر خلص لسا']], true);
+      const closed = Object.keys(cfg.closings).filter((k) => !cfg.closedThrough || k <= cfg.closedThrough).sort().reverse();
+      document.getElementById('finClosings').innerHTML = closed.map((k) => {
+        const c = cfg.closings[k];
+        const now = round2(monthStats(k).net);
+        const moved = Math.abs(now - c.net) > 0.009;
+        return finRowHtml(
+          `<div class="font-black">🔒 ${escapeHtml(monthLabel(k))}</div><div class="text-slate-400 font-bold">انقفل ${c.closedAtMs ? escapeHtml(finAmmanTime(c.closedAtMs)) : ''}${c.by ? ' · ' + escapeHtml(c.by) : ''} · مبيعات <span class="font-num">${c.sales.toFixed(2)}</span></div>${moved ? `<div class="text-amber-500 font-black">⚠️ صافي الربح تغيّر بعد الإقفال: <span class="font-num" dir="ltr">${c.net.toFixed(2)}</span> ← <span class="font-num" dir="ltr">${now.toFixed(2)}</span></div>` : ''}`,
+          `<span class="font-num font-black ${c.net < 0 ? 'text-rose-500' : 'text-emerald-500'}" dir="ltr">${c.net.toFixed(2)}</span>`);
+      }).join('') || finEmpty('لسا ما قفلت ولا شهر');
+      // sales tax
+      const on = document.getElementById('finTaxOn'); on.checked = cfg.tax.on;
+      const rate = document.getElementById('finTaxRate'); if (document.activeElement !== rate) rate.value = cfg.tax.rate;
+      document.getElementById('finTaxPayForm').classList.toggle('hidden', !cfg.tax.on && !appState.fin.entries.some((e) => e.kind === 'taxPay'));
+      const key = finMonthKey();
+      const monthTax = monthStats(key).tax;
+      const allTax = monthStats('all').tax;
+      const paid = appState.fin.entries.filter((e) => e.kind === 'taxPay').reduce((t, e) => t + e.amount, 0);
+      document.getElementById('finTaxSummary').innerHTML = cfg.tax.on ? [
+        finRowHtml(`<div class="font-black">ضريبة ${escapeHtml(monthLabel(key))}</div><div class="text-slate-400 font-bold">من المبيعات والتوصيل بعد المرتجعات، من يوم ما شغّلتها (${escapeHtml(finAmmanTime(cfg.tax.fromMs))})</div>`, `<span class="font-num font-black">${monthTax.toFixed(2)}</span>`),
+        finRowHtml('<div class="font-black">عليك للضريبة لحد اليوم</div><div class="text-slate-400 font-bold">كل الضريبة ناقص اللي دفعته</div>', `<span class="font-num font-black ${allTax - paid > 0.004 ? 'text-rose-500' : 'text-emerald-500'}">${(allTax - paid).toFixed(2)}</span>`)
+      ].join('') : finEmpty('مطفية: صافي الربح ما بنطرح منه ضريبة');
+      renderFinLog();
+    }
+    function renderFinLog() {
+      const box = document.getElementById('finLogList');
+      if (!box) return;
+      const q = appState.fin.logQ.trim().toLowerCase();
+      const list = (appState.fin.logs || []).filter((l) => !q || `${l.action} ${l.detail} ${l.by}`.toLowerCase().includes(q)).slice(0, 200);
+      box.innerHTML = list.map((l) => finRowHtml(
+        `<div class="font-black">${escapeHtml(l.action)}</div><div class="text-slate-400 font-bold">${escapeHtml(l.detail)}</div>`,
+        `<div class="text-left text-[10px] font-bold text-slate-400"><div class="font-num">${escapeHtml(finAmmanTime(l.atMs))}</div><div dir="ltr">${escapeHtml(l.by)}</div></div>`)).join('') || finEmpty(q ? 'ما في نتائج' : 'السجل فاضي لسا');
+    }
+    function finCloseMonth() {
+      const cfg = appState.fin.cfg;
+      const m = document.getElementById('finCloseMonth').value;
+      if (!/^\d{4}-\d{2}$/.test(m) || m >= currentMonthKey() || (cfg.closedThrough && m <= cfg.closedThrough)) { showToast('اختر شهر خلص'); return; }
+      const toClose = listMonths().filter((k) => k <= m && (!cfg.closedThrough || k > cfg.closedThrough));
+      const s = monthStats(m);
+      openConfirmModal('إقفال الشهر',
+        `بتقفل ${toClose.length > 1 ? `${toClose.length} شهور لحد ` : ''}${monthLabel(m)}. صافي ربح ${monthLabel(m)}: ${s.net.toFixed(2)} د.أ. بعدها ما بتقدر تضيف أو تحذف حركات بتاريخه، ولا تغيّر طلباته، إلا إذا فتحته.`,
+        async () => {
+          try {
+            const by = finLive() ? String(appState.currentUser.email || '').toLowerCase() : 'المعاينة';
+            const closings = { ...cfg.closings };
+            toClose.forEach((k) => { const x = monthStats(k); closings[k] = { net: round2(x.net), sales: round2(x.products), profit: round2(x.profit), expenses: round2(x.expenses), closedAtMs: Date.now(), by }; });
+            await finSaveCfg({ closedThrough: m, closings });
+            finLog('إقفال شهر', `لحد ${monthLabel(m)} · صافي الربح ${s.net.toFixed(2)} د.أ`);
+            showToast(`🔒 انقفل لحد ${monthLabel(m)}`);
+          } catch (err) { finErr(err); }
+        });
+    }
+    function finOpenMonth() {
+      const cfg = appState.fin.cfg;
+      const c = cfg.closedThrough;
+      if (!c) { showToast('ما في شهر مقفول'); return; }
+      openConfirmModal('فتح شهر مقفول', `بنفتح ${monthLabel(c)} وبتقدر تعدّل حركاته. الفتح بنسجّل بالسجل.`, async () => {
+        try {
+          const closings = { ...cfg.closings };
+          delete closings[c];
+          const prev = Object.keys(closings).filter((k) => k < c).sort().pop() || '';
+          await finSaveCfg({ closedThrough: prev, closings });
+          finLog('فتح شهر مقفول', monthLabel(c));
+          showToast(`🔓 انفتح ${monthLabel(c)}`);
+        } catch (err) { finErr(err); }
+      });
+    }
+    async function finBackup() {
+      const { adminPin, ...config } = appState.config;
+      const data = {
+        app: 'wasleh-jo', exportedAt: new Date().toISOString(),
+        config, products: appState.products, orders: appState.orders, customers: appState.customers || [],
+        costs: appState.costs, orderCosts: appState.orderCosts,
+        finance: { settings: appState.fin.cfg, entries: appState.fin.entries, orderCouriers: appState.fin.assign },
+        changeLog: appState.fin.logs || []
+      };
+      await saveBackupFile(`wasleh-full-backup-${todayISO()}.json`, JSON.stringify(data, null, 2));
+      finLog('تنزيل نسخة احتياطية كاملة', `${appState.orders.length} طلب · ${appState.fin.entries.length} حركة مالية`);
+      showToast('نزلت النسخة الاحتياطية ✓ خبّيها بمكان آمن');
+    }
+
     // ---- couriers ----
     function finSettledOrderIds() {
       const set = new Set();
@@ -7606,12 +7823,14 @@
           try {
             await finAddEntry({ kind: 'courierSettle', date: todayISO(), courierId, orderIds: open.orders.map((o) => o.docId), collected: open.collected, pay: open.pay, amount: open.net, accountId: acc, note: '' });
             showToast('انسجّل الاستلام ✓');
-          } catch (err) { console.error(err); showToast('ما زبط الحفظ'); }
+          } catch (err) { finErr(err); }
         });
     }
     // which courier took the order; his pay is frozen when he's picked (governorate rate, else his default)
     async function finAssignCourier(orderId, courierId) {
       if (finSettledOrderIds().has(orderId)) { showToast('هالطلب انحاسب مع المندوب، احذف الاستلام أول'); renderAdminOrdersTab(); return; }
+      const lockOrd = appState.orders.find((o) => o.docId === orderId);
+      if (lockOrd && finOrderLocked(lockOrd)) { renderAdminOrdersTab(); return; }
       const next = { ...appState.fin.assign };
       if (!courierId) delete next[orderId];
       else {
@@ -7622,6 +7841,7 @@
       }
       if (finLive()) await setDoc(finAssignRef(), { orders: next });
       else { appState.fin.assign = next; renderFinanceAndReports(); }
+      finLog(courierId ? 'ربط مندوب بطلب' : 'شيل مندوب عن طلب', `${(lockOrd && lockOrd.orderNumber) || orderId}${courierId ? ' · ' + finCourierName(courierId) : ''}`);
       showToast(courierId ? 'انربط الطلب بالمندوب ✓' : 'انشال المندوب عن الطلب');
     }
     function renderOrderCourierSelect(ord) {
@@ -7776,6 +7996,7 @@
         extras, total, paid, amount: paid, accountId, note: str(document.getElementById('finPurNote').value.trim(), 120), createdAtMs: Date.now()
       };
       const id = finId('p');
+      finCheckOpen(entry.date);
       if (finLive()) {
         const batch = writeBatch(db);
         batch.set(doc(finColRef(), id), entry);
@@ -7798,6 +8019,7 @@
       ['finPurInvoice', 'finPurExtras', 'finPurPaid', 'finPurNote'].forEach((k) => { document.getElementById(k).value = ''; });
       finAddPurchaseLine();
       finUpdatePurchaseTotal();
+      finLog('إضافة شراء بضاعة', finEntryText(sanitizeFinEntry(entry, id)));
       showToast(`انحفظت الفاتورة وزاد المخزون ${pieces} قطعة ✓`);
     }
 
@@ -7826,6 +8048,7 @@
     function finRequestDelete(id) {
       const e = appState.fin.entries.find((x) => x.id === id);
       if (!e) return;
+      if (finLockedDate(e.date)) { showToast(finLockMsg(e.date.slice(0, 7))); return; }
       const msg = e.kind === 'purchase'
         ? 'بننحذف الفاتورة وبنطلّع قطعها من المخزون. سعر التكلفة بضل زي ما هو.'
         : e.kind === 'stockAdjust'
@@ -7839,8 +8062,9 @@
           else if (e.kind === 'stockAdjust' || e.kind === 'return') await finSaveStockEntry(e, e.id, true);
           else if (finLive()) await deleteDoc(doc(finColRef(), id));
           else { appState.fin.entries = appState.fin.entries.filter((x) => x.id !== id); renderFinanceAndReports(); }
+          if (e.kind !== 'stockAdjust' && e.kind !== 'return') finLog(`حذف ${FIN_KIND_LABEL[e.kind]}`, finEntryText(e));
           showToast('انحذفت ✓');
-        } catch (err) { console.error(err); showToast('ما زبط الحذف'); }
+        } catch (err) { finErr(err); }
       });
     }
 
@@ -7855,7 +8079,7 @@
     }
 
     function setFinView(v) {
-      if (!['summary', 'income', 'accounts', 'expenses', 'purchases', 'stock', 'returns', 'couriers', 'debts', 'owners', 'analysis'].includes(v)) return;
+      if (!['summary', 'income', 'accounts', 'expenses', 'purchases', 'stock', 'returns', 'couriers', 'debts', 'owners', 'analysis', 'security'].includes(v)) return;
       appState.fin.view = v;
       renderAdminFinanceTab();
     }
@@ -7863,7 +8087,7 @@
       document.getElementById(formId).addEventListener('submit', async (ev) => {
         ev.preventDefault();
         if (!appState.adminUnlocked || finNotReady()) return;
-        try { await fn(ev.target); } catch (err) { console.error('Finance save error:', err); showToast('ما زبط الحفظ، جرّب مرة ثانية'); }
+        try { await fn(ev.target); } catch (err) { finErr(err); }
       });
     }
     const finVal = (id) => document.getElementById(id).value;
@@ -7948,6 +8172,14 @@
     });
     finOnSubmit('finStkCountForm', async () => finCountCommit());
     finOnSubmit('finReturnForm', () => finSaveReturn());
+    finOnSubmit('finTaxPayForm', async () => {
+      const amount = round2(finVal('finTaxAmount'));
+      if (!(amount > 0)) return;
+      await finAddEntry({ kind: 'taxPay', date: isoDate(finVal('finTaxDate')) || todayISO(), amount, accountId: finVal('finTaxAccount'), note: str(finVal('finTaxNote').trim(), 120) });
+      document.getElementById('finTaxAmount').value = ''; document.getElementById('finTaxNote').value = '';
+      showToast('انسجّلت دفعة الضريبة ✓');
+    });
+    document.getElementById('finLogSearch').addEventListener('input', (e) => { appState.fin.logQ = e.target.value; renderFinLog(); });
     const finReturnForm = document.getElementById('finReturnForm');
     finReturnForm.addEventListener('change', (e) => {
       if (e.target.id === 'finRetOrder') { appState.fin.retOrder = e.target.value; finRetRenderLines(); return; }
@@ -8001,6 +8233,8 @@
       if (el.dataset.change === 'fin-sales-account') save({ salesAccountId: el.value });
       else if (el.dataset.change === 'fin-stock-sort') { appState.fin.stockSort = el.value; renderFinStockTable(); }
       else if (el.dataset.change === 'fin-item') { appState.fin.item = el.value; renderFinItemCard(); }
+      else if (el.dataset.change === 'fin-tax-on') save({ tax: { ...cfg.tax, on: el.checked, fromMs: el.checked && !cfg.tax.on ? Date.now() : cfg.tax.fromMs } });
+      else if (el.dataset.change === 'fin-tax-rate') save({ tax: { ...cfg.tax, rate: Math.min(50, Math.max(0, round2(num(el.value, 16)))) } });
       else if (el.dataset.change === 'fin-ana-by') { appState.fin.anaBy = el.value; renderFinAnalysis(finMonthKey()); }
       else if (el.dataset.change === 'fin-cover-days') save({ coverDays: Math.min(90, Math.max(3, Math.floor(num(el.value, 14)))) });
       else if (el.dataset.change === 'fin-slow-days') save({ slowDays: Math.min(365, Math.max(7, Math.floor(num(el.value, 60)))) });
@@ -8025,6 +8259,7 @@
       if (action === 'fin-count-cancel') { finCountClose(); return; }
       if (action === 'fin-count-start') { finCountStart(); return; }
       if (action === 'fin-return-open') { finOpenReturn(el.dataset.id); return; }
+      if (action === 'fin-backup') { finBackup().catch((err) => { console.error(err); showToast('ما زبط التنزيل'); }); return; }
       if (action === 'fin-csv') { finCsv(el.dataset.kind).catch((err) => { console.error(err); showToast('ما زبط التنزيل'); }); return; }
       if (finNotReady()) return;
       const cfg = appState.fin.cfg;
@@ -8036,6 +8271,8 @@
       else if (action === 'fin-del-courier') save({ couriers: cfg.couriers.filter((c) => c.id !== id) }, 'انحذف المندوب');
       else if (action === 'fin-del-partner') save({ partners: cfg.partners.filter((x) => x.id !== id) }, 'انحذف الشريك');
       else if (action === 'fin-settle') finCourierSettle(id);
+      else if (action === 'fin-close-month') finCloseMonth();
+      else if (action === 'fin-open-month') finOpenMonth();
       else if (action === 'fin-rec-toggle') {
         // switching back on starts from this month (the months it was off stay empty)
         save({ recurring: cfg.recurring.map((r) => (r.id === id ? { ...r, active: !r.active, lastMonth: r.active ? r.lastMonth : shiftMonth(currentMonthKey(), -1) } : r)) });
