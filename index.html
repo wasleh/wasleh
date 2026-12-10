@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-6EuZQnZLJu8zvlhq7jg6tEfuCIktCdrvsF4uEoXuIbw=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-d1d7LSk+LgRO5b+eXMb4ErhTgjCyihS5vqX+GfGstZs=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -844,6 +844,14 @@
 
             <button
               type="button"
+              data-admin-tab="finance"
+              class="admin-tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 cursor-pointer"
+            >
+              <span>🏦 المالية</span>
+            </button>
+
+            <button
+              type="button"
               data-admin-tab="branding"
               class="admin-tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 cursor-pointer"
             >
@@ -1018,7 +1026,7 @@
           </div>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-r-emerald-500">
-              <div id="kpiTotalProfitLabel" class="text-xs font-bold text-slate-500 dark:text-slate-400">صافي ربح الشهر (د.أ)</div>
+              <div id="kpiTotalProfitLabel" class="text-xs font-bold text-slate-500 dark:text-slate-400">ربح الشهر قبل المصاريف (د.أ)</div>
               <div id="kpiTotalProfit" class="font-num text-2xl sm:text-3xl font-black text-emerald-500 mt-1">0.00</div>
             </div>
             <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 border-r-brand">
@@ -1080,7 +1088,7 @@
               <h3 class="text-lg font-black">المبيعات والأرباح، آخر 12 شهر</h3>
               <div class="flex items-center gap-4 text-xs font-bold">
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded brand-gradient-bg"></span>المبيعات</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>صافي الربح</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>الربح</span>
               </div>
             </div>
             <div id="reportChart" class="overflow-x-auto no-scrollbar"></div>
@@ -1105,12 +1113,193 @@
                       <th class="text-left py-2 px-2 font-extrabold whitespace-nowrap">التوصيل</th>
                       <th class="text-left py-2 px-2 font-extrabold whitespace-nowrap">الربح</th>
                       <th class="text-left py-2 px-2 font-extrabold whitespace-nowrap">النسبة</th>
+                      <th class="text-left py-2 px-2 font-extrabold whitespace-nowrap">المصاريف</th>
+                      <th class="text-left py-2 px-2 font-extrabold whitespace-nowrap">صافي الربح</th>
                       <th class="text-left py-2 px-2 font-extrabold whitespace-nowrap">الربح عن الشهر اللي قبله</th>
                     </tr>
                   </thead>
                   <tbody id="reportTableBody"></tbody>
                 </table>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB: FINANCE (accounts, expenses, purchases, income statement) ==================== -->
+        <section id="adminTab-finance" class="admin-tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-2 overflow-x-auto no-scrollbar max-w-full">
+              <button type="button" data-action="fin-view" data-view="summary" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap cursor-pointer bg-brand text-obsidian">📊 الملخص</button>
+              <button type="button" data-action="fin-view" data-view="income" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📑 قائمة الدخل</button>
+              <button type="button" data-action="fin-view" data-view="accounts" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">💵 الحسابات</button>
+              <button type="button" data-action="fin-view" data-view="expenses" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🧾 المصاريف</button>
+              <button type="button" data-action="fin-view" data-view="purchases" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📦 المشتريات والموردين</button>
+            </div>
+            <select id="finMonthSelect" aria-label="اختر الشهر" class="px-4 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-black focus:outline-none focus:border-brand cursor-pointer"></select>
+          </div>
+
+          <!-- summary -->
+          <div id="finPanel-summary" class="fin-panel space-y-6">
+            <div id="finSummaryKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+            <div class="grid lg:grid-cols-2 gap-6">
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3 min-w-0">
+                <h3 class="text-lg font-black">وين المصاري هلأ 💵</h3>
+                <div id="finSummaryAccounts" class="space-y-2"></div>
+              </div>
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3 min-w-0">
+                <h3 class="text-lg font-black">آخر 6 شهور</h3>
+                <div id="finSummaryChart" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- income statement -->
+          <div id="finPanel-income" class="fin-panel hidden space-y-6">
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+              <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                <h3 class="text-lg font-black">قائمة الدخل: <span id="finIncomeTitle"></span></h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">المبيعات من الطلبيات (غير الملغية) حسب شهر الطلب، نفس التقارير الشهرية. شراء البضاعة مش مصروف: بيصير تكلفة لما تنباع.</p>
+              </div>
+              <div id="finIncomeBody" class="space-y-1.5 text-sm"></div>
+            </div>
+          </div>
+
+          <!-- accounts -->
+          <div id="finPanel-accounts" class="fin-panel hidden space-y-6">
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+              <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                <h3 class="text-lg font-black">حساباتك 💵</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">الرصيد بينحسب لحاله: الرصيد الافتتاحي + مبيعات الطلبيات المسلّمة (بحساب المبيعات) − المصاريف − المشتريات المدفوعة ± التحويلات والجرد.</p>
+              </div>
+              <div id="finAccountsList" class="space-y-2.5"></div>
+              <form id="finAccountForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <input id="finAccName" required maxlength="40" placeholder="اسم الحساب (مثلاً: كليك)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <input id="finAccOpening" type="number" step="0.01" placeholder="الرصيد الافتتاحي (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">+ إضافة حساب</button>
+              </form>
+              <label class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                <span>مبيعات الطلبيات المسلّمة بتنزل بحساب:</span>
+                <select id="finSalesAccount" data-change="fin-sales-account" class="px-3 py-2 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-black focus:outline-none focus:border-brand cursor-pointer"></select>
+              </label>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-6">
+              <form id="finTransferForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <h3 class="text-lg font-black">تحويل بين حسابين 🔁</h3>
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="finTrFrom" required aria-label="من حساب" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <select id="finTrTo" required aria-label="إلى حساب" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finTrAmount" type="number" step="0.01" min="0.01" required placeholder="المبلغ (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="finTrDate" type="date" required aria-label="التاريخ" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                </div>
+                <input id="finTrNote" maxlength="120" placeholder="ملاحظة (اختياري)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">تسجيل التحويل</button>
+              </form>
+              <form id="finCountForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <h3 class="text-lg font-black">جرد الصندوق 🧮</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">عدّ المصاري اللي بإيدك واكتبها. إذا في فرق عن الرصيد، بينسجّل الفرق (نقص = خسارة، زيادة = ربح).</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="finCountAccount" required aria-label="الحساب" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finCountAmount" type="number" step="0.01" min="0" required placeholder="المبلغ اللي عدّيته" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                </div>
+                <div id="finCountHint" class="text-xs font-bold text-slate-500 dark:text-slate-400"></div>
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">تسجيل الجرد</button>
+              </form>
+            </div>
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <h3 class="text-lg font-black">حركات الحسابات بهالشهر</h3>
+              <div id="finMovesList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- expenses -->
+          <div id="finPanel-expenses" class="fin-panel hidden space-y-6">
+            <div class="grid lg:grid-cols-2 gap-6">
+              <form id="finExpenseForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <h3 class="text-lg font-black">مصروف جديد 🧾</h3>
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="finExpType" required aria-label="نوع المصروف" class="fin-type-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finExpAmount" type="number" step="0.01" min="0.01" required placeholder="المبلغ (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <select id="finExpAccount" required aria-label="من حساب" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finExpDate" type="date" required aria-label="التاريخ" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                </div>
+                <input id="finExpNote" maxlength="120" placeholder="ملاحظة (اختياري)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400 cursor-pointer">
+                  <input id="finExpRecurring" type="checkbox" class="w-4 h-4 accent-cyan-500" />
+                  <span>مصروف شهري متكرر (بينضاف لحاله كل شهر بنفس اليوم)</span>
+                </label>
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">تسجيل المصروف</button>
+              </form>
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <h3 class="text-lg font-black">أنواع المصاريف</h3>
+                <div id="finTypesList" class="flex flex-wrap gap-2"></div>
+                <form id="finTypeForm" class="flex gap-2">
+                  <input id="finTypeName" required maxlength="30" placeholder="نوع جديد" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <button type="submit" class="px-4 py-2.5 rounded-xl glass-card font-black text-sm cursor-pointer">+ إضافة</button>
+                </form>
+                <h3 class="text-lg font-black pt-2">المصاريف الشهرية المتكررة 🔁</h3>
+                <div id="finRecurringList" class="space-y-2"></div>
+              </div>
+            </div>
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-black">مصاريف الشهر</h3>
+                <div id="finExpTotal" class="font-num font-black text-rose-500"></div>
+              </div>
+              <div id="finExpensesList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- purchases & suppliers -->
+          <div id="finPanel-purchases" class="fin-panel hidden space-y-6">
+            <form id="finPurchaseForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                <h3 class="text-lg font-black">فاتورة شراء جديدة 📦</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">بتزيد المخزون لحالها، وبتحدّث سعر تكلفة المنتج (معدّل بين القديم والجديد). الشحن والجمارك بتنوزع على القطع حسب سعرها.</p>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <select id="finPurSupplier" required aria-label="المورد" class="fin-supplier-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                <input id="finPurInvoice" maxlength="40" placeholder="رقم فاتورة المورد" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <input id="finPurDate" type="date" required aria-label="التاريخ" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+              </div>
+              <div id="finPurLines" class="space-y-2"></div>
+              <button type="button" data-action="fin-add-line" class="px-4 py-2 rounded-xl glass-card font-black text-xs cursor-pointer">+ منتج ثاني</button>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <input id="finPurExtras" type="number" step="0.01" min="0" placeholder="شحن / جمارك (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <input id="finPurPaid" type="number" step="0.01" min="0" placeholder="المدفوع هلأ (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <select id="finPurAccount" aria-label="دفعت من حساب" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                <input id="finPurNote" maxlength="120" placeholder="ملاحظة (اختياري)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+              </div>
+              <div id="finPurTotal" class="text-sm font-black"></div>
+              <button type="submit" class="w-full px-5 py-3 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">حفظ الفاتورة ✓</button>
+            </form>
+            <div class="grid lg:grid-cols-2 gap-6">
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <h3 class="text-lg font-black">الموردين</h3>
+                <div id="finSuppliersList" class="space-y-2"></div>
+                <form id="finSupplierForm" class="grid grid-cols-2 gap-2 pt-2">
+                  <input id="finSupName" required maxlength="60" placeholder="اسم المورد" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="finSupPhone" maxlength="20" placeholder="الرقم" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="finSupAddress" maxlength="100" placeholder="العنوان" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="finSupNote" maxlength="100" placeholder="ملاحظات" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <button type="submit" class="col-span-2 px-5 py-2.5 rounded-xl glass-card font-black text-sm cursor-pointer">+ إضافة مورد</button>
+                </form>
+              </div>
+              <form id="finSupPayForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <h3 class="text-lg font-black">دفعة لمورد 💸</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">لما تسد جزء من اللي عليك للمورد.</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="finPaySupplier" required aria-label="المورد" class="fin-supplier-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finPayAmount" type="number" step="0.01" min="0.01" required placeholder="المبلغ (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <select id="finPayAccount" required aria-label="من حساب" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finPayDate" type="date" required aria-label="التاريخ" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                </div>
+                <input id="finPayNote" maxlength="120" placeholder="ملاحظة (اختياري)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">تسجيل الدفعة</button>
+              </form>
+            </div>
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <h3 class="text-lg font-black">مشتريات ودفعات الشهر</h3>
+              <div id="finPurchasesList" class="space-y-2"></div>
             </div>
           </div>
         </section>
@@ -2700,6 +2889,7 @@
         status: str(o.status, 20),
         createdAtText: str(o.createdAtText, 60),
         createdAtMs: Math.max(0, Math.floor(num(o.createdAtMs))),
+        deliveredAtMs: Math.max(0, Math.floor(num(o.deliveredAtMs))),
         uid: o.uid === null || o.uid === undefined ? null : str(o.uid, 128),
         items: Array.isArray(o.items) ? o.items.slice(0, 50).map(sanitizeOrderItem) : [],
         ...(o.productsTotal === undefined ? {} : { productsTotal: num(o.productsTotal) }),
@@ -4774,6 +4964,7 @@
       renderAdminProductsTab();
       renderAdminProfitsTab();
       renderAdminReportsTab();
+      renderAdminFinanceTab();
       renderAdminCustomersTab();
       renderAdminRatingsTab();
       populateAdminBrandingForm();
@@ -5084,6 +5275,9 @@
       try {
         const orderUpdate = { status: newStatus };
         if (sign !== 0) orderUpdate.stockRestored = sign === 1;
+        // when the order was delivered (the finance tab counts its cash from then); 0 = not delivered
+        if (newStatus === 'تم التسليم') orderUpdate.deliveredAtMs = Date.now();
+        else if (oldStatus === 'تم التسليم') orderUpdate.deliveredAtMs = 0;
 
         if (appState.firebaseReady && appState.currentUser && db) {
           if (sign !== 0) {
@@ -5373,6 +5567,7 @@
     }
 
     function detachCostsListener() {
+      detachFinanceListeners();
       if (costsUnsub) { costsUnsub(); costsUnsub = null; }
       if (orderCostsUnsub) { orderCostsUnsub(); orderCostsUnsub = null; }
       orderCostsLoaded = false;
@@ -5381,6 +5576,7 @@
     }
 
     function attachCostsListener() {
+      attachFinanceListeners();
       if (costsUnsub || !appState.firebaseReady || !appState.isAdmin || !db) return;
       costsUnsub = onSnapshot(
         getCostsDocRef(),
@@ -5549,7 +5745,7 @@
       // Orders profit (selected month)
       renderMonthSelects();
       appState.orders.forEach((o) => { if (o.status !== 'ملغي') snapshotOrderCostsIfReady(o); });
-      document.getElementById('kpiTotalProfitLabel').textContent = `صافي ربح ${monthLabel(appState.adminMonth)} (د.أ)`;
+      document.getElementById('kpiTotalProfitLabel').textContent = `ربح ${monthLabel(appState.adminMonth)} قبل المصاريف (د.أ)`;
       const orders = ordersInMonth(appState.adminMonth);
       let totalProfit = 0, deliveredProfit = 0, totalSales = 0, countedSales = 0;
       orders.forEach((o) => {
@@ -5647,6 +5843,10 @@
       });
       s.margin = s.costedSales > 0 ? (s.profit / s.costedSales) * 100 : 0;
       s.avg = s.count ? s.products / s.count : 0;
+      // net profit = profit + delivery fees the customers paid − expenses ± cash-count differences (finance tab)
+      const x = finMonthExtras(key);
+      s.expenses = x.expenses;
+      s.net = s.profit + s.shipping - x.expenses + x.adjust;
       return s;
     }
 
@@ -5688,7 +5888,9 @@
       // Comparison cards
       const metrics = [
         { label: 'المبيعات (المنتجات بعد الخصم)', key: 'products', fmt: fmtJD },
-        { label: 'صافي الربح', key: 'profit', fmt: fmtJD },
+        { label: 'الربح (قبل المصاريف)', key: 'profit', fmt: fmtJD },
+        { label: 'صافي الربح (بعد المصاريف)', key: 'net', fmt: fmtJD },
+        { label: 'المصاريف', key: 'expenses', fmt: fmtJD, lowerIsBetter: true },
         { label: 'نسبة الربح', key: 'margin', fmt: (v) => `${v.toFixed(1)}%`, points: true },
         { label: 'عدد الطلبيات', key: 'count', fmt: (v) => String(v) },
         { label: 'متوسط قيمة الطلبية', key: 'avg', fmt: fmtJD },
@@ -5794,6 +5996,8 @@
             <td data-label="التوصيل" class="py-2.5 px-2 text-left font-num font-bold text-slate-500 whitespace-nowrap">${s.shipping.toFixed(2)}</td>
             <td data-label="الربح" class="py-2.5 px-2 text-left font-num font-black whitespace-nowrap ${s.profit >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${s.profit.toFixed(2)}${s.missing ? ' <span class="text-amber-500" title="في طلبيات ناقصها سعر تكلفة">*</span>' : ''}</td>
             <td data-label="النسبة" class="py-2.5 px-2 text-left font-num font-bold whitespace-nowrap">${s.costedSales > 0 ? s.margin.toFixed(1) + '%' : '—'}</td>
+            <td data-label="المصاريف" class="py-2.5 px-2 text-left font-num font-bold text-rose-500 whitespace-nowrap">${s.expenses ? s.expenses.toFixed(2) : ''}</td>
+            <td data-label="صافي الربح" class="py-2.5 px-2 text-left font-num font-black whitespace-nowrap ${s.net >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${s.net.toFixed(2)}</td>
             <td data-label="عن الشهر اللي قبله" class="py-2.5 px-2 text-left whitespace-nowrap">${change}</td>
           </tr>`;
       }).join('');
@@ -5901,6 +6105,704 @@
         showToast('حدث خطأ أثناء حفظ أسعار التكلفة');
       }
     });
+
+    // ---------------- FINANCE (🏦 المالية) ----------------
+    // Settings (accounts, expense types, suppliers, monthly recurring expenses) live in adminPrivate/finance.
+    // Every money movement is one doc in finance/{id} (admin only, see firestore.rules):
+    //   expense     {date, amount, accountId, type, note, recurringId}
+    //   transfer    {date, amount, accountId (from), toAccountId, note}
+    //   adjust      {date, amount (+ / -), accountId, note}        cash count difference
+    //   purchase    {date, supplierId, invoiceNo, lines [{docId, colorId, variant, name, qty, unitPrice}], extras, total, paid, accountId, note}
+    //   supplierPay {date, supplierId, amount, accountId, note}
+    // Sales come from the orders: delivered orders count into the sales account (from the day finance started).
+    // Buying stock is not an expense: it becomes cost when the pieces sell (the product's cost price).
+    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay'];
+    const FIN_DEFAULT_TYPES = ['تغليف', 'إعلانات', 'اشتراكات', 'مواصلات', 'توصيل', 'إيجار', 'رواتب', 'رسوم كليك/بنك', 'غيره'];
+    const FIN_INPUT = 'px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand';
+    let finCfgUnsub = null, finEntriesUnsub = null, finCfgLoaded = false, finEntriesLoaded = false, finRecurringBusy = false;
+
+    function round2(n) { return Math.round(num(n) * 100) / 100; }
+    function finId(prefix) {
+      const a = new Uint32Array(2);
+      crypto.getRandomValues(a);
+      return prefix + Date.now().toString(36) + a[0].toString(36) + a[1].toString(36);
+    }
+    const AMMAN_DAY_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit' });
+    function todayISO() { return AMMAN_DAY_FMT.format(new Date()); }
+    function isoDate(v) { const s = str(v, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+
+    function sanitizeFinCfg(c) {
+      c = c && typeof c === 'object' ? c : {};
+      const list = (a, n) => (Array.isArray(a) ? a.slice(0, n) : []);
+      const accounts = list(c.accounts, 30).filter((a) => a && a.id)
+        .map((a) => ({ id: str(a.id, 40), name: str(a.name, 40) || 'حساب', opening: round2(a.opening) }));
+      if (!accounts.length) accounts.push({ id: 'cash', name: 'صندوق الكاش', opening: 0 });
+      const types = list(c.expenseTypes, 40).map((t) => str(t, 30).trim()).filter(Boolean);
+      return {
+        startedAtMs: num(c.startedAtMs) > 0 ? num(c.startedAtMs) : Date.now(),
+        accounts,
+        salesAccountId: accounts.some((a) => a.id === c.salesAccountId) ? str(c.salesAccountId, 40) : accounts[0].id,
+        expenseTypes: types.length ? [...new Set(types)] : [...FIN_DEFAULT_TYPES],
+        suppliers: list(c.suppliers, 200).filter((s) => s && s.id).map((s) => ({
+          id: str(s.id, 40), name: str(s.name, 60) || 'مورد', phone: str(s.phone, 20), address: str(s.address, 100), note: str(s.note, 100)
+        })),
+        recurring: list(c.recurring, 50).filter((r) => r && r.id).map((r) => ({
+          id: str(r.id, 40), type: str(r.type, 30), amount: round2(r.amount), accountId: str(r.accountId, 40), note: str(r.note, 120),
+          day: Math.min(28, Math.max(1, Math.floor(num(r.day, 1)))),
+          lastMonth: /^\d{4}-\d{2}$/.test(str(r.lastMonth, 7)) ? str(r.lastMonth, 7) : '',
+          active: r.active !== false
+        }))
+      };
+    }
+    function sanitizeFinEntry(e, id) {
+      e = e && typeof e === 'object' ? e : {};
+      if (!FIN_KINDS.includes(e.kind)) return null;
+      const out = {
+        id: str(id, 80), kind: e.kind, date: isoDate(e.date) || todayISO(), amount: round2(e.amount),
+        accountId: str(e.accountId, 40), note: str(e.note, 120), createdAtMs: num(e.createdAtMs)
+      };
+      if (e.kind === 'expense') { out.type = str(e.type, 30); out.recurringId = str(e.recurringId, 40); }
+      if (e.kind === 'transfer') out.toAccountId = str(e.toAccountId, 40);
+      if (e.kind === 'purchase' || e.kind === 'supplierPay') out.supplierId = str(e.supplierId, 40);
+      if (e.kind === 'purchase') {
+        out.invoiceNo = str(e.invoiceNo, 40);
+        out.lines = (Array.isArray(e.lines) ? e.lines.slice(0, 50) : []).filter((l) => l && typeof l === 'object').map((l) => ({
+          docId: str(l.docId, 120), colorId: str(l.colorId, 60), variant: str(l.variant, 60), name: str(l.name, 150),
+          qty: Math.max(0, Math.floor(num(l.qty))), unitPrice: round2(l.unitPrice)
+        }));
+        out.extras = round2(e.extras);
+        out.total = round2(e.total);
+        out.paid = round2(e.paid);
+      }
+      return out;
+    }
+    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], view: 'summary', month: null };
+
+    function finCfgRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'finance'); }
+    function finColRef() { return collection(db, 'artifacts', appId, 'public', 'data', 'finance'); }
+    function finLive() { return !!(appState.firebaseReady && appState.currentUser && db); }
+    // in preview mode (no Firebase) everything stays in memory
+    function finReady() { return !appState.firebaseReady || (finCfgLoaded && finEntriesLoaded); }
+
+    function attachFinanceListeners() {
+      if (finCfgUnsub || !appState.firebaseReady || !appState.isAdmin || !db) return;
+      finCfgUnsub = onSnapshot(finCfgRef(), (snap) => {
+        appState.fin.cfg = sanitizeFinCfg(snap.exists() ? snap.data() : {});
+        // first time: save the settings, so the day finance started (startedAtMs) is fixed
+        if (!snap.exists()) setDoc(finCfgRef(), appState.fin.cfg).catch((e) => console.error('Finance settings init error:', e));
+        finCfgLoaded = true;
+        finRunRecurring();
+        if (appState.adminUnlocked) renderFinanceAndReports();
+      }, (e) => console.error('Finance settings listener error:', e));
+      finEntriesUnsub = onSnapshot(finColRef(), (snap) => {
+        appState.fin.entries = snap.docs.map((d) => sanitizeFinEntry(d.data(), d.id)).filter(Boolean);
+        finEntriesLoaded = true;
+        finRunRecurring();
+        if (appState.adminUnlocked) renderFinanceAndReports();
+      }, (e) => console.error('Finance listener error:', e));
+    }
+    function detachFinanceListeners() {
+      if (finCfgUnsub) { finCfgUnsub(); finCfgUnsub = null; }
+      if (finEntriesUnsub) { finEntriesUnsub(); finEntriesUnsub = null; }
+      finCfgLoaded = false;
+      finEntriesLoaded = false;
+      if (appState.firebaseReady) appState.fin = { ...appState.fin, cfg: sanitizeFinCfg({}), entries: [] };
+    }
+    function renderFinanceAndReports() {
+      renderAdminFinanceTab();
+      renderAdminReportsTab();
+      renderAdminProfitsTab();
+    }
+
+    function finNotReady() {
+      if (finReady()) return false;
+      showToast('لحظة، بيانات المالية لسا بتحمّل');
+      return true;
+    }
+    async function finSaveCfg(patch) {
+      const next = sanitizeFinCfg({ ...appState.fin.cfg, ...patch });
+      if (finLive()) await setDoc(finCfgRef(), next);
+      else { appState.fin.cfg = next; renderFinanceAndReports(); }
+    }
+    async function finAddEntry(entry, id) {
+      id = id || finId('f');
+      const e = { ...entry, createdAtMs: Date.now() };
+      if (finLive()) await setDoc(doc(finColRef(), id), e);
+      else { appState.fin.entries = appState.fin.entries.filter((x) => x.id !== id).concat(sanitizeFinEntry(e, id)); renderFinanceAndReports(); }
+    }
+
+    // Monthly recurring expenses: each month (from the day set) gets its expense once.
+    // The doc id is fixed (rec_<id>_<month>) and lastMonth is saved, so a deleted month doesn't come back.
+    function finRunRecurring() {
+      if (!finReady() || finRecurringBusy || (appState.firebaseReady && !appState.isAdmin)) return;
+      const today = todayISO();
+      const curM = today.slice(0, 7);
+      const day = Number(today.slice(8, 10));
+      const todo = [];
+      const updated = appState.fin.cfg.recurring.map((r) => {
+        if (!r.active) return r;
+        let m = r.lastMonth ? shiftMonth(r.lastMonth, 1) : curM;
+        let last = r.lastMonth;
+        for (let n = 0; m <= curM && n < 36; m = shiftMonth(m, 1), n++) {
+          if (m === curM && r.day > day) break;
+          todo.push([`rec_${r.id}_${m}`, { kind: 'expense', date: `${m}-${String(r.day).padStart(2, '0')}`, amount: r.amount, accountId: r.accountId, type: r.type, note: r.note, recurringId: r.id }]);
+          last = m;
+        }
+        return last === r.lastMonth ? r : { ...r, lastMonth: last };
+      });
+      if (!todo.length) return;
+      finRecurringBusy = true;
+      Promise.all(todo.map(([id, e]) => finAddEntry(e, id)))
+        .then(() => finSaveCfg({ recurring: updated }))
+        .catch((e) => console.error('Recurring expenses error:', e))
+        .finally(() => { finRecurringBusy = false; });
+    }
+
+    // ---- numbers ----
+    function finAccName(id) { const a = appState.fin.cfg.accounts.find((x) => x.id === id); return a ? a.name : 'حساب محذوف'; }
+    function finSupName(id) { const s = appState.fin.cfg.suppliers.find((x) => x.id === id); return s ? s.name : 'مورد محذوف'; }
+    // delivered orders whose cash belongs to the finance period (delivered after it started)
+    function finSalesOrders() {
+      const start = appState.fin.cfg.startedAtMs;
+      return appState.orders.filter((o) => o.status === 'تم التسليم'
+        && ((o.deliveredAtMs || 0) > 0 ? o.deliveredAtMs >= start : o.createdAtMs >= start));
+    }
+    function finBalances() {
+      const cfg = appState.fin.cfg;
+      const bal = {};
+      cfg.accounts.forEach((a) => { bal[a.id] = a.opening; });
+      const add = (id, v) => { if (id in bal) bal[id] += v; };
+      finSalesOrders().forEach((o) => add(cfg.salesAccountId, num(o.grandTotal)));
+      appState.fin.entries.forEach((e) => {
+        if (e.kind === 'expense' || e.kind === 'supplierPay') add(e.accountId, -e.amount);
+        else if (e.kind === 'purchase') add(e.accountId, -e.paid);
+        else if (e.kind === 'adjust') add(e.accountId, e.amount);
+        else if (e.kind === 'transfer') { add(e.accountId, -e.amount); add(e.toAccountId, e.amount); }
+      });
+      Object.keys(bal).forEach((k) => { bal[k] = round2(bal[k]); });
+      return bal;
+    }
+    function finSupplierDebts() {
+      const d = {};
+      appState.fin.entries.forEach((e) => {
+        if (e.kind === 'purchase') d[e.supplierId] = (d[e.supplierId] || 0) + e.total - e.paid;
+        else if (e.kind === 'supplierPay') d[e.supplierId] = (d[e.supplierId] || 0) - e.amount;
+      });
+      Object.keys(d).forEach((k) => { d[k] = round2(d[k]); });
+      return d;
+    }
+    function finStockValue() {
+      let value = 0, missing = 0;
+      appState.products.forEach((p) => {
+        const q = Math.max(0, num(p.stock));
+        if (!q) return;
+        const c = getCurrentCost(p.docId);
+        if (c === null) missing += 1; else value += q * c;
+      });
+      return { value: round2(value), missing };
+    }
+    // expenses, cash-count differences and purchases of a month ('all' = every month)
+    function finMonthExtras(key) {
+      const fin = appState.fin || { entries: [] };
+      const r = { expenses: 0, byType: {}, adjust: 0, purchases: 0, purchasesPaid: 0, supplierPays: 0 };
+      fin.entries.forEach((e) => {
+        if (key !== 'all' && e.date.slice(0, 7) !== key) return;
+        if (e.kind === 'expense') { r.expenses += e.amount; r.byType[e.type || 'غيره'] = (r.byType[e.type || 'غيره'] || 0) + e.amount; }
+        else if (e.kind === 'adjust') r.adjust += e.amount;
+        else if (e.kind === 'purchase') { r.purchases += e.total; r.purchasesPaid += e.paid; }
+        else if (e.kind === 'supplierPay') r.supplierPays += e.amount;
+      });
+      return r;
+    }
+
+    // ---- rendering ----
+    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد' };
+    function finMonthKey() { return appState.fin.month || currentMonthKey(); }
+    function finEntriesOfMonth(kinds) {
+      const k = finMonthKey();
+      return appState.fin.entries
+        .filter((e) => kinds.includes(e.kind) && (k === 'all' || e.date.slice(0, 7) === k))
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAtMs - a.createdAtMs));
+    }
+    function finRowHtml(left, right, id) {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-white/5 text-xs">
+          <div class="min-w-0 space-y-0.5">${left}</div>
+          <div class="flex items-center gap-2">${right}${id ? `<button type="button" data-action="fin-del" data-id="${escapeHtml(id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 font-black cursor-pointer" aria-label="حذف">✕</button>` : ''}</div>
+        </div>`;
+    }
+    function finEmpty(text) { return `<div class="text-xs font-bold text-slate-400 py-3 text-center">${escapeHtml(text)}</div>`; }
+    function finKpi(label, value, color, sub) {
+      return `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 ${color.border}">
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(label)}</div>
+          <div class="font-num text-xl sm:text-2xl font-black ${color.text} mt-1">${value}</div>
+          ${sub ? `<div class="text-[11px] font-bold text-slate-400 mt-1">${sub}</div>` : ''}
+        </div>`;
+    }
+    function finFillSelect(sel, options, keepValue) {
+      if (!sel) return;
+      const old = sel.value;
+      const html = options.map(([v, t]) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`).join('');
+      if (sel.dataset.opts !== html) { sel.innerHTML = html; sel.dataset.opts = html; }
+      if (keepValue && options.some(([v]) => v === old)) sel.value = old;
+    }
+
+    function renderAdminFinanceTab() {
+      if (!document.getElementById('adminTab-finance')) return;
+      const cfg = appState.fin.cfg;
+      const months = listMonths();
+      if (!appState.fin.month || (appState.fin.month !== 'all' && !months.includes(appState.fin.month))) appState.fin.month = months[0];
+      finFillSelect(document.getElementById('finMonthSelect'),
+        months.map((k, i) => [k, monthLabel(k) + (i === 0 ? ' — الشهر الحالي' : '')]).concat([['all', 'كل الشهور']]), false);
+      document.getElementById('finMonthSelect').value = appState.fin.month;
+
+      // shared selects
+      const accOpts = cfg.accounts.map((a) => [a.id, a.name]);
+      document.querySelectorAll('.fin-account-select').forEach((s) => finFillSelect(s, accOpts, true));
+      const supOpts = [['', cfg.suppliers.length ? 'اختر المورد' : 'ضيف مورد أول ⬇️']].concat(cfg.suppliers.map((s) => [s.id, s.name]));
+      document.querySelectorAll('.fin-supplier-select').forEach((s) => finFillSelect(s, supOpts, true));
+      document.querySelectorAll('.fin-type-select').forEach((s) => finFillSelect(s, cfg.expenseTypes.map((t) => [t, t]), true));
+      finFillSelect(document.getElementById('finSalesAccount'), accOpts, false);
+      document.getElementById('finSalesAccount').value = cfg.salesAccountId;
+      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
+      if (!document.querySelector('#finPurLines .fin-line')) finAddPurchaseLine();
+      else document.querySelectorAll('#finPurLines [data-fin-line="docId"]').forEach((s) => finFillProductSelect(s));
+
+      document.querySelectorAll('.fin-nav-btn').forEach((b) => {
+        const on = b.dataset.view === appState.fin.view;
+        b.classList.toggle('bg-brand', on); b.classList.toggle('text-obsidian', on); b.classList.toggle('font-black', on);
+        b.classList.toggle('glass-card', !on); b.classList.toggle('font-bold', !on);
+      });
+      document.querySelectorAll('.fin-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'finPanel-' + appState.fin.view));
+
+      const key = finMonthKey();
+      const bal = finBalances();
+      const debts = finSupplierDebts();
+      renderFinSummary(key, bal, debts);
+      renderFinIncome(key);
+      renderFinAccounts(bal);
+      renderFinExpenses();
+      renderFinPurchases(debts);
+      finUpdateCountHint();
+      finUpdatePurchaseTotal();
+    }
+
+    function renderFinSummary(key, bal, debts) {
+      const s = monthStats(key);
+      const prev = key === 'all' ? null : monthStats(shiftMonth(key, -1));
+      const cash = Object.values(bal).reduce((a, b) => a + b, 0);
+      const stock = finStockValue();
+      const owed = Object.values(debts).reduce((a, b) => a + Math.max(0, b), 0);
+      let delta = '';
+      if (prev && prev.net !== 0) {
+        const pct = ((s.net - prev.net) / Math.abs(prev.net)) * 100;
+        delta = `<span dir="ltr" class="${pct >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${pct >= 0 ? '▲ +' : '▼ '}${pct.toFixed(0)}%</span> عن الشهر اللي قبله`;
+      }
+      const netMargin = s.products > 0 ? (s.net / s.products) * 100 : 0;
+      document.getElementById('finSummaryKpis').innerHTML = [
+        finKpi('المبيعات', s.products.toFixed(2), { border: 'border-r-brand', text: 'text-brand dark:text-brandBright' }, `${s.count} طلبية`),
+        finKpi('الربح (قبل المصاريف)', s.profit.toFixed(2), { border: 'border-r-indigo-500', text: 'text-indigo-500' }, s.missing ? `⚠️ ${s.missing} طلبية بدون سعر تكلفة` : ''),
+        finKpi('صافي الربح', s.net.toFixed(2), { border: 'border-r-emerald-500', text: s.net >= 0 ? 'text-emerald-500' : 'text-rose-500' }, delta),
+        finKpi('نسبة صافي الربح', `${netMargin.toFixed(1)}%`, { border: 'border-r-emerald-500', text: 'text-emerald-500' }, ''),
+        finKpi('المصاري اللي معك', cash.toFixed(2), { border: 'border-r-cyan-500', text: 'text-cyan-500' }, 'كل الحسابات'),
+        finKpi('قيمة البضاعة بالمخزون', stock.value.toFixed(2), { border: 'border-r-amber-500', text: 'text-amber-500' }, stock.missing ? `⚠️ ${stock.missing} منتج بدون سعر تكلفة` : 'بسعر التكلفة'),
+        finKpi('عليك للموردين', owed.toFixed(2), { border: 'border-r-rose-500', text: 'text-rose-500' }, ''),
+        finKpi('مصاريف الشهر', s.expenses.toFixed(2), { border: 'border-r-rose-500', text: 'text-rose-500' }, '')
+      ].join('');
+
+      document.getElementById('finSummaryAccounts').innerHTML = appState.fin.cfg.accounts.map((a) => finRowHtml(
+        `<div class="font-black text-sm">${escapeHtml(a.name)}${a.id === appState.fin.cfg.salesAccountId ? ' <span class="text-[10px] text-brand">(المبيعات)</span>' : ''}</div>`,
+        `<span class="font-num font-black text-sm ${bal[a.id] >= 0 ? '' : 'text-rose-500'}">${bal[a.id].toFixed(2)} د.أ</span>`)).join('')
+        + `<div class="flex justify-between px-3.5 pt-1 text-sm font-black"><span>المجموع</span><span class="font-num">${cash.toFixed(2)} د.أ</span></div>`;
+
+      const last = [];
+      for (let i = 5, k = currentMonthKey(); i >= 0; i--) last.push(shiftMonth(k, -i));
+      const rows = last.map((k) => monthStats(k));
+      const max = Math.max(1, ...rows.map((r) => Math.max(r.products, Math.abs(r.net))));
+      document.getElementById('finSummaryChart').innerHTML = rows.map((r) => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] font-bold"><span>${escapeHtml(monthLabel(r.key, { month: 'short', year: 'numeric' }))}</span><span class="font-num">${r.products.toFixed(0)} / <span class="${r.net >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${r.net.toFixed(0)}</span></span></div>
+          <div class="h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden"><div class="h-full brand-gradient-bg" style="width:${Math.round((r.products / max) * 100)}%"></div></div>
+          <div class="h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden"><div class="h-full ${r.net >= 0 ? 'bg-emerald-500' : 'bg-rose-500'}" style="width:${Math.round((Math.abs(r.net) / max) * 100)}%"></div></div>
+        </div>`).join('') + '<div class="flex gap-4 text-[11px] font-bold pt-1"><span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded brand-gradient-bg"></span>المبيعات</span><span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>صافي الربح</span></div>';
+    }
+
+    function renderFinIncome(key) {
+      const s = monthStats(key);
+      const x = finMonthExtras(key);
+      document.getElementById('finIncomeTitle').textContent = monthLabel(key);
+      const line = (label, v, opts = {}) => `
+        <div class="flex justify-between gap-3 px-3.5 py-2 rounded-xl ${opts.total ? 'bg-brand/10 font-black text-base' : 'bg-slate-100 dark:bg-white/5 font-bold'} ${opts.indent ? 'mr-4 text-xs' : ''}">
+          <span>${escapeHtml(label)}</span>
+          <span class="font-num whitespace-nowrap ${v < 0 ? 'text-rose-500' : opts.total ? 'text-emerald-500' : ''}" dir="ltr">${v.toFixed(2)}</span>
+        </div>`;
+      const uncosted = s.products - s.costedSales;
+      const parts = [line('المبيعات (المنتجات بعد الخصم)', s.products)];
+      if (uncosted > 0.004) parts.push(line(`مبيعات بدون سعر تكلفة (${s.missing} طلبية، مش داخلة بالربح)`, -uncosted));
+      parts.push(line('تكلفة البضاعة المباعة', -(s.costedSales - s.profit)));
+      parts.push(line('الربح (قبل المصاريف)', s.profit, { total: true }));
+      parts.push(line('رسوم التوصيل اللي دفعها الزبائن', s.shipping));
+      parts.push(line('المصاريف', -x.expenses));
+      Object.keys(x.byType).sort().forEach((t) => parts.push(line(t, -x.byType[t], { indent: true })));
+      if (Math.abs(x.adjust) > 0.004) parts.push(line('فروقات جرد الصندوق', x.adjust));
+      parts.push(line('صافي الربح', s.net, { total: true }));
+      parts.push(`<div class="pt-3 text-xs font-bold text-slate-500 dark:text-slate-400">مش داخل بالربح: شراء بضاعة <span class="font-num">${x.purchases.toFixed(2)}</span> د.أ (دفعت منها <span class="font-num">${x.purchasesPaid.toFixed(2)}</span>)، ودفعات للموردين <span class="font-num">${x.supplierPays.toFixed(2)}</span> د.أ.</div>`);
+      document.getElementById('finIncomeBody').innerHTML = parts.join('');
+    }
+
+    function renderFinAccounts(bal) {
+      const cfg = appState.fin.cfg;
+      const used = new Set();
+      appState.fin.entries.forEach((e) => { used.add(e.accountId); if (e.toAccountId) used.add(e.toAccountId); });
+      cfg.recurring.forEach((r) => used.add(r.accountId));
+      document.getElementById('finAccountsList').innerHTML = cfg.accounts.map((a) => `
+        <div class="grid grid-cols-2 sm:grid-cols-4 items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-white/5 text-xs">
+          <input value="${escapeHtml(a.name)}" maxlength="40" aria-label="اسم الحساب" data-change="fin-acc-name" data-id="${escapeHtml(a.id)}" class="${FIN_INPUT}" />
+          <label class="flex items-center gap-1.5 font-bold text-slate-500"><span class="whitespace-nowrap">افتتاحي</span><input type="number" step="0.01" value="${a.opening}" aria-label="الرصيد الافتتاحي" data-change="fin-acc-opening" data-id="${escapeHtml(a.id)}" class="w-full min-w-0 ${FIN_INPUT}" /></label>
+          <div class="font-num font-black text-sm ${bal[a.id] >= 0 ? '' : 'text-rose-500'}">${bal[a.id].toFixed(2)} د.أ</div>
+          <div class="text-left">${used.has(a.id) || a.id === cfg.salesAccountId || cfg.accounts.length < 2 ? '' : `<button type="button" data-action="fin-del-acc" data-id="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 font-black cursor-pointer">حذف</button>`}</div>
+        </div>`).join('');
+      const start = new Date(cfg.startedAtMs);
+      document.getElementById('finAccountsList').insertAdjacentHTML('beforeend',
+        `<p class="text-[11px] font-bold text-slate-400">المبيعات بتنحسب من الطلبيات المسلّمة من يوم ما بلّشت تستخدم المالية (${escapeHtml(start.toLocaleDateString('ar-JO-u-nu-latn'))})، فاكتب بالرصيد الافتتاحي المصاري اللي كانت معك قبلها.</p>`);
+
+      const sales = finSalesOrders().filter((o) => { const k = monthKeyOf(o.deliveredAtMs || o.createdAtMs); return finMonthKey() === 'all' || k === finMonthKey(); });
+      const salesSum = sales.reduce((a, o) => a + num(o.grandTotal), 0);
+      const moves = finEntriesOfMonth(['transfer', 'adjust', 'expense', 'purchase', 'supplierPay']).map((e) => {
+        const amt = e.kind === 'purchase' ? e.paid : e.amount;
+        const where = e.kind === 'transfer' ? `${escapeHtml(finAccName(e.accountId))} ← ${escapeHtml(finAccName(e.toAccountId))}` : escapeHtml(finAccName(e.accountId));
+        const sign = e.kind === 'adjust' ? (e.amount >= 0 ? '+' : '') : e.kind === 'transfer' ? '' : '−';
+        return finRowHtml(
+          `<div class="font-black">${escapeHtml(FIN_KIND_LABEL[e.kind])}${e.type ? ' · ' + escapeHtml(e.type) : ''}${e.supplierId ? ' · ' + escapeHtml(finSupName(e.supplierId)) : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${where}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+          `<span class="font-num font-black ${sign === '−' || e.amount < 0 ? 'text-rose-500' : sign === '+' ? 'text-emerald-500' : ''}" dir="ltr">${sign}${Math.abs(amt).toFixed(2)}</span>`, e.id);
+      });
+      document.getElementById('finMovesList').innerHTML =
+        finRowHtml(`<div class="font-black">مبيعات الطلبيات المسلّمة (${sales.length})</div><div class="text-slate-400 font-bold">بحساب ${escapeHtml(finAccName(cfg.salesAccountId))}</div>`,
+          `<span class="font-num font-black text-emerald-500" dir="ltr">+${salesSum.toFixed(2)}</span>`)
+        + (moves.join('') || finEmpty('ما في حركات ثانية بهالشهر'));
+    }
+
+    function renderFinExpenses() {
+      const cfg = appState.fin.cfg;
+      const list = finEntriesOfMonth(['expense']);
+      document.getElementById('finExpTotal').textContent = `${list.reduce((a, e) => a + e.amount, 0).toFixed(2)} د.أ`;
+      document.getElementById('finExpensesList').innerHTML = list.map((e) => finRowHtml(
+        `<div class="font-black">${escapeHtml(e.type || 'غيره')}${e.recurringId ? ' <span class="text-[10px] text-brand">🔁 شهري</span>' : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${escapeHtml(finAccName(e.accountId))}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+        `<span class="font-num font-black text-rose-500">${e.amount.toFixed(2)}</span>`, e.id)).join('') || finEmpty('ما في مصاريف بهالشهر');
+      document.getElementById('finTypesList').innerHTML = cfg.expenseTypes.map((t, i) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 text-xs font-bold">${escapeHtml(t)}
+          ${cfg.expenseTypes.length > 1 ? `<button type="button" data-action="fin-del-type" data-idx="${i}" class="text-rose-500 font-black cursor-pointer" aria-label="حذف النوع">✕</button>` : ''}</span>`).join('');
+      document.getElementById('finRecurringList').innerHTML = cfg.recurring.map((r) => finRowHtml(
+        `<div class="font-black">${escapeHtml(r.type)} · <span class="font-num">${r.amount.toFixed(2)}</span> د.أ</div><div class="text-slate-400 font-bold">كل شهر يوم <span class="font-num">${r.day}</span> · ${escapeHtml(finAccName(r.accountId))}${r.note ? ' · ' + escapeHtml(r.note) : ''}</div>`,
+        `<button type="button" data-action="fin-rec-toggle" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg ${r.active ? 'bg-amber-500/10 text-amber-500' : 'bg-emerald-500/10 text-emerald-500'} font-black cursor-pointer">${r.active ? 'إيقاف' : 'تشغيل'}</button><button type="button" data-action="fin-rec-del" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 font-black cursor-pointer" aria-label="حذف">✕</button>`)).join('') || finEmpty('ما في مصاريف متكررة');
+    }
+
+    function renderFinPurchases(debts) {
+      const cfg = appState.fin.cfg;
+      const used = new Set(appState.fin.entries.map((e) => e.supplierId).filter(Boolean));
+      document.getElementById('finSuppliersList').innerHTML = cfg.suppliers.map((s) => finRowHtml(
+        `<div class="font-black text-sm">${escapeHtml(s.name)}</div><div class="text-slate-400 font-bold">${s.phone ? `<span dir="ltr" class="font-num">${escapeHtml(s.phone)}</span>` : ''}${s.address ? ' · ' + escapeHtml(s.address) : ''}${s.note ? ' · ' + escapeHtml(s.note) : ''}</div>`,
+        `<span class="font-num font-black ${(debts[s.id] || 0) > 0 ? 'text-rose-500' : 'text-emerald-500'}">${(debts[s.id] || 0) > 0.004 ? 'عليك ' : (debts[s.id] || 0) < -0.004 ? 'إلك عنده ' : ''}${Math.abs(debts[s.id] || 0).toFixed(2)}</span>${used.has(s.id) ? '' : `<button type="button" data-action="fin-del-sup" data-id="${escapeHtml(s.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 font-black cursor-pointer" aria-label="حذف">✕</button>`}`)).join('') || finEmpty('ما في موردين لسا');
+      document.getElementById('finPurchasesList').innerHTML = finEntriesOfMonth(['purchase', 'supplierPay']).map((e) => {
+        if (e.kind === 'supplierPay') return finRowHtml(
+          `<div class="font-black">💸 دفعة لـ ${escapeHtml(finSupName(e.supplierId))}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${escapeHtml(finAccName(e.accountId))}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+          `<span class="font-num font-black">${e.amount.toFixed(2)}</span>`, e.id);
+        const items = e.lines.map((l) => `${escapeHtml(l.name)}${l.variant ? ' (' + escapeHtml(l.variant) + ')' : ''} × <span class="font-num">${l.qty}</span> @ <span class="font-num">${l.unitPrice.toFixed(2)}</span>`).join('، ');
+        return finRowHtml(
+          `<div class="font-black">📦 ${escapeHtml(finSupName(e.supplierId))}${e.invoiceNo ? ' · فاتورة ' + escapeHtml(e.invoiceNo) : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${items}${e.extras ? ` · شحن/جمارك <span class="font-num">${e.extras.toFixed(2)}</span>` : ''}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+          `<div class="text-left"><div class="font-num font-black">${e.total.toFixed(2)}</div><div class="text-[10px] font-bold ${e.total - e.paid > 0.004 ? 'text-rose-500' : 'text-emerald-500'}">${e.total - e.paid > 0.004 ? 'باقي ' + (e.total - e.paid).toFixed(2) : 'مدفوعة'}</div></div>`, e.id);
+      }).join('') || finEmpty('ما في مشتريات بهالشهر');
+    }
+
+    // ---- purchase lines ----
+    function finFillProductSelect(sel) {
+      const opts = [['', 'اختر المنتج']].concat(appState.products.map((p) => [p.docId, p.name]));
+      finFillSelect(sel, opts, true);
+    }
+    function finFillColorSelect(row) {
+      const p = appState.products.find((x) => x.docId === row.querySelector('[data-fin-line="docId"]').value);
+      const sel = row.querySelector('[data-fin-line="colorId"]');
+      const cols = p && Array.isArray(p.colors) ? p.colors : [];
+      if (!cols.length) { finFillSelect(sel, [['', 'بدون لون']], false); sel.required = false; return; }
+      finFillSelect(sel, [['', 'اختر اللون']].concat(cols.map((c, i) => [colorKeyAt(p, i), c.name])), true);
+      sel.required = isColorTracked(p);
+    }
+    function finAddPurchaseLine() {
+      const box = document.getElementById('finPurLines');
+      if (box.querySelectorAll('.fin-line').length >= 30) return;
+      box.insertAdjacentHTML('beforeend', `
+        <div class="fin-line grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <select data-fin-line="docId" required aria-label="المنتج" class="w-full ${FIN_INPUT} cursor-pointer"></select>
+          <select data-fin-line="colorId" aria-label="اللون" class="w-full ${FIN_INPUT} cursor-pointer"></select>
+          <input data-fin-line="qty" type="number" min="1" max="10000" step="1" required placeholder="الكمية" class="w-full ${FIN_INPUT}" />
+          <div class="flex gap-2">
+            <input data-fin-line="unitPrice" type="number" min="0" step="0.001" required placeholder="سعر القطعة" class="flex-1 min-w-0 ${FIN_INPUT}" />
+            <button type="button" data-action="fin-remove-line" class="px-3 rounded-xl bg-rose-500/10 text-rose-500 font-black cursor-pointer" aria-label="شيل السطر">✕</button>
+          </div>
+        </div>`);
+      const row = box.lastElementChild;
+      finFillProductSelect(row.querySelector('[data-fin-line="docId"]'));
+      finFillColorSelect(row);
+    }
+    function finReadPurchaseLines() {
+      return [...document.querySelectorAll('#finPurLines .fin-line')].map((row) => {
+        const get = (k) => row.querySelector(`[data-fin-line="${k}"]`).value;
+        const p = appState.products.find((x) => x.docId === get('docId'));
+        const colorId = get('colorId');
+        const cidx = p && colorId ? (p.colors || []).findIndex((c, i) => colorKeyAt(p, i) === colorId) : -1;
+        return {
+          p, docId: get('docId'), colorId: cidx > -1 ? colorId : '', variant: cidx > -1 ? p.colors[cidx].name : '',
+          name: p ? p.name : '', qty: Math.floor(num(get('qty'))), unitPrice: round2(get('unitPrice'))
+        };
+      });
+    }
+    function finPurchaseNumbers(lines) {
+      const subtotal = round2(lines.reduce((a, l) => a + l.qty * l.unitPrice, 0));
+      const extras = Math.max(0, round2(document.getElementById('finPurExtras').value));
+      return { subtotal, extras, total: round2(subtotal + extras) };
+    }
+    function finUpdatePurchaseTotal() {
+      const n = finPurchaseNumbers(finReadPurchaseLines().filter((l) => l.qty > 0));
+      document.getElementById('finPurTotal').innerHTML = `المجموع: <span class="font-num">${n.total.toFixed(2)}</span> د.أ <span class="text-xs text-slate-400">(البضاعة <span class="font-num">${n.subtotal.toFixed(2)}</span> + شحن/جمارك <span class="font-num">${n.extras.toFixed(2)}</span>)</span>`;
+    }
+
+    async function finSavePurchase() {
+      if (finNotReady()) return;
+      const lines = finReadPurchaseLines();
+      for (const l of lines) {
+        if (!l.p) { showToast('اختر المنتج بكل سطر'); return; }
+        if (isColorTracked(l.p) && !l.colorId) { showToast(`اختر اللون لـ ${l.name}`); return; }
+        if (!(l.qty >= 1 && l.qty <= 10000) || !(l.unitPrice >= 0)) { showToast('الكمية والسعر لازم يكونوا أرقام صحيحة'); return; }
+      }
+      if (!lines.length) return;
+      const supplierId = document.getElementById('finPurSupplier').value;
+      if (!supplierId) { showToast('اختر المورد (أو ضيفه تحت)'); return; }
+      const { subtotal, extras, total } = finPurchaseNumbers(lines);
+      const paid = Math.min(total, Math.max(0, round2(document.getElementById('finPurPaid').value)));
+      const accountId = document.getElementById('finPurAccount').value;
+
+      // landed cost of one piece: its price + its share of shipping/customs (by value, or by pieces if all prices are 0)
+      const pieces = lines.reduce((a, l) => a + l.qty, 0);
+      const landed = (l) => (subtotal > 0 ? l.unitPrice * (1 + extras / subtotal) : extras / pieces);
+      const byProduct = {};
+      lines.forEach((l) => {
+        const b = byProduct[l.docId] = byProduct[l.docId] || { p: l.p, lines: [], qty: 0, value: 0 };
+        b.lines.push({ colorId: l.colorId, variant: l.variant, qty: l.qty });
+        b.qty += l.qty;
+        b.value += l.qty * landed(l);
+      });
+      // new cost price = weighted average of the stock already there and the new pieces
+      const newCosts = {};
+      Object.keys(byProduct).forEach((id) => {
+        const b = byProduct[id];
+        const before = Math.max(0, num(b.p.stock));
+        const old = getCurrentCost(id);
+        const c = old === null || before === 0 ? b.value / b.qty : (before * old + b.value) / (before + b.qty);
+        newCosts[id] = Math.round(c * 1000) / 1000;
+      });
+      const entry = {
+        kind: 'purchase', date: isoDate(document.getElementById('finPurDate').value) || todayISO(), supplierId,
+        invoiceNo: str(document.getElementById('finPurInvoice').value.trim(), 40),
+        lines: lines.map((l) => ({ docId: l.docId, colorId: l.colorId, variant: l.variant, name: str(l.name, 150), qty: l.qty, unitPrice: l.unitPrice })),
+        extras, total, paid, amount: paid, accountId, note: str(document.getElementById('finPurNote').value.trim(), 120), createdAtMs: Date.now()
+      };
+      const id = finId('p');
+      if (finLive()) {
+        const batch = writeBatch(db);
+        batch.set(doc(finColRef(), id), entry);
+        Object.keys(byProduct).forEach((pid) => {
+          batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'products', pid), stockMoveForOrder(byProduct[pid].p, byProduct[pid].lines, 1).upd);
+        });
+        batch.set(getCostsDocRef(), { costs: newCosts }, { merge: true });
+        await batch.commit();
+      } else {
+        Object.keys(byProduct).forEach((pid) => {
+          const idx = appState.products.findIndex((x) => x.docId === pid);
+          appState.products[idx] = sanitizeProduct({ ...appState.products[idx], ...stockMoveForOrder(appState.products[idx], byProduct[pid].lines, 1).upd }, pid);
+        });
+        Object.assign(appState.costs, newCosts);
+        appState.fin.entries.push(sanitizeFinEntry(entry, id));
+        renderAllAdminUI();
+        renderBuyerProducts();
+      }
+      document.getElementById('finPurLines').innerHTML = '';
+      ['finPurInvoice', 'finPurExtras', 'finPurPaid', 'finPurNote'].forEach((k) => { document.getElementById(k).value = ''; });
+      finAddPurchaseLine();
+      finUpdatePurchaseTotal();
+      showToast(`انحفظت الفاتورة وزاد المخزون ${pieces} قطعة ✓`);
+    }
+
+    // deleting a purchase takes its pieces out of stock again (the cost price stays as it is)
+    async function finDeletePurchase(e) {
+      const touched = {};
+      e.lines.forEach((l) => { if (appState.products.some((p) => p.docId === l.docId)) (touched[l.docId] = touched[l.docId] || []).push(l); });
+      if (finLive()) {
+        const batch = writeBatch(db);
+        batch.delete(doc(finColRef(), e.id));
+        Object.keys(touched).forEach((pid) => {
+          const p = appState.products.find((x) => x.docId === pid);
+          batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'products', pid), stockMoveForOrder(p, touched[pid], -1).upd);
+        });
+        await batch.commit();
+      } else {
+        Object.keys(touched).forEach((pid) => {
+          const idx = appState.products.findIndex((x) => x.docId === pid);
+          appState.products[idx] = sanitizeProduct({ ...appState.products[idx], ...stockMoveForOrder(appState.products[idx], touched[pid], -1).upd }, pid);
+        });
+        appState.fin.entries = appState.fin.entries.filter((x) => x.id !== e.id);
+        renderAllAdminUI();
+        renderBuyerProducts();
+      }
+    }
+    function finRequestDelete(id) {
+      const e = appState.fin.entries.find((x) => x.id === id);
+      if (!e) return;
+      const msg = e.kind === 'purchase'
+        ? 'بننحذف الفاتورة وبنطلّع قطعها من المخزون. سعر التكلفة بضل زي ما هو.'
+        : `بننحذف هالـ${FIN_KIND_LABEL[e.kind]} (${(e.kind === 'purchase' ? e.paid : e.amount).toFixed(2)} د.أ) والأرصدة بتتحدّث.`;
+      openConfirmModal('حذف الحركة', msg, async () => {
+        try {
+          if (e.kind === 'purchase') await finDeletePurchase(e);
+          else if (finLive()) await deleteDoc(doc(finColRef(), id));
+          else { appState.fin.entries = appState.fin.entries.filter((x) => x.id !== id); renderFinanceAndReports(); }
+          showToast('انحذفت ✓');
+        } catch (err) { console.error(err); showToast('ما زبط الحذف'); }
+      });
+    }
+
+    function finUpdateCountHint() {
+      const acc = document.getElementById('finCountAccount').value;
+      const v = document.getElementById('finCountAmount').value;
+      const bal = finBalances()[acc];
+      const hint = document.getElementById('finCountHint');
+      if (bal === undefined) { hint.textContent = ''; return; }
+      const diff = v === '' ? null : round2(num(v) - bal);
+      hint.textContent = `الرصيد بالنظام: ${bal.toFixed(2)} د.أ` + (diff === null ? '' : diff === 0 ? ' · مطابق ✓' : ` · الفرق: ${diff > 0 ? '+' : ''}${diff.toFixed(2)} د.أ`);
+    }
+
+    function setFinView(v) {
+      if (!['summary', 'income', 'accounts', 'expenses', 'purchases'].includes(v)) return;
+      appState.fin.view = v;
+      renderAdminFinanceTab();
+    }
+    function finOnSubmit(formId, fn) {
+      document.getElementById(formId).addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!appState.adminUnlocked || finNotReady()) return;
+        try { await fn(ev.target); } catch (err) { console.error('Finance save error:', err); showToast('ما زبط الحفظ، جرّب مرة ثانية'); }
+      });
+    }
+    const finVal = (id) => document.getElementById(id).value;
+    finOnSubmit('finAccountForm', async (f) => {
+      const name = finVal('finAccName').trim();
+      if (!name) return;
+      await finSaveCfg({ accounts: appState.fin.cfg.accounts.concat({ id: finId('a'), name, opening: round2(finVal('finAccOpening')) }) });
+      f.reset();
+      showToast('انضاف الحساب ✓');
+    });
+    finOnSubmit('finTransferForm', async (f) => {
+      const from = finVal('finTrFrom'), to = finVal('finTrTo'), amount = round2(finVal('finTrAmount'));
+      if (from === to) { showToast('اختر حسابين مختلفين'); return; }
+      if (!(amount > 0)) return;
+      await finAddEntry({ kind: 'transfer', date: isoDate(finVal('finTrDate')) || todayISO(), amount, accountId: from, toAccountId: to, note: str(finVal('finTrNote').trim(), 120) });
+      document.getElementById('finTrAmount').value = ''; document.getElementById('finTrNote').value = '';
+      showToast('انسجّل التحويل ✓');
+    });
+    finOnSubmit('finCountForm', async () => {
+      const acc = finVal('finCountAccount');
+      const diff = round2(num(finVal('finCountAmount')) - finBalances()[acc]);
+      if (diff === 0) { showToast('الصندوق مطابق ✓'); return; }
+      await finAddEntry({ kind: 'adjust', date: todayISO(), amount: diff, accountId: acc, note: diff < 0 ? 'نقص بجرد الصندوق' : 'زيادة بجرد الصندوق' });
+      document.getElementById('finCountAmount').value = '';
+      showToast(`انسجّل فرق الجرد: ${diff.toFixed(2)} د.أ`);
+    });
+    finOnSubmit('finExpenseForm', async (f) => {
+      const amount = round2(finVal('finExpAmount'));
+      if (!(amount > 0)) return;
+      const date = isoDate(finVal('finExpDate')) || todayISO();
+      const base = { type: str(finVal('finExpType'), 30), amount, accountId: finVal('finExpAccount'), note: str(finVal('finExpNote').trim(), 120) };
+      if (document.getElementById('finExpRecurring').checked) {
+        // the month typed is the first one; the recurring item then adds every next month on the same day
+        const r = { id: finId('r'), ...base, day: Math.min(28, Number(date.slice(8, 10))), lastMonth: date.slice(0, 7), active: true };
+        await finAddEntry({ kind: 'expense', date, ...base, recurringId: r.id }, `rec_${r.id}_${date.slice(0, 7)}`);
+        await finSaveCfg({ recurring: appState.fin.cfg.recurring.concat(r) });
+      } else {
+        await finAddEntry({ kind: 'expense', date, ...base });
+      }
+      document.getElementById('finExpAmount').value = ''; document.getElementById('finExpNote').value = '';
+      document.getElementById('finExpRecurring').checked = false;
+      showToast('انسجّل المصروف ✓');
+    });
+    finOnSubmit('finTypeForm', async (f) => {
+      const t = finVal('finTypeName').trim();
+      if (!t || appState.fin.cfg.expenseTypes.includes(t)) { f.reset(); return; }
+      await finSaveCfg({ expenseTypes: appState.fin.cfg.expenseTypes.concat(t) });
+      f.reset();
+    });
+    finOnSubmit('finSupplierForm', async (f) => {
+      const name = finVal('finSupName').trim();
+      if (!name) return;
+      await finSaveCfg({ suppliers: appState.fin.cfg.suppliers.concat({ id: finId('s'), name, phone: finVal('finSupPhone').trim(), address: finVal('finSupAddress').trim(), note: finVal('finSupNote').trim() }) });
+      f.reset();
+      showToast('انضاف المورد ✓');
+    });
+    finOnSubmit('finSupPayForm', async () => {
+      const supplierId = finVal('finPaySupplier'), amount = round2(finVal('finPayAmount'));
+      if (!supplierId) { showToast('اختر المورد'); return; }
+      if (!(amount > 0)) return;
+      await finAddEntry({ kind: 'supplierPay', date: isoDate(finVal('finPayDate')) || todayISO(), supplierId, amount, accountId: finVal('finPayAccount'), note: str(finVal('finPayNote').trim(), 120) });
+      document.getElementById('finPayAmount').value = ''; document.getElementById('finPayNote').value = '';
+      showToast('انسجّلت الدفعة ✓');
+    });
+    finOnSubmit('finPurchaseForm', () => finSavePurchase());
+
+    const finPurchaseForm = document.getElementById('finPurchaseForm');
+    finPurchaseForm.addEventListener('change', (e) => {
+      if (e.target.matches('[data-fin-line="docId"]')) finFillColorSelect(e.target.closest('.fin-line'));
+      finUpdatePurchaseTotal();
+    });
+    finPurchaseForm.addEventListener('input', finUpdatePurchaseTotal);
+    document.getElementById('finCountForm').addEventListener('input', finUpdateCountHint);
+    document.getElementById('finCountForm').addEventListener('change', finUpdateCountHint);
+    document.getElementById('finMonthSelect').addEventListener('change', (e) => { appState.fin.month = e.target.value; renderAdminFinanceTab(); });
+
+    function finChange(el) {
+      if (finNotReady()) return;
+      const cfg = appState.fin.cfg;
+      const save = (patch) => finSaveCfg(patch).catch((err) => { console.error(err); showToast('ما زبط الحفظ'); });
+      if (el.dataset.change === 'fin-sales-account') save({ salesAccountId: el.value });
+      else if (el.dataset.change === 'fin-acc-name') {
+        const name = el.value.trim();
+        if (name) save({ accounts: cfg.accounts.map((a) => (a.id === el.dataset.id ? { ...a, name } : a)) });
+      } else if (el.dataset.change === 'fin-acc-opening') {
+        save({ accounts: cfg.accounts.map((a) => (a.id === el.dataset.id ? { ...a, opening: round2(el.value) } : a)) });
+      }
+    }
+    function finAction(action, el) {
+      if (action === 'fin-view') { setFinView(el.dataset.view); return; }
+      if (action === 'fin-add-line') { finAddPurchaseLine(); return; }
+      if (action === 'fin-remove-line') {
+        const rows = document.querySelectorAll('#finPurLines .fin-line');
+        if (rows.length > 1) el.closest('.fin-line').remove();
+        finUpdatePurchaseTotal();
+        return;
+      }
+      if (action === 'fin-del') { finRequestDelete(el.dataset.id); return; }
+      if (finNotReady()) return;
+      const cfg = appState.fin.cfg;
+      const id = el.dataset.id;
+      const save = (patch, msg) => finSaveCfg(patch).then(() => msg && showToast(msg)).catch((err) => { console.error(err); showToast('ما زبط الحفظ'); });
+      if (action === 'fin-del-acc') save({ accounts: cfg.accounts.filter((a) => a.id !== id) }, 'انحذف الحساب');
+      else if (action === 'fin-del-type') { const i = Number(el.dataset.idx); save({ expenseTypes: cfg.expenseTypes.filter((_, k) => k !== i) }); }
+      else if (action === 'fin-del-sup') save({ suppliers: cfg.suppliers.filter((s) => s.id !== id) }, 'انحذف المورد');
+      else if (action === 'fin-rec-toggle') {
+        // switching back on starts from this month (the months it was off stay empty)
+        save({ recurring: cfg.recurring.map((r) => (r.id === id ? { ...r, active: !r.active, lastMonth: r.active ? r.lastMonth : shiftMonth(currentMonthKey(), -1) } : r)) });
+      } else if (action === 'fin-rec-del') {
+        openConfirmModal('حذف المصروف المتكرر', 'ما رح ينضاف بالشهور الجاية. المصاريف اللي انسجّلت قبل بتضل.', () => save({ recurring: cfg.recurring.filter((r) => r.id !== id) }, 'انحذف ✓'));
+      }
+    }
 
     // ---------------- TAB 2: PRODUCTS, IMAGES & INVENTORY ----------------
     const adminGlobalStockToggle = document.getElementById('adminGlobalStockToggle');
@@ -7437,7 +8339,9 @@
         case 'remove-category': if (appState.adminUnlocked) removeFromConfigList('categories', idx); break;
         case 'remove-review': if (appState.adminUnlocked) removeFromConfigList('reviews', idx); break;
         case 'remove-faq': if (appState.adminUnlocked) removeFromConfigList('faqs', idx); break;
-        default: break;
+        default:
+          if (el.dataset.action.startsWith('fin-') && appState.adminUnlocked) finAction(el.dataset.action, el);
+          break;
       }
     });
     document.addEventListener('change', (e) => {
@@ -7445,6 +8349,7 @@
       if (!el || !appState.adminUnlocked) return;
       if (el.dataset.change === 'order-status') updateOrderStatus(el.dataset.id, el.value);
       else if (el.dataset.change === 'cfg-en') saveConfigItemEn(el);
+      else if (el.dataset.change.startsWith('fin-')) finChange(el);
       else if (el.dataset.change === 'product-flag') {
         adminToggleProductFlag(el.dataset.id, el.dataset.flag, el.checked).catch((err) => { console.error(err); showToast('ما زبط التعديل'); });
       }

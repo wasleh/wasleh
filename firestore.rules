@@ -11,6 +11,7 @@ rules_version = '2';
 //    customers/{uid}           owner reads/updates own profile (limited fields);
 //                              also holds lastOrderAt/lastOrderId (order throttle)
 //    adminPrivate/{doc}        admin only (cost prices, customer edits)
+//    finance/{entry}           admin only (expenses, purchases, transfers, cash counts)
 //  Anything else: denied.
 //
 //  Keep ADMIN_EMAILS in index.html in sync with isAdmin() below.
@@ -70,6 +71,11 @@ service cloud.firestore {
 
       // ---------- admin-only data (cost prices, customer edits/deletions)
       match /adminPrivate/{docId} {
+        allow read, write: if validApp(appId) && isAdmin();
+      }
+
+      // ---------- finance entries (expenses, purchases, transfers...): admin only, never customers
+      match /finance/{entryId} {
         allow read, write: if validApp(appId) && isAdmin();
       }
 

@@ -29,8 +29,12 @@ Everything lives under `artifacts/wasleh-jo-default/public/data/`:
 | `adminPrivate/productCosts` | Cost prices. Admin only. |
 | `adminPrivate/orderCosts` | The cost frozen for each order: `orders: { orderId: [cost per item] }`. Admin only. Never put costs on the order (the customer can read their order). |
 | `adminPrivate/customerOverrides` | Admin edits and deletions of customers. Admin only. |
+| `adminPrivate/finance` | Finance settings: `accounts` [{id, name, opening}], `salesAccountId`, `startedAtMs` (sales count from then), `expenseTypes`, `suppliers`, `recurring` (monthly expenses, `lastMonth` = last month added). Admin only. |
+| `finance/{id}` | One doc per money movement (`kind`: expense / transfer / adjust (cash count) / purchase / supplierPay; `date` YYYY-MM-DD, `amount`, `accountId`...). A purchase adds stock and updates the cost price (weighted average). Admin only (rules). |
 
 - Cancelling an order restores its stock automatically.
+- Setting an order to تم التسليم saves `deliveredAtMs` (0 when it leaves that status); the finance tab counts the cash of delivered orders into the sales account.
+- Profit = sales − cost of goods (before expenses). Net profit = profit + delivery fees − expenses ± cash-count differences. Buying stock is not an expense.
 - The monthly reports are computed from the orders.
 
 ## Hard rules: don't break these
