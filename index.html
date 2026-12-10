@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-b9RaVtIBZ791m/9mQXZW3ayzEzeck0Su9vylJGa86Jo=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-X95X/P3UBA42J37PHyNE8yZM63JtbXmbGYexeaCC3cA=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1909,23 +1909,6 @@
               </div>
             </div>
 
-            <div class="grid sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-white/10">
-              <div>
-                <label class="block text-xs font-extrabold mb-1.5">كود الخصم</label>
-                <input id="payPromoCode" type="text" dir="ltr" required class="font-num uppercase w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs font-extrabold mb-1.5">نسبة الخصم (%)</label>
-                <input id="payPromoPercent" type="number" min="0" max="90" required class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
-              </div>
-              <div class="flex items-end pb-2">
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <input id="payPromoActive" type="checkbox" checked class="w-5 h-5 accent-brand" />
-                  <span class="text-xs font-black">كود الخصم فعّال</span>
-                </label>
-              </div>
-            </div>
-
             <div class="grid sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200 dark:border-white/10">
               <div>
                 <label class="block text-xs font-extrabold mb-1.5">رابط صفحة إنستغرام</label>
@@ -1941,6 +1924,68 @@
               حفظ إعدادات التوصيل والدفع ✓
             </button>
           </form>
+
+          <!-- PROMO CODES (promoCodes/{CODE}) -->
+          <div id="promoAdminCard" class="glass-card rounded-3xl p-5 sm:p-8 max-w-3xl mx-auto space-y-5 mt-5">
+            <div class="border-b border-slate-200 dark:border-white/10 pb-4">
+              <h3 class="text-xl font-black">أكواد الخصم 🎟️</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">كل كود إله خصمه وشروطه. الزباين ما بشوفوا القائمة، بس بيجرّبوا الكود اللي بيعرفوه. الخصم على المنتجات (قبل التوصيل)، و⭐ = الكود اللي بيبين بأعلى الصفحة.</p>
+            </div>
+            <form id="promoForm" class="space-y-3" novalidate>
+              <div class="grid sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-extrabold mb-1.5">الكود</label>
+                  <input id="promoFCode" type="text" dir="ltr" maxlength="20" placeholder="UNI10" class="font-num uppercase w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold disabled:opacity-60" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1.5">نوع الخصم</label>
+                  <select id="promoFType" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold">
+                    <option value="percent">نسبة من المجموع (%)</option>
+                    <option value="fixed">مبلغ ثابت (د.أ)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1.5">قيمة الخصم</label>
+                  <input id="promoFValue" type="number" step="0.25" min="0" placeholder="10" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1.5">أقل مجموع للطلب (د.أ)</label>
+                  <input id="promoFMin" type="number" step="0.5" min="0" value="0" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">مجموع المنتجات قبل الخصم. 0 = أي طلب.</p>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1.5">بيبلش من (اختياري)</label>
+                  <input id="promoFStart" type="date" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1.5">آخر يوم بيشتغل (اختياري)</label>
+                  <input id="promoFEnd" type="date" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1.5">كم مرة بينستعمل بالمجموع</label>
+                  <input id="promoFMax" type="number" step="1" min="0" value="0" class="font-num w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold" />
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 = بلا حد.</p>
+                </div>
+                <div class="sm:col-span-2 flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="promoFPerCustomer" type="checkbox" class="w-5 h-5 accent-brand" />
+                    <span class="text-xs font-black">مرة وحدة لكل زبون (رقم هاتف)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="promoFActive" type="checkbox" checked class="w-5 h-5 accent-brand" />
+                    <span class="text-xs font-black">فعّال</span>
+                  </label>
+                </div>
+              </div>
+              <p id="promoFHint" class="text-xs font-bold text-brand dark:text-brandBright"></p>
+              <div class="flex flex-wrap gap-2">
+                <button id="promoFSubmit" type="submit" class="px-5 py-3 rounded-2xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">+ إضافة الكود</button>
+                <button id="promoFCancel" type="button" class="hidden px-5 py-3 rounded-2xl bg-slate-100 dark:bg-white/10 font-black text-sm cursor-pointer">إلغاء التعديل</button>
+              </div>
+            </form>
+            <div id="promoBarState" class="text-xs font-bold text-slate-500 dark:text-slate-400"></div>
+            <div id="promoList" class="space-y-2.5"></div>
+          </div>
         </section>
 
         <!-- ==================== TAB 6: SECURITY & BACKUP ==================== -->
@@ -2077,6 +2122,7 @@
             تطبيق
           </button>
         </div>
+        <p id="promoHint" class="hidden text-[11px] font-bold -mt-1"></p>
 
         <div class="space-y-1.5 text-sm">
           <div class="flex justify-between text-slate-500 dark:text-slate-400">
@@ -2455,14 +2501,14 @@
   <script type="module">
     // Real Firebase SDK v10.12.2 Integration (Connected to wasleh-37af8)
     let initializeApp, getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut;
-    let getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit;
+    let getFirestore, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit;
     const FIREBASE_SDK_BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
     async function loadFirebaseSdk() {
       const base = FIREBASE_SDK_BASE;
       const [a, au, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
       ({ initializeApp } = a);
       ({ getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } = au);
-      ({ getFirestore, doc, collection, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit } = fs);
+      ({ getFirestore, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit } = fs);
     }
 
     // ---- Firebase App Check (reCAPTCHA). Proves requests come from YOUR site, not a script.
@@ -2724,7 +2770,9 @@
       stockDraft: {},
       cart: [],
       wishlist: [],
-      appliedPromo: false,
+      appliedPromo: null, // the promo code doc the customer applied (checked again when ordering)
+      promoCodes: [],     // admin: all codes (preview mode: the store's codes, in memory)
+      promoUsedLocal: [], // preview mode: 'CODE|phone' of once-per-customer codes already used
       adminUnlocked: false,
       adminActiveTab: 'orders',
       adminOrderFilter: 'الكل',
@@ -2911,6 +2959,10 @@
       'سلة المشتريات 🛒': 'Shopping cart 🛒', 'سلتك فارغة حالياً 🛒': 'Your cart is empty 🛒', 'مبروك! حصلت على توصيل مجاني 🚚⚡': 'Congrats! You get free delivery 🚚⚡',
       'كود الخصم': 'Promo code', 'تطبيق': 'Apply', 'المجموع الفرعي:': 'Subtotal:', 'الخصم:': 'Discount:', 'الإجمالي (قبل التوصيل):': 'Total (before delivery):',
       'إتمام الطلب الآن ⚡': 'Checkout now ⚡', 'أكواد الخصم غير مفعلة حالياً': 'Promo codes are not active right now', 'كود الخصم غير صحيح': 'Invalid promo code',
+      'هالكود موقّف حالياً': 'This code is not active right now', 'هالكود لسا ما بلّش': "This code hasn't started yet",
+      'هالكود خلصت مدته': 'This code has expired', 'هالكود خلص عدد استعمالاته': 'This code has reached its usage limit',
+      'ما قدرنا نتأكد من الكود، جرّب كمان شوي': "We couldn't check the code, try again shortly", 'شلنا كود الخصم': 'Promo code removed',
+      'كود الخصم ما عاد موجود': 'This promo code no longer exists', 'كود الخصم تغيّر، طبّقه من جديد': 'The promo code changed, apply it again',
       // checkout
       'خطوة واحدة وتوصلك قطعتك': 'One step and it is on its way', 'معلومات التوصيل والدفع 🇯🇴': 'Delivery & payment details 🇯🇴',
       'الاسم الكامل *': 'Full name *', 'مثال: أحمد الزعبي': 'e.g. Ahmad Al-Zoubi', 'رقم الهاتف (واتساب) *': 'Phone number (WhatsApp) *', 'المحافظة *': 'Governorate *',
@@ -2968,6 +3020,10 @@
       [/^الحد الأقصى (\d+) منتج بالطلب الواحد$/, (m) => `Up to ${m[1]} products per order`],
       [/^أضف منتجات بقيمة ([\d.]+) د\.أ للحصول على توصيل مجاني$/, (m) => `Add ${m[1]} JOD more for free delivery`],
       [/^تم تفعيل كود الخصم \((.+)\) بنجاح 🎉$/, (m) => `Promo code (${m[1]}) applied 🎉`],
+      [/^هالكود للطلبات من ([\d.]+) د\.أ وفوق$/, (m) => `This code is for orders of ${m[1]} JOD or more`],
+      [/^✓ كود (.+): خصم ([\d.]+)%$/, (m) => `✓ Code ${m[1]}: ${m[2]}% off`],
+      [/^✓ كود (.+): خصم ([\d.]+) د\.أ$/, (m) => `✓ Code ${m[1]}: ${m[2]} JOD off`],
+      [/^ما قدرنا نبعث الطلب\. كود \((.+)\) بينستعمل مرة وحدة لكل رقم هاتف، وهالرقم استعمله قبل\.$/, (m) => `We couldn't send the order. Code (${m[1]}) can be used once per phone number, and this number already used it.`],
       [/^اشترى: (.+)$/, (m) => `Bought: ${m[1]}`],
       [/^وصلتنا طلبيتك \((.+)\) للمحافظة: (.+) — (.+)\. المجموع الإجمالي: ([\d.]+) د\.أ \((.+)\)\. رح نتواصل معك قريباً لتأكيد التسليم!$/s,
         (m) => `We got your order (${m[1]}) for ${i18nWord(m[2])} — ${m[3]}. Total: ${m[4]} JOD (${i18nWord(m[5])}). We'll contact you soon to confirm delivery!`]
@@ -3107,6 +3163,42 @@
       if (typeof g[gov] === 'number') return g[gov];
       return gov === 'عمّان' ? num(cfg.ammanFee, 2) : num(cfg.govFee, 3);
     }
+    // ---- promo codes: promoCodes/{CODE}. Same maths as promoUseOk() / promoMathOk() in firestore.rules.
+    const PROMO_CODE_RE = /^[A-Z0-9]{3,20}$/;
+    function sanitizePromo(d, code) {
+      d = d || {};
+      const int = (v) => Math.max(0, Math.floor(num(v)));
+      return {
+        code: str(code, 20), type: d.type === 'fixed' ? 'fixed' : 'percent', value: Math.max(0, num(d.value)),
+        minOrder: Math.max(0, num(d.minOrder)), startMs: int(d.startMs), endMs: int(d.endMs), maxUses: int(d.maxUses),
+        perCustomer: d.perCustomer === true, active: d.active === true, uses: int(d.uses),
+        lastOrderId: str(d.lastOrderId, 120), createdAtMs: int(d.createdAtMs)
+      };
+    }
+    // discount on the products' total (before delivery): a % of it, or a fixed amount (never more than the total)
+    function promoDiscount(p, subtotal) {
+      const d = p.type === 'fixed' ? Math.min(num(p.value), subtotal) : subtotal * num(p.value) / 100;
+      return Math.round(Math.max(0, d) * 100) / 100;
+    }
+    function promoLabel(p) { return p.type === 'fixed' ? `${num(p.value)} د.أ` : `${num(p.value)}%`; }
+    // why the code can't be used now ('' = it can)
+    function promoWhyNot(p, subtotal, nowMs) {
+      if (!p || !p.active) return 'هالكود موقّف حالياً';
+      if (p.startMs && nowMs < p.startMs) return 'هالكود لسا ما بلّش';
+      if (p.endMs && nowMs >= p.endMs) return 'هالكود خلصت مدته';
+      if (p.maxUses && p.uses >= p.maxUses) return 'هالكود خلص عدد استعمالاته';
+      if (subtotal < p.minOrder) return `هالكود للطلبات من ${p.minOrder.toFixed(2)} د.أ وفوق`;
+      return '';
+    }
+    function promoRef(code) { return doc(db, 'artifacts', appId, 'public', 'data', 'promoCodes', code); }
+    function promoUseRef(code, phone) { return doc(db, 'artifacts', appId, 'public', 'data', 'promoCodes', code, 'uses', phone); }
+    // the code an order used, for the admin panel: new orders carry promoCode/promoType/promoValue/discount,
+    // old ones only promoApplied + promoPercent (the store's single code)
+    function orderPromoText(o) {
+      if (typeof o.promoCode === 'string') return o.promoCode ? `${o.promoCode} (${promoLabel({ type: o.promoType, value: o.promoValue })})` : '';
+      return o.promoApplied ? `${num(o.promoPercent)}%` : '';
+    }
+
     function shipFeeForTotal(gov, afterDiscount, cfg) {
       const m = freeShipMinOf(cfg);
       return m > 0 && Number(num(afterDiscount).toFixed(2)) >= m ? 0 : shipFeeFor(gov, cfg);
@@ -3509,6 +3601,10 @@
         appState.customers = demo.customers;
         appState.ratings = buildPreviewRatings();
         appState.adminRatings = appState.ratings.slice();
+        appState.promoCodes = [
+          sanitizePromo({ type: 'percent', value: DEFAULT_CONFIG.promoPercent, active: true, uses: 0 }, DEFAULT_CONFIG.promoCode),
+          sanitizePromo({ type: 'fixed', value: 2, minOrder: 10, perCustomer: true, active: true }, 'WELCOME2')
+        ];
         computeRatingStats();
         const syncBadge = document.getElementById('adminSyncBadge');
         if (syncBadge) {
@@ -3668,6 +3764,7 @@
         (snap) => {
           appState._seeded = snap.exists();
           if (snap.exists()) {
+            appState._configLoaded = true;
             const raw = snap.data();
             appState.config = sanitizeConfig({ ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)), ...raw });
             // Old versions stored the admin PIN in this PUBLIC document: remove it.
@@ -3677,6 +3774,7 @@
           }
           renderAllBuyerUI();
           renderAllAdminUI();
+          migrateOldPromo();
         },
         (error) => console.error('Config listener error:', error)
       );
@@ -3921,7 +4019,7 @@
         annBar.classList.remove('hidden');
         document.getElementById('buyerAnnouncementText').textContent = cfgT('announcementText');
         const promoBtn = document.getElementById('copyTopPromoBtn');
-        if (cfg.promoActive === false) {
+        if (cfg.promoActive === false || !cfg.promoCode) {
           promoBtn.classList.add('hidden');
         } else {
           promoBtn.classList.remove('hidden');
@@ -4998,11 +5096,11 @@
 
     function getCartFinancials() {
       const subtotal = appState.cart.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
-      const isPromoValid = appState.appliedPromo && appState.config.promoActive !== false;
-      const discountRate = isPromoValid ? Number(appState.config.promoPercent || 0) / 100 : 0;
-      const discount = subtotal * discountRate;
+      const p = appState.appliedPromo;
+      const promoErr = p ? promoWhyNot(p, subtotal, Date.now()) : '';
+      const discount = p && !promoErr ? promoDiscount(p, subtotal) : 0;
       const afterDiscount = Math.max(0, subtotal - discount);
-      return { subtotal, discount, afterDiscount };
+      return { subtotal, discount, afterDiscount, promoErr };
     }
 
     function updateCartUI() {
@@ -5012,10 +5110,15 @@
       const listEl = document.getElementById('cartItemsList');
       const footerEl = document.getElementById('cartFooter');
       const promoBox = document.getElementById('cartPromoBox');
-      if (appState.config.promoActive === false) promoBox.classList.add('hidden');
-      else promoBox.classList.remove('hidden');
+      promoBox.classList.remove('hidden');
 
-      const { subtotal, discount, afterDiscount } = getCartFinancials();
+      const { subtotal, discount, afterDiscount, promoErr } = getCartFinancials();
+      const promoHint = document.getElementById('promoHint');
+      const ap = appState.appliedPromo;
+      promoHint.textContent = !ap ? '' : promoErr || `✓ كود ${ap.code}: خصم ${promoLabel(ap)}`;
+      promoHint.classList.toggle('hidden', !ap);
+      promoHint.classList.toggle('text-emerald-500', Boolean(ap && !promoErr));
+      promoHint.classList.toggle('text-amber-500', Boolean(ap && promoErr));
 
       const freeMin = freeShipMinOf(appState.config);
       const pct = freeMin > 0 ? Math.min(100, Math.round((afterDiscount / freeMin) * 100)) : 100;
@@ -5077,20 +5180,33 @@
       document.getElementById('cartTotalBeforeShip').textContent = `${afterDiscount.toFixed(2)} د.أ`;
     }
 
-    document.getElementById('applyPromoBtn').addEventListener('click', () => {
-      if (appState.config.promoActive === false) {
-        showToast('أكواد الخصم غير مفعلة حالياً');
-        return;
+    // A customer can read one code they typed (promoCodes/{CODE}), never the list.
+    async function fetchPromo(code) {
+      if (appState.firebaseReady && db) {
+        const snap = await getDoc(promoRef(code));
+        return snap.exists() ? sanitizePromo(snap.data(), code) : null;
       }
+      const p = appState.promoCodes.find((x) => x.code === code);
+      return p ? { ...p } : null;
+    }
+    let promoChecking = false;
+    document.getElementById('applyPromoBtn').addEventListener('click', async () => {
       const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
-      const validCode = String(appState.config.promoCode || 'UNI10').toUpperCase();
-      if (code && code === validCode) {
-        appState.appliedPromo = true;
-        updateCartUI();
-        showToast(`تم تفعيل كود الخصم (${validCode}) بنجاح 🎉`);
-      } else {
-        showToast('كود الخصم غير صحيح');
-      }
+      if (!code && appState.appliedPromo) { appState.appliedPromo = null; updateCartUI(); showToast('شلنا كود الخصم'); return; }
+      if (!PROMO_CODE_RE.test(code)) { showToast('كود الخصم غير صحيح'); return; }
+      if (promoChecking) return;
+      promoChecking = true;
+      let p = null;
+      try { p = await fetchPromo(code); }
+      catch (err) { console.error('Promo check error:', err); showToast('ما قدرنا نتأكد من الكود، جرّب كمان شوي'); return; }
+      finally { promoChecking = false; }
+      if (!p) { showToast('كود الخصم غير صحيح'); return; }
+      const why = promoWhyNot(p, getCartFinancials().subtotal, Date.now());
+      // under the minimum: keep it, the cart says how much it needs; anything else: refuse
+      if (why && !why.startsWith('هالكود للطلبات من')) { showToast(why); return; }
+      appState.appliedPromo = p;
+      updateCartUI();
+      showToast(why || `تم تفعيل كود الخصم (${code}) بنجاح 🎉`);
     });
 
     // Checkout Modal & Live Order Submission
@@ -5143,8 +5259,10 @@
       const linesByProduct = orderLinesByProduct(orderPayload.items);
       const productIds = Object.keys(linesByProduct);
 
+      const code = orderPayload.promoCode;
       await runTransaction(db, async (tx) => {
         // reads first
+        const promoSnap = code ? await tx.get(promoRef(code)) : null;
         const snaps = [];
         for (const id of productIds) {
           const ref = doc(db, 'artifacts', appId, 'public', 'data', 'products', id);
@@ -5158,8 +5276,23 @@
           const upd = stockTakeForOrder(sanitizeProduct(snap.data(), id), snap.data(), orderPayload.stockTake);
           if (upd) updates.push([ref, upd]);
         });
+        // the promo code: still usable, same terms as the order says, and its use is counted in this same write
+        let promoUpd = null;
+        if (code) {
+          const p = promoSnap.exists() ? sanitizePromo(promoSnap.data(), code) : null;
+          const sub = orderPayload.items.reduce((s, i) => s + i.price * i.qty, 0);
+          const why = !p ? 'كود الخصم ما عاد موجود'
+            : p.type !== orderPayload.promoType || p.value !== orderPayload.promoValue ? 'كود الخصم تغيّر، طبّقه من جديد'
+            : promoWhyNot(p, sub, orderPayload.createdAtMs);
+          if (why) { const e = new Error(why); e.code = 'wasleh/promo'; throw e; }
+          promoUpd = { p, data: { uses: p.uses + 1, lastOrderId: orderRef.id } };
+        }
         tx.set(orderRef, orderPayload);
         tx.set(custRef, { lastOrderAt: serverTimestamp(), lastOrderId: orderRef.id }, { merge: true });
+        if (promoUpd) {
+          tx.update(promoRef(code), promoUpd.data);
+          if (promoUpd.p.perCustomer) tx.set(promoUseRef(code, orderPayload.customerPhone), { orderId: orderRef.id });
+        }
         updates.forEach(([ref, upd]) => tx.update(ref, { ...upd, lastOrderId: orderRef.id }));
       });
       return orderRef.id;
@@ -5221,6 +5354,19 @@
         // ---- use the CURRENT catalog prices (never a price kept in the browser from earlier)
         refreshCartPricesFromCatalog();
         if (appState.cart.length === 0) { showToast('المنتجات اللي بسلتك ما عادت متوفرة'); updateCartUI(); return; }
+        // the promo code: read it again now (the owner may have changed or stopped it)
+        if (appState.appliedPromo) {
+          const fresh = await fetchPromo(appState.appliedPromo.code);
+          if (!fresh) { appState.appliedPromo = null; updateCartUI(); recalculateCheckoutTotals(); showToast('كود الخصم ما عاد موجود'); return; }
+          appState.appliedPromo = fresh;
+          const why = promoWhyNot(fresh, getCartFinancials().subtotal, Date.now());
+          if (why) { updateCartUI(); recalculateCheckoutTotals(); showToast(why); return; }
+          if (!(appState.firebaseReady && db) && fresh.perCustomer && appState.promoUsedLocal.includes(fresh.code + '|' + custPhone)) {
+            showToast(`ما قدرنا نبعث الطلب. كود (${fresh.code}) بينستعمل مرة وحدة لكل رقم هاتف، وهالرقم استعمله قبل.`); return;
+          }
+        }
+        const promo = appState.appliedPromo;
+        const { discount } = getCartFinancials();
         const { afterDiscount, shippingFee, grandTotal } = recalculateCheckoutTotals();
 
         const orderNumber = randomOrderNumber();
@@ -5241,9 +5387,12 @@
           productsTotal: Number(afterDiscount.toFixed(2)),
           shippingFee: Number(shippingFee.toFixed(2)),
           grandTotal: Number(grandTotal.toFixed(2)),
-          promoApplied: Boolean(appState.appliedPromo && appState.config.promoActive !== false),
-          // the store's % at the time (the rules check it), so the admin panel can re-check the discount later
-          promoPercent: appState.appliedPromo && appState.config.promoActive !== false ? Number(appState.config.promoPercent) || 0 : 0,
+          // the code and its terms at the time (the rules check them against promoCodes/{CODE}),
+          // so the admin panel can re-check the discount later
+          promoCode: promo ? promo.code : '',
+          promoType: promo ? promo.type : '',
+          promoValue: promo ? promo.value : 0,
+          discount: promo ? Number(discount.toFixed(2)) : 0,
           status: 'جديد',
           createdAtMs: live ? await serverNowMs() : Date.now(),
           createdAtText: timeFormatted,
@@ -5257,6 +5406,11 @@
           lastOrderSentAt = Date.now();
         } else {
           appState.orders.unshift({ docId: 'ord_' + Date.now(), ...orderPayload });
+          if (promo) {
+            const pc = appState.promoCodes.find((x) => x.code === promo.code);
+            if (pc) pc.uses += 1;
+            if (promo.perCustomer) appState.promoUsedLocal.push(promo.code + '|' + custPhone);
+          }
           for (const item of appState.cart) {
             const prod = appState.products.find((x) => x.docId === item.docId);
             if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) - item.qty);
@@ -5291,12 +5445,17 @@
         document.getElementById('checkoutSuccessView').classList.remove('hidden');
 
         appState.cart = [];
-        appState.appliedPromo = false;
+        appState.appliedPromo = null;
+        document.getElementById('promoCodeInput').value = '';
         updateCartUI();
         document.getElementById('checkoutForm').reset();
       } catch (err) {
         console.error('Order submit error:', err);
-        if (err && err.code === 'wasleh/out-of-stock') {
+        if (err && err.code === 'wasleh/promo') {
+          showToast(err.message);
+        } else if (err && err.code === 'permission-denied' && appState.appliedPromo && appState.appliedPromo.perCustomer) {
+          showToast(`ما قدرنا نبعث الطلب. كود (${appState.appliedPromo.code}) بينستعمل مرة وحدة لكل رقم هاتف، وهالرقم استعمله قبل.`);
+        } else if (err && err.code === 'wasleh/out-of-stock') {
           showToast(`الكمية المطلوبة من "${err.productName}" مش متوفرة حالياً. قلّل الكمية أو احذفه من السلة.`);
         } else if (err && err.code === 'permission-denied') {
           showToast('ما قدرنا نبعث الطلب. إذا بعثت طلب قبل شوي استنى دقيقة وجرّب، أو تأكد من المعلومات.');
@@ -5323,6 +5482,7 @@
       populateAdminBrandingForm();
       populateAdminContentTab();
       populateAdminPaymentsForm();
+      renderPromoAdmin();
     }
 
     // Tab Switching
@@ -5468,6 +5628,7 @@
 
             <div class="space-y-1">
               <div class="text-[11px] font-extrabold text-slate-400">القطع المطلوبة (شامل توصيل ${Number(ord.shippingFee || 0).toFixed(2)} د.أ):</div>
+              ${orderPromoText(ord) ? `<div class="text-[11px] font-extrabold text-emerald-500">🎟️ كود الخصم: <span class="font-num" dir="ltr">${escapeHtml(orderPromoText(ord))}</span>${typeof ord.promoCode === 'string' ? ` — خصم <span class="font-num">${num(ord.discount).toFixed(2)}</span> د.أ` : ''}</div>` : ''}
               ${itemsHtml}
             </div>
 
@@ -5547,14 +5708,21 @@
       });
       if (result.unknown) return result; // a product was deleted since: can't re-price this order
 
-      const pct = Math.min(90, Math.max(0, num(cfg.promoPercent))) / 100;
-      // Old orders don't say if the promo was used: accept either.
-      const promoOptions = ord.promoApplied === true ? [pct] : ord.promoApplied === false ? [0] : [0, pct];
-      const candidates = promoOptions.map((rate) => {
-        const after = Math.max(0, subtotal - subtotal * rate);
-        const ship = shipFeeForTotal(ord.governorate, after, cfg);
-        return after + ship;
-      });
+      let candidates;
+      if (typeof ord.promoCode === 'string') {
+        // new orders: the code's terms are on the order
+        const after = Math.max(0, subtotal - (ord.promoCode ? promoDiscount({ type: ord.promoType, value: ord.promoValue }, subtotal) : 0));
+        candidates = [after + shipFeeForTotal(ord.governorate, after, cfg)];
+      } else {
+        const pct = Math.min(90, Math.max(0, num(cfg.promoPercent))) / 100;
+        // Old orders don't say if the promo was used: accept either.
+        const promoOptions = ord.promoApplied === true ? [pct] : ord.promoApplied === false ? [0] : [0, pct];
+        candidates = promoOptions.map((rate) => {
+          const after = Math.max(0, subtotal - subtotal * rate);
+          const ship = shipFeeForTotal(ord.governorate, after, cfg);
+          return after + ship;
+        });
+      }
       result.expected = candidates[candidates.length - 1];
       const matchesTotal = candidates.some((t) => Math.abs(t - result.sent) <= 0.05);
       if (!matchesTotal) {
@@ -5571,10 +5739,15 @@
     // (The rules check this too, but only for orders of up to 5 lines.) Returns the reason, or ''.
     function verifyOrderPromo(ord) {
       const items = Array.isArray(ord.items) ? ord.items : [];
-      if (!items.length || typeof ord.promoApplied !== 'boolean') return ''; // very old order: nothing to compare
       const orig = ord.originalTotals || null;
       const sent = num(orig ? orig.productsTotal : ord.productsTotal, 0);
       const sum = items.reduce((s, i) => s + num(i.price) * num(i.qty), 0);
+      if (items.length && typeof ord.promoCode === 'string') {
+        const d = ord.promoCode ? promoDiscount({ type: ord.promoType, value: ord.promoValue }, sum) : 0;
+        if (Math.abs(sum - d - sent) <= 0.02 && Math.abs(num(ord.discount) - d) <= 0.02) return '';
+        return `مجموع المنتجات بالطلب ${sent.toFixed(2)} د.أ، والمفروض ${(sum - d).toFixed(2)} د.أ (${ord.promoCode ? `مع كود ${ord.promoCode}: خصم ${promoLabel({ type: ord.promoType, value: ord.promoValue })}` : 'بدون خصم'})`;
+      }
+      if (!items.length || typeof ord.promoApplied !== 'boolean') return ''; // very old order: nothing to compare
       const pct = ord.promoApplied
         ? Math.min(90, Math.max(0, Number.isFinite(ord.promoPercent) ? ord.promoPercent : num(appState.config.promoPercent)))
         : 0;
@@ -5655,7 +5828,9 @@
             }
           }
           await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId), orderUpdate);
+          if (sign !== 0) promoUsesFollowOrder(ord, sign).catch((e) => console.error('Promo uses update error:', e));
         } else {
+          if (sign !== 0) promoUsesFollowOrder(ord, sign);
           if (sign !== 0) touched.forEach((id) => {
             const idx = appState.products.findIndex((x) => x.docId === id);
             const { upd, moved } = stockMoveForOrder(appState.products[idx], linesByProduct[id], sign);
@@ -5692,7 +5867,8 @@
       const productsTotal = ord.productsTotal !== undefined ? Number(ord.productsTotal) : itemsSubtotal;
       const discount = Math.max(0, itemsSubtotal - productsTotal);
       const ap = ord.adminPricing;
-      const discountLabel = ap && ap.discountType === 'percent' && ap.discountAmount > 0 ? `الخصم (${ap.discountValue}%)` : 'الخصم';
+      const discountLabel = ap && ap.discountType === 'percent' && ap.discountAmount > 0 ? `الخصم (${ap.discountValue}%)`
+        : !ap && orderPromoText(ord) ? `الخصم (كود ${orderPromoText(ord)})` : 'الخصم';
       const shipping = Number(ord.shippingFee || 0);
       const grand = ord.grandTotal !== undefined ? Number(ord.grandTotal) : productsTotal + shipping;
       const jd = (n) => `${Number(n).toFixed(2)} د.أ`;
@@ -6429,7 +6605,9 @@
           items.push({ docId: p.docId, name: p.name, variant: (p.colors && p.colors[0] && p.colors[0].name) || 'قياسي', qty: rnd() < 0.2 ? 2 : 1, price: Number(p.price) });
         }
         const sub = items.reduce((s, it) => s + it.price * it.qty, 0);
-        const after = rnd() < 0.3 ? sub * 0.9 : sub;
+        const usePromo = rnd() < 0.3;
+        const disc = usePromo ? Math.round(sub * 10) / 100 : 0;
+        const after = sub - disc;
         const gov = govs[Math.floor(rnd() * govs.length)];
         const ship = shipFeeForTotal(gov, after, DEFAULT_CONFIG);
         const status = ageDays < 1 ? 'جديد' : ageDays < 2 ? 'قيد التجهيز' : ageDays < 3 ? 'مع المندوب' : (rnd() < 0.12 ? 'ملغي' : 'تم التسليم');
@@ -6438,6 +6616,7 @@
           uid: k < 5 ? demoCustomers[k].docId : 'guest', customerEmail: k < 5 ? demoCustomers[k].email : '', isGuest: k >= 5,
           governorate: gov, address: 'طلب تجريبي للمعاينة فقط', paymentMethod: 'كاش عند الاستلام', items,
           productsTotal: Number(after.toFixed(2)), shippingFee: ship, grandTotal: Number((after + ship).toFixed(2)),
+          promoCode: usePromo ? 'UNI10' : '', promoType: usePromo ? 'percent' : '', promoValue: usePromo ? 10 : 0, discount: disc,
           status, stockRestored: status === 'ملغي', createdAtMs: ms,
           createdAtText: new Date(ms).toLocaleString('ar-JO', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
         });
@@ -6623,6 +6802,7 @@
     function finAssignRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'orderCouriers'); }
     let finAssignUnsub = null;
     let finLogUnsub = null;
+    let promoUnsub = null;
 
     function finCfgRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'finance'); }
     function finColRef() { return collection(db, 'artifacts', appId, 'public', 'data', 'finance'); }
@@ -6648,6 +6828,12 @@
         appState.fin.logs = snap.docs.map((d) => sanitizeLog(d.data()));
         if (appState.adminUnlocked) renderFinLog();
       }, (e) => console.error('Change log listener error:', e));
+      promoUnsub = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'promoCodes'), (snap) => {
+        appState.promoCodes = snap.docs.map((d) => sanitizePromo(d.data(), d.id));
+        appState._promoLoaded = true;
+        migrateOldPromo();
+        if (appState.adminUnlocked) { renderPromoAdmin(); renderAdminOrdersTab(); }
+      }, (e) => console.error('Promo codes listener error:', e));
       finEntriesUnsub = onSnapshot(finColRef(), (snap) => {
         appState.fin.entries = snap.docs.map((d) => sanitizeFinEntry(d.data(), d.id)).filter(Boolean);
         finEntriesLoaded = true;
@@ -6660,6 +6846,8 @@
       if (finEntriesUnsub) { finEntriesUnsub(); finEntriesUnsub = null; }
       if (finAssignUnsub) { finAssignUnsub(); finAssignUnsub = null; }
       if (finLogUnsub) { finLogUnsub(); finLogUnsub = null; }
+      if (promoUnsub) { promoUnsub(); promoUnsub = null; }
+      appState._promoLoaded = false;
       finCfgLoaded = false;
       finEntriesLoaded = false;
       if (appState.firebaseReady) appState.fin = { ...appState.fin, cfg: sanitizeFinCfg({}), entries: [], assign: {}, logs: [] };
@@ -7560,7 +7748,10 @@
       const prodOf = (id) => appState.products.find((p) => p.docId === id);
       const keyOf = (o, i) => {
         if (by === 'governorate') return [o.governorate || '—', o.governorate || '—'];
-        if (by === 'promo') return o.promoApplied ? ['promo', `بكود الخصم (${num(o.promoPercent)}%)`] : ['none', 'بدون كود خصم'];
+        if (by === 'promo') {
+          if (typeof o.promoCode === 'string') return o.promoCode ? ['promo:' + o.promoCode, `بكود ${orderPromoText(o)}`] : ['none', 'بدون كود خصم'];
+          return o.promoApplied ? ['promo', `بكود الخصم (${num(o.promoPercent)}%)`] : ['none', 'بدون كود خصم'];
+        }
         if (by === 'category') { const p = prodOf(i.docId); const c = i.docId === 'student_bundle' ? 'باكج' : (p && p.category) || 'بدون قسم'; return [c, c]; }
         return [i.docId, i.name];
       };
@@ -7688,7 +7879,7 @@
           const r = computeOrderProfit(o);
           return [o.orderNumber, finMsISO(num(o.createdAtMs)), o.status, o.customerName, o.customerPhone, o.governorate,
             (o.items || []).map((i) => `${i.name}${i.variant ? ' (' + i.variant + ')' : ''} ×${i.qty}`).join(' | '),
-            round2(r.sales), round2(num(o.shippingFee)), round2(num(o.grandTotal)), o.promoApplied ? num(o.promoPercent) + '%' : '',
+            round2(r.sales), round2(num(o.shippingFee)), round2(num(o.grandTotal)), orderPromoText(o),
             r.complete ? round2(r.profit) : '', finReturnState(o).back || ''];
         });
       } else if (kind === 'moves') {
@@ -9168,9 +9359,6 @@
           <input type="number" step="0.25" min="0" max="50" required data-gov-fee="${escapeHtml(g)}" value="${shipFeeFor(g, c)}" class="font-num w-20 px-2 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold text-center" />
         </label>`).join('');
       $('payFreeShipMin').value = c.freeShipMin ?? 15;
-      $('payPromoCode').value = c.promoCode || '';
-      $('payPromoPercent').value = c.promoPercent ?? 10;
-      $('payPromoActive').checked = c.promoActive !== false;
       $('payInstaUrl').value = c.instagramUrl || '';
       $('payTiktokUrl').value = c.tiktokUrl || '';
     }
@@ -9194,9 +9382,6 @@
         whatsappNumber: $('payWhatsapp').value.replace(/[^0-9]/g, ''),
         govFees,
         freeShipMin,
-        promoCode: $('payPromoCode').value.trim().toUpperCase(),
-        promoPercent: Number($('payPromoPercent').value) || 0,
-        promoActive: $('payPromoActive').checked,
         instagramUrl: safeHttpsUrl(insta),
         tiktokUrl: safeHttpsUrl(tiktok)
       });
@@ -9209,6 +9394,227 @@
       document.querySelectorAll('#payGovFees [data-gov-fee]').forEach((el) => { if (el.dataset.govFee !== 'عمّان') el.value = v; });
       showToast('انحط السعر، اكبس حفظ تحت عشان يتثبّت');
     });
+
+    // ---------------- PROMO CODES (admin) ----------------
+    // Amman midnight of a YYYY-MM-DD day (Jordan is UTC+3 all year)
+    function ammanDayMs(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00+03:00') : 0; }
+    function promoState(p, now = Date.now()) {
+      if (!p.active) return ['موقّف', 'bg-slate-500/20 text-slate-400'];
+      if (p.startMs && now < p.startMs) return ['لسا ما بلّش', 'bg-sky-500/15 text-sky-500'];
+      if (p.endMs && now >= p.endMs) return ['انتهت مدته', 'bg-rose-500/15 text-rose-500'];
+      if (p.maxUses && p.uses >= p.maxUses) return ['خلص العدد', 'bg-amber-500/15 text-amber-500'];
+      return ['شغّال', 'bg-emerald-500/15 text-emerald-500'];
+    }
+    function promoTermsText(p) {
+      const parts = [`خصم ${promoLabel(p)}`];
+      if (p.minOrder > 0) parts.push(`للطلبات من ${p.minOrder.toFixed(2)} د.أ`);
+      if (p.startMs) parts.push(`من ${finMsISO(p.startMs)}`);
+      if (p.endMs) parts.push(`لآخر ${finMsISO(p.endMs - 1)}`);
+      parts.push(p.maxUses ? `${p.maxUses} مرة بالمجموع` : 'بلا حد للعدد');
+      if (p.perCustomer) parts.push('مرة لكل زبون');
+      return parts.join(' · ');
+    }
+    let promoEditing = '';
+    function promoFormRead() {
+      const code = $('promoFCode').value.trim().toUpperCase();
+      const type = $('promoFType').value === 'fixed' ? 'fixed' : 'percent';
+      const startMs = ammanDayMs($('promoFStart').value);
+      const endDay = ammanDayMs($('promoFEnd').value);
+      const v = {
+        code, type, value: Math.round(num($('promoFValue').value) * 100) / 100,
+        minOrder: Math.max(0, Math.round(num($('promoFMin').value) * 100) / 100),
+        startMs, endMs: endDay ? endDay + 86400000 : 0,
+        maxUses: Math.max(0, Math.floor(num($('promoFMax').value))),
+        perCustomer: $('promoFPerCustomer').checked, active: $('promoFActive').checked
+      };
+      let err = '';
+      if (!PROMO_CODE_RE.test(code)) err = 'الكود من 3 لـ 20 حرف إنجليزي أو رقم، بدون مسافات';
+      else if (!promoEditing && appState.promoCodes.some((x) => x.code === code)) err = `الكود ${code} موجود، عدّله من القائمة`;
+      else if (!(v.value > 0)) err = 'اكتب قيمة الخصم';
+      else if (type === 'percent' && v.value > 90) err = 'النسبة ما بتزيد عن 90%';
+      else if (type === 'fixed' && v.value > 500) err = 'المبلغ الثابت ما بزيد عن 500 د.أ';
+      else if (v.minOrder > 5000) err = 'أقل مجموع للطلب كبير كثير';
+      else if (v.startMs && v.endMs && v.endMs <= v.startMs) err = 'آخر يوم لازم يكون بعد يوم البداية';
+      return { v, err };
+    }
+    function promoFormHint() {
+      const { v, err } = promoFormRead();
+      if (err && $('promoFCode').value.trim() === '') { $('promoFHint').textContent = ''; return; }
+      $('promoFHint').textContent = err ? `⚠️ ${err}` : `الزبون اللي بيكتب ${v.code}: ${promoTermsText(v)}. مثال: طلب بـ 20 د.أ بينزل ${promoDiscount(v, 20).toFixed(2)} د.أ.`;
+    }
+    function promoFormReset() {
+      promoEditing = '';
+      $('promoForm').reset();
+      $('promoFCode').disabled = false;
+      $('promoFMin').value = '0'; $('promoFMax').value = '0'; $('promoFActive').checked = true;
+      $('promoFSubmit').textContent = '+ إضافة الكود';
+      $('promoFCancel').classList.add('hidden');
+      $('promoFHint').textContent = '';
+    }
+    function promoFormEdit(code) {
+      const p = appState.promoCodes.find((x) => x.code === code);
+      if (!p) return;
+      promoEditing = code;
+      $('promoFCode').value = code; $('promoFCode').disabled = true;
+      $('promoFType').value = p.type; $('promoFValue').value = p.value; $('promoFMin').value = p.minOrder;
+      $('promoFStart').value = p.startMs ? finMsISO(p.startMs) : '';
+      $('promoFEnd').value = p.endMs ? finMsISO(p.endMs - 1) : '';
+      $('promoFMax').value = p.maxUses; $('promoFPerCustomer').checked = p.perCustomer; $('promoFActive').checked = p.active;
+      $('promoFSubmit').textContent = `حفظ تعديل ${code}`;
+      $('promoFCancel').classList.remove('hidden');
+      promoFormHint();
+      $('promoForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function renderPromoAdmin() {
+      const list = $('promoList');
+      if (!list) return;
+      const cfg = appState.config;
+      const shown = cfg.promoActive !== false && cfg.promoCode ? cfg.promoCode : '';
+      $('promoBarState').innerHTML = shown
+        ? `⭐ الكود اللي بيبين بأعلى الصفحة: <span class="font-num" dir="ltr">${escapeHtml(shown)}</span> <button type="button" data-action="promo-star" data-code="" class="mr-2 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-rose-500 hover:text-white font-black cursor-pointer">شيله من أعلى الصفحة</button>`
+        : 'ما في كود بأعلى الصفحة. اكبس ⭐ جنب أي كود عشان يبين للزباين.';
+      // orders per code (cancelled ones don't count)
+      const stats = {};
+      appState.orders.forEach((o) => {
+        if (o.status === 'ملغي' || typeof o.promoCode !== 'string' || !o.promoCode) return;
+        const x = stats[o.promoCode] || (stats[o.promoCode] = { n: 0, disc: 0, sales: 0 });
+        x.n += 1; x.disc += num(o.discount); x.sales += num(o.productsTotal);
+      });
+      const codes = appState.promoCodes.slice().sort((a, b) => b.createdAtMs - a.createdAtMs || a.code.localeCompare(b.code));
+      if (!codes.length) { list.innerHTML = '<div class="p-6 text-center text-sm font-bold text-slate-400">ما في أكواد لسا. ضيف أول كود من فوق.</div>'; return; }
+      list.innerHTML = codes.map((p) => {
+        const [st, cls] = promoState(p);
+        const x = stats[p.code] || { n: 0, disc: 0, sales: 0 };
+        const c = escapeHtml(p.code);
+        const pct = p.maxUses ? Math.min(100, Math.round((p.uses / p.maxUses) * 100)) : 0;
+        return `
+          <div class="rounded-2xl p-4 bg-slate-50 dark:bg-obsidian border ${shown === p.code ? 'border-amber-400' : 'border-slate-200 dark:border-white/10'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-num text-base font-black tracking-wide" dir="ltr">${c}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[11px] font-black ${cls}">${st}</span>
+                ${shown === p.code ? '<span class="text-[11px] font-black text-amber-500">⭐ بأعلى الصفحة</span>' : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${shown === p.code ? '' : `<button type="button" data-action="promo-star" data-code="${c}" title="اعرضه بأعلى الصفحة" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-white text-xs font-black cursor-pointer">⭐</button>`}
+                <button type="button" data-action="promo-toggle" data-code="${c}" class="px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-white/10 hover:bg-brand hover:text-white text-xs font-black cursor-pointer">${p.active ? 'إيقاف ⏸' : 'تشغيل ▶'}</button>
+                <button type="button" data-action="promo-edit" data-code="${c}" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black cursor-pointer">تعديل ✏️</button>
+                <button type="button" data-action="promo-del" data-code="${c}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">حذف</button>
+              </div>
+            </div>
+            <div class="text-xs font-bold text-slate-600 dark:text-slate-300">${escapeHtml(promoTermsText(p))}</div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              <span>انستعمل <span class="font-num font-black text-slate-700 dark:text-slate-200">${p.uses}</span>${p.maxUses ? ` من <span class="font-num">${p.maxUses}</span>` : ''} مرة</span>
+              <span>طلبات مش ملغية: <span class="font-num">${x.n}</span></span>
+              <span>خصم أعطيته: <span class="font-num">${x.disc.toFixed(2)}</span> د.أ</span>
+              <span>مبيعات بعد الخصم: <span class="font-num">${x.sales.toFixed(2)}</span> د.أ</span>
+            </div>
+            ${p.maxUses ? `<div class="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden"><div class="h-full brand-gradient-bg" style="width:${pct}%"></div></div>` : ''}
+          </div>`;
+      }).join('');
+    }
+    function promoLive() { return !!(appState.firebaseReady && appState.currentUser && db); }
+    async function promoSave(code, data, isNew) {
+      if (promoLive()) {
+        if (isNew) await setDoc(promoRef(code), data);
+        else await updateDoc(promoRef(code), data);
+      } else {
+        const i = appState.promoCodes.findIndex((x) => x.code === code);
+        const next = sanitizePromo({ ...(i > -1 ? appState.promoCodes[i] : {}), ...data }, code);
+        if (i > -1) appState.promoCodes[i] = next; else appState.promoCodes.push(next);
+        renderPromoAdmin();
+      }
+    }
+    $('promoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { v, err } = promoFormRead();
+      if (err) { showToast(err); promoFormHint(); return; }
+      const { code, ...terms } = v;
+      const isNew = !promoEditing;
+      try {
+        await promoSave(code, isNew ? { ...terms, uses: 0, lastOrderId: '', createdAtMs: Date.now() } : terms, isNew);
+        if (finLive()) finLog(isNew ? 'إضافة كود خصم' : 'تعديل كود خصم', `${code}: ${promoTermsText(v)}`);
+        showToast(isNew ? `انضاف الكود ${code} ✓` : `انحفظ تعديل ${code} ✓`);
+        promoFormReset();
+      } catch (err2) { console.error('Promo save error:', err2); showToast('ما زبط حفظ الكود'); }
+    });
+    ['input', 'change'].forEach((ev) => $('promoForm').addEventListener(ev, promoFormHint));
+    $('promoFCancel').addEventListener('click', promoFormReset);
+    async function promoAction(action, code) {
+      const p = appState.promoCodes.find((x) => x.code === code);
+      try {
+        if (action === 'promo-edit') { promoFormEdit(code); return; }
+        if (action === 'promo-star') {
+          await persistConfigUpdates({ promoCode: code, promoActive: Boolean(code) });
+          renderPromoAdmin();
+          showToast(code ? `الكود ${code} صار يبين بأعلى الصفحة ⭐` : 'شلنا الكود من أعلى الصفحة');
+          return;
+        }
+        if (!p) return;
+        if (action === 'promo-toggle') {
+          await promoSave(code, { active: !p.active }, false);
+          if (finLive()) finLog(p.active ? 'إيقاف كود خصم' : 'تشغيل كود خصم', code);
+          showToast(p.active ? `وقّفنا ${code}` : `شغّلنا ${code}`);
+        }
+        if (action === 'promo-del') {
+          openConfirmModal('حذف كود خصم', `بنحذف الكود ${code}. الطلبات اللي استعملته بتضل زي ما هي، بس الكود ما عاد يشتغل.`, async () => {
+            try {
+              if (promoLive()) {
+                // its once-per-customer records go too, so a new code with the same name starts clean
+                const uses = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'promoCodes', code, 'uses'));
+                for (let i = 0; i < uses.docs.length; i += 400) {
+                  const b = writeBatch(db);
+                  uses.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
+                  await b.commit();
+                }
+                await deleteDoc(promoRef(code));
+                finLog('حذف كود خصم', `${code}: ${promoTermsText(p)} · انستعمل ${p.uses} مرة`);
+              } else {
+                appState.promoCodes = appState.promoCodes.filter((x) => x.code !== code);
+                appState.promoUsedLocal = appState.promoUsedLocal.filter((k) => !k.startsWith(code + '|'));
+                renderPromoAdmin();
+              }
+              if (appState.config.promoCode === code) await persistConfigUpdates({ promoCode: '', promoActive: false });
+              if (promoEditing === code) promoFormReset();
+              showToast(`انحذف ${code}`);
+            } catch (err) { console.error('Promo delete error:', err); showToast('ما زبط الحذف'); }
+          });
+        }
+      } catch (err) { console.error('Promo action error:', err); showToast('ما زبط التعديل'); }
+    }
+    // cancelling an order gives its use back; bringing it back takes it again
+    async function promoUsesFollowOrder(ord, sign) {
+      const code = typeof ord.promoCode === 'string' ? ord.promoCode : '';
+      if (!code) return;
+      if (promoLive()) {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(promoRef(code));
+          if (!snap.exists()) return;
+          const uses = sanitizePromo(snap.data(), code).uses;
+          tx.update(promoRef(code), { uses: Math.max(0, uses - sign) });
+        });
+      } else {
+        const p = appState.promoCodes.find((x) => x.code === code);
+        if (p) p.uses = Math.max(0, p.uses - sign);
+        renderPromoAdmin();
+      }
+    }
+    // The old single code in storeConfig (promoCode + promoPercent) becomes a code doc, once.
+    let promoMigrating = false;
+    function migrateOldPromo() {
+      const cfg = appState.config;
+      const code = String(cfg.promoCode || '').toUpperCase();
+      // only once both the real settings and the codes have arrived (never from the defaults)
+      if (promoMigrating || !promoLive() || !appState.isAdmin || !appState._configLoaded || !appState._promoLoaded || !PROMO_CODE_RE.test(code) || appState.promoCodes.some((x) => x.code === code)) return;
+      if (appState.promoCodes.length) return; // the owner already uses the new codes
+      promoMigrating = true;
+      const pct = Math.min(90, Math.max(0, num(cfg.promoPercent)));
+      setDoc(promoRef(code), {
+        type: 'percent', value: pct > 0 ? pct : 10, minOrder: 0, startMs: 0, endMs: 0, maxUses: 0,
+        perCustomer: false, active: cfg.promoActive !== false && pct > 0, uses: 0, lastOrderId: '', createdAtMs: Date.now()
+      }).then(() => finLog('نقل كود الخصم القديم', `${code}: خصم ${pct > 0 ? pct : 10}%`))
+        .catch((e) => { console.error('Promo migration error:', e); promoMigrating = false; });
+    }
 
     // Security: change PIN
     $('adminPinChangeForm').addEventListener('submit', async (e) => {
@@ -9903,6 +10309,9 @@
         case 'stock-cancel': if (appState.adminUnlocked) stockEditCancel(id); break;
         case 'stock-save': if (appState.adminUnlocked) stockEditSave(id).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
         case 'edit-product': if (appState.adminUnlocked) openEditProductModal(id); break;
+        case 'promo-edit': case 'promo-toggle': case 'promo-star': case 'promo-del':
+          if (appState.adminUnlocked) promoAction(el.dataset.action, el.dataset.code || '');
+          break;
         case 'product-move': {
           if (!appState.adminUnlocked) break;
           const cur = appState.products.findIndex((p) => p.docId === id) + 1;

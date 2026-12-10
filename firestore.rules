@@ -4,6 +4,8 @@ rules_version = '2';
 //  Wasleh.jo — Firestore security rules
 //  Data lives under: artifacts/{appId}/public/data/...
 //    storeConfig/main          public read, admin write (holds the delivery fees that orders are checked against)
+//    promoCodes/{CODE}         get one code: anyone; list: admin; buyers may only add 1 use with their order
+//      /uses/{phone}           once-per-customer record, created with the order; admin reads
 //    products/{id}             public read, admin write, buyers may only take
 //                              stock DOWN, inside the same write as their order
 //    orders/{id}               buyer creates (strictly validated), reads own;
@@ -50,6 +52,12 @@ service cloud.firestore {
     function orderPath(appId, orderId) {
       return /databases/$(database)/documents/artifacts/$(appId)/public/data/orders/$(orderId);
     }
+    function promoPath(appId, code) {
+      return /databases/$(database)/documents/artifacts/$(appId)/public/data/promoCodes/$(code);
+    }
+    function promoUsePath(appId, code, phone) {
+      return /databases/$(database)/documents/artifacts/$(appId)/public/data/promoCodes/$(code)/uses/$(phone);
+    }
 
     function shortStr(v, max) {
       return v is string && v.size() <= max;
@@ -71,6 +79,85 @@ service cloud.firestore {
         allow write: if validApp(appId) && isAdmin()
           && !('adminPin' in request.resource.data)    // never store a PIN in a public doc
           && (!('govFees' in request.resource.data) || request.resource.data.govFees is map);
+      }
+
+      // ---------- promo codes: promoCodes/{CODE} (the doc id is the code)
+      // Anyone may read ONE code they typed (get), nobody but the admin may list them.
+      // A buyer's only write: +1 on `uses` (and lastOrderId = their new order), in the commit that creates
+      // the order with this code. That write proves the code is usable and the discount is right.
+      match /promoCodes/{code} {
+        allow get: if validApp(appId);
+        allow list: if validApp(appId) && isAdmin();
+        allow create: if validApp(appId) && isAdmin() && code.matches('^[A-Z0-9]{3,20}$')
+          && validPromo(request.resource.data);
+        allow update: if validApp(appId)
+          && ((isAdmin() && validPromo(request.resource.data)) || promoUseOk(appId, code));
+        allow delete: if validApp(appId) && isAdmin();
+
+        // once-per-customer codes: one doc per phone number that used it ({phone}: '07XXXXXXXX'),
+        // created with the order; it can't be created twice, so the same number can't use the code again
+        match /uses/{phone} {
+          allow read, delete: if validApp(appId) && isAdmin();
+          allow create: if validApp(appId) && signedIn() && promoUseDocOk(appId, code, phone);
+        }
+      }
+      function validPromo(d) {
+        return d.keys().hasOnly(['type', 'value', 'minOrder', 'startMs', 'endMs', 'maxUses',
+                                 'perCustomer', 'active', 'uses', 'lastOrderId', 'createdAtMs'])
+          && d.type in ['percent', 'fixed']
+          && d.value is number && d.value > 0 && d.value <= (d.type == 'percent' ? 90 : 500)
+          && d.minOrder is number && d.minOrder >= 0
+          && d.startMs is int && d.startMs >= 0 && d.endMs is int && d.endMs >= 0
+          && d.maxUses is int && d.maxUses >= 0
+          && d.perCustomer is bool && d.active is bool
+          && d.uses is int && d.uses >= 0
+          && d.lastOrderId is string && d.createdAtMs is int;
+      }
+      function promoUseOk(appId, code) {
+        let b = resource.data;
+        let a = request.resource.data;
+        let me = getAfter(customerPath(appId, request.auth.uid)).data;
+        let o = getAfter(orderPath(appId, a.lastOrderId)).data;
+        let now = request.time.toMillis();
+        return signedIn()
+          && a.diff(b).affectedKeys().hasOnly(['uses', 'lastOrderId'])
+          && a.uses == b.uses + 1
+          // the order is this buyer's, created in this very commit (the customers/{uid} rule proves it's new)
+          && me.lastOrderAt == request.time && me.lastOrderId == a.lastOrderId
+          && o.uid == request.auth.uid
+          && o.promoCode == code
+          // the code is usable now
+          && b.active == true
+          && (b.startMs == 0 || now >= b.startMs)
+          && (b.endMs == 0 || now < b.endMs)
+          && (b.maxUses == 0 || b.uses < b.maxUses)
+          // the order carries the code's terms, and the discount is right
+          && o.promoType == b.type && o.promoValue == b.value
+          && promoMathOk(b, o)
+          // once per phone number: its uses/{phone} doc is created in this commit (can't exist before)
+          && (b.perCustomer == false
+              || (!exists(promoUsePath(appId, code, o.customerPhone))
+                  && existsAfter(promoUsePath(appId, code, o.customerPhone))));
+      }
+      // sum(price x qty) of all lines; percent: discount = sum x value / 100 (±0.01),
+      // fixed: discount = value, never more than the sum; productsTotal = sum - discount (±0.02)
+      function promoMathOk(p, o) {
+        let sub = fewLinesTotal(o.items) + lineTotal(o.items, 5) + lineTotal(o.items, 6)
+                  + lineTotal(o.items, 7) + lineTotal(o.items, 8) + lineTotal(o.items, 9);
+        let disc = p.type == 'percent' ? sub * p.value / 100.0 : (p.value < sub ? p.value : sub);
+        return sub >= p.minOrder
+          && o.discount is number
+          && math.abs(o.discount - disc) <= 0.01
+          && math.abs(o.productsTotal - (sub - o.discount)) <= 0.02;
+      }
+      function promoUseDocOk(appId, code, phone) {
+        let d = request.resource.data;
+        let o = getAfter(orderPath(appId, d.orderId)).data;
+        return d.keys().hasOnly(['orderId']) && d.orderId is string
+          && !exists(orderPath(appId, d.orderId))
+          && o.uid == request.auth.uid
+          && o.promoCode == code
+          && o.customerPhone == phone;
       }
 
       // ---------- admin-only data (cost prices, customer edits/deletions)
@@ -185,7 +272,7 @@ service cloud.firestore {
                'orderNumber', 'customerName', 'customerPhone', 'governorate', 'address',
                'paymentMethod', 'items', 'productsTotal', 'shippingFee', 'grandTotal',
                'status', 'createdAtMs', 'createdAtText', 'uid', 'customerEmail',
-               'isGuest', 'promoApplied', 'promoPercent', 'stockTake'
+               'isGuest', 'promoCode', 'promoType', 'promoValue', 'discount', 'stockTake'
              ])
           // who (unitCost / costLocked / stockRestored etc. are impossible thanks to hasOnly)
           && o.uid == request.auth.uid
@@ -200,8 +287,8 @@ service cloud.firestore {
                                'عجلون', 'المفرق', 'الكرك', 'الطفيلة', 'معان', 'العقبة']
           && o.address.matches('^.{3,150}$')
           && o.paymentMethod == 'كاش عند الاستلام'
-          && o.promoApplied is bool
-          && promoOk(appId, o)
+          // the promo fields (a code itself is checked by the promoCodes/{code} rule of this same commit)
+          && promoFieldsOk(appId, o, orderId)
           && (!('createdAtText' in o) || o.createdAtText.matches('^.{0,60}$'))
           // items & money (the admin panel re-checks every price against the catalog)
           // each line's shape here; that stockTake matches the lines is checked by the customers/{uid}
@@ -233,19 +320,6 @@ service cloud.firestore {
           && it.qty is int && it.qty > 0 && it.qty < 11 && !it.docId.matches('.*__.*')
           && it.price > 0 && it.price <= 1000;
       }
-      // Promo code: promoApplied = true only while the store's promo is on, and promoPercent must be the
-      // store's percent (false = 0). productsTotal = sum(price x qty) x (1 - promoPercent/100), ±0.02.
-      // Summing the lines costs too many expressions next to the line checks, so the sum is checked
-      // here for orders of up to 5 lines; for bigger ones the admin panel recomputes it and shows
-      // "⚠️ الخصم مش مطابق" (it does that for every order). Prices themselves can't be checked here:
-      // the admin panel re-checks them against the catalog ("⚠️ السعر مش مطابق").
-      function promoOk(appId, o) {
-        return (o.promoApplied
-                  ? storePromoIs(get(/databases/$(database)/documents/artifacts/$(appId)/public/data/storeConfig/main).data, o.promoPercent)
-                  : o.promoPercent == 0)
-          && (o.items.size() > 5
-              || math.abs(o.productsTotal - fewLinesTotal(o.items) * (1.0 - o.promoPercent / 100.0)) <= 0.02);
-      }
       // Delivery fee = the chosen governorate's fee from storeConfig (govFees; an old config without it:
       // ammanFee for عمّان, govFee for the rest), or 0 when productsTotal (after the discount) reaches
       // freeShipMin (0 = never free). Defaults = the site's defaults when the config doc is missing.
@@ -258,12 +332,6 @@ service cloud.firestore {
         return (fm > 0 && o.productsTotal >= fm)
           ? o.shippingFee == 0
           : (o.shippingFee - fee <= 0.01 && fee - o.shippingFee <= 0.01);
-      }
-      function storePromoIs(cfg, pct) {
-        return cfg.get('promoActive', true) != false && pct == storePromoPercent(cfg.get('promoPercent', 10));
-      }
-      function storePromoPercent(p) {
-        return p > 90 ? 90 : (p < 0 ? 0 : p);
       }
       function lineTotal(items, i) {
         return i < items.size() ? items[i].price * items[i].qty : 0;
@@ -386,6 +454,18 @@ service cloud.firestore {
           && existsAfter(orderPath(appId, d.lastOrderId))
           && orderLinesOk(o.items, o.stockTake)
           && shipOk(appId, o);
+      }
+      // Called from validNewOrder (the order rule). No code: promoType '', promoValue 0, discount 0, and
+      // productsTotal = sum(price x qty) ±0.02 (summed here
+      // for orders of up to 5 lines; the admin panel re-checks every order: "⚠️ الخصم مش مطابق").
+      // A code: its promoCodes/{code} doc must be updated in this same commit for this order (lastOrderId):
+      // that rule checks the code is usable and the discount maths, over all the lines.
+      // Prices themselves can't be checked here: the admin panel re-checks them ("⚠️ السعر مش مطابق").
+      function promoFieldsOk(appId, o, orderId) {
+        return o.promoCode == ''
+          ? (o.promoType == '' && o.promoValue == 0 && o.discount == 0
+             && (o.items.size() > 5 || math.abs(o.productsTotal - fewLinesTotal(o.items)) <= 0.02))
+          : getAfter(promoPath(appId, o.promoCode)).data.lastOrderId == orderId;
       }
       // stockTake must hold exactly the order's lines: key '<docId>' (no colour) or '<docId>__<colorId>',
       // value = that line's qty (the order rule already checked each line's shape and qty).
