@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-K94ZF1yfe4m6NAjHL18GUSLTPgY7FfUikZ5EDFS3N8U=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-R4rAoLlK8WXBsdMTQBq7yFm1nqfYQFe4yWhKqX+ennM=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1134,6 +1134,7 @@
               <button type="button" data-action="fin-view" data-view="accounts" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">💵 الحسابات</button>
               <button type="button" data-action="fin-view" data-view="expenses" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🧾 المصاريف</button>
               <button type="button" data-action="fin-view" data-view="purchases" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📦 المشتريات والموردين</button>
+              <button type="button" data-action="fin-view" data-view="stock" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🗃️ المخزون</button>
               <button type="button" data-action="fin-view" data-view="couriers" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🛵 المندوبين</button>
               <button type="button" data-action="fin-view" data-view="debts" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📒 الذمم</button>
               <button type="button" data-action="fin-view" data-view="owners" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">👤 رأس المال والشركاء</button>
@@ -1303,6 +1304,111 @@
             <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
               <h3 class="text-lg font-black">مشتريات ودفعات الشهر</h3>
               <div id="finPurchasesList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- stock: value, running low, slow movers, adjustments, stock count, item card -->
+          <div id="finPanel-stock" class="fin-panel hidden space-y-6">
+            <div id="finStockKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+                <div>
+                  <h3 class="text-lg font-black">قيمة المخزون بالتفصيل 🗃️</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">لكل منتج ولكل لون: الكمية، وقيمتها بسعر التكلفة وبسعر البيع، ومبيعات آخر 30 يوم، وقديش بتكفي.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <input id="finStockSearch" type="search" maxlength="60" placeholder="🔍 دوّر على منتج" aria-label="بحث" class="px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <select id="finStockSort" data-change="fin-stock-sort" aria-label="الترتيب" class="px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer">
+                    <option value="value">الأغلى قيمة أول</option>
+                    <option value="cover">اللي رح يخلص أول</option>
+                    <option value="slow">الأقدم بيعاً أول</option>
+                    <option value="qty">الأكثر قطع أول</option>
+                    <option value="name">حسب الاسم</option>
+                  </select>
+                </div>
+              </div>
+              <div id="finStockTable" class="space-y-2"></div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-6">
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                  <h3 class="text-lg font-black">رح يخلص قريب 🔔</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">حسب سرعة البيع بآخر 30 يوم. الاقتراح = قديش لازم تشتري عشان يكفيك 30 يوم.</p>
+                  <label class="flex items-center gap-2 mt-2 text-xs font-bold">نبّهني إذا بكفي أقل من
+                    <input id="finCoverDays" data-change="fin-cover-days" type="number" min="3" max="90" step="1" aria-label="عدد الأيام" class="font-num w-16 text-center px-2 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand" /> يوم</label>
+                </div>
+                <div id="finReorderList" class="space-y-2"></div>
+              </div>
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                  <h3 class="text-lg font-black">بضاعة راكدة 🐢</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">منتجات عندك منها وما انباع منها ولا قطعة من فترة. فكّر بعرض أو باكج عليها، أو لا تعيد تشتريها.</p>
+                  <label class="flex items-center gap-2 mt-2 text-xs font-bold">ما انباع منها من
+                    <input id="finSlowDays" data-change="fin-slow-days" type="number" min="7" max="365" step="1" aria-label="عدد الأيام" class="font-num w-16 text-center px-2 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand" /> يوم أو أكثر</label>
+                </div>
+                <div id="finSlowList" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-6">
+              <form id="finAdjForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                  <h3 class="text-lg font-black">نقص أو زيادة بالمخزون ✍️</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">بدل ما تنزّل الرقم من تبويب المخزون وتضيع القطعة، سجّلها هون مع السبب: المخزون بتعدّل، وتكلفتها بتنحسب صح بالربح.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="finAdjReason" aria-label="السبب" class="col-span-2 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer">
+                    <option value="damaged">💥 تالف أو مكسور (خسارة)</option>
+                    <option value="lost">❓ ضايع أو مسروق (خسارة)</option>
+                    <option value="gift">🎁 هدية لزبون (مصروف تسويق)</option>
+                    <option value="sample">📸 عيّنة أو تصوير أو إعلان (مصروف تسويق)</option>
+                    <option value="personal">👤 أخدتها لإلك (سحب بضاعة، مش خسارة)</option>
+                    <option value="found">➕ لقيت قطع زيادة (بترجع للمخزون)</option>
+                  </select>
+                  <select id="finAdjProduct" required aria-label="المنتج" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <select id="finAdjColor" aria-label="اللون" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finAdjQty" type="number" min="1" max="10000" step="1" required placeholder="عدد القطع" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="finAdjDate" type="date" required aria-label="التاريخ" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <select id="finAdjPartner" aria-label="مين أخدها" class="fin-partner-select hidden col-span-2 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finAdjNote" maxlength="120" placeholder="ملاحظة (اختياري)" class="col-span-2 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                </div>
+                <div id="finAdjHint" class="text-xs font-bold text-slate-500 dark:text-slate-400 min-h-[1rem]"></div>
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">تسجيل</button>
+              </form>
+
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                  <h3 class="text-lg font-black">كرت المنتج 📇</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">كل حركات منتج وحدة: شو اشتريت، شو انباع، وشو انخصم، ومن وين إجت الكمية اللي عندك.</p>
+                </div>
+                <select id="finItemSelect" data-change="fin-item" aria-label="اختر المنتج" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                <div id="finItemCard" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <form id="finStkCountForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+                <div>
+                  <h3 class="text-lg font-black">جرد المخزون 📝</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">عدّ القطع الموجودة عندك فعلاً واكتبها. الفاضي ما بنحسب. لما تعتمد، المخزون بصير زي العدّ، والفرق بنسجّل خسارة أو زيادة. الأحسن تجرد وما في طلبات عم تنجهز.</p>
+                </div>
+                <button type="button" data-action="fin-count-start" class="px-4 py-2.5 rounded-xl glass-card font-black text-xs cursor-pointer">📝 ابدأ جرد جديد</button>
+              </div>
+              <div id="finStkCountRows" class="space-y-2"></div>
+              <div id="finStkCountFoot" class="hidden space-y-3">
+                <div id="finStkCountSum" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-sm font-black"></div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">✓ اعتمد الجرد</button>
+                  <button type="button" data-action="fin-count-cancel" class="px-5 py-2.5 rounded-xl glass-card font-black text-sm cursor-pointer">إلغاء</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <h3 class="text-lg font-black">حركات المخزون بهالفترة</h3>
+              <div id="finStockMoves" class="space-y-2"></div>
             </div>
           </div>
 
@@ -5918,12 +6024,15 @@
       });
       s.margin = s.costedSales > 0 ? (s.profit / s.costedSales) * 100 : 0;
       s.avg = s.count ? s.products / s.count : 0;
-      // net profit = profit + delivery fees the customers paid − expenses − courier pay ± cash-count differences (finance tab)
+      // net profit = profit + delivery fees the customers paid − expenses − courier pay ± cash-count differences
+      //              − stock losses (damaged, lost, count differences) − goods given away (gifts, samples)   (finance tab)
       const x = finMonthExtras(key);
       const assign = (appState.fin && appState.fin.assign) || {};
       s.courierPay = valid.reduce((t, o) => t + (o.status === 'تم التسليم' && assign[o.docId] ? assign[o.docId].pay : 0), 0);
       s.expenses = x.expenses;
-      s.net = s.profit + s.shipping - x.expenses - s.courierPay + x.adjust;
+      s.stockLoss = x.stockLoss;
+      s.stockMarketing = x.stockMarketing;
+      s.net = s.profit + s.shipping - x.expenses - s.courierPay + x.adjust - x.stockLoss - x.stockMarketing;
       return s;
     }
 
@@ -6194,9 +6303,12 @@
     //   courierSettle {date, courierId, orderIds, collected, pay, amount (= collected − pay, cash handed over), accountId}
     //   capital / drawing {date, amount, accountId, partnerId ('' = the owner), note}   not profit, not expense
     // Which courier took an order (and his pay for it) lives in adminPrivate/orderCouriers, never on the order.
+    //   stockAdjust {date, reason, partnerId, lines [{docId, colorId, variant, name, qty (+ in / − out), unitCost, systemQty?, countedQty?}],
+    //                amount (= Σ qty × unitCost, − = stock lost)}   moves stock, no cash
+    //     reason: damaged / lost / found / count → stock loss; gift / sample → marketing; personal → goods drawing (not profit)
     // Sales come from the orders: delivered orders count into the sales account (from the day finance started).
     // Buying stock is not an expense: it becomes cost when the pieces sell (the product's cost price).
-    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing'];
+    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing', 'stockAdjust'];
     const FIN_DEFAULT_TYPES = ['تغليف', 'إعلانات', 'اشتراكات', 'مواصلات', 'توصيل', 'إيجار', 'رواتب', 'رسوم كليك/بنك', 'غيره'];
     const FIN_INPUT = 'px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand';
     let finCfgUnsub = null, finEntriesUnsub = null, finCfgLoaded = false, finEntriesLoaded = false, finRecurringBusy = false;
@@ -6231,6 +6343,8 @@
           if (x.govPay && typeof x.govPay === 'object') GOVERNORATES.forEach((g) => { if (x.govPay[g] !== undefined && x.govPay[g] !== '' && Number.isFinite(Number(x.govPay[g]))) govPay[g] = round2(x.govPay[g]); });
           return { id: str(x.id, 40), name: str(x.name, 40) || 'مندوب', phone: str(x.phone, 20), pay: round2(x.pay), govPay };
         }),
+        slowDays: Math.min(365, Math.max(7, Math.floor(num(c.slowDays, 60)))),
+        coverDays: Math.min(90, Math.max(3, Math.floor(num(c.coverDays, 14)))),
         partners: list(c.partners, 20).filter((x) => x && x.id).map((x) => ({ id: str(x.id, 40), name: str(x.name, 40) || 'شريك', share: Math.min(100, Math.max(0, round2(x.share))) })),
         recurring: list(c.recurring, 50).filter((r) => r && r.id).map((r) => ({
           id: str(r.id, 40), type: str(r.type, 30), amount: round2(r.amount), accountId: str(r.accountId, 40), note: str(r.note, 120),
@@ -6240,6 +6354,7 @@
         }))
       };
     }
+    const FIN_STOCK_REASONS = { damaged: '💥 تالف', lost: '❓ ضايع', gift: '🎁 هدية لزبون', sample: '📸 عيّنة/إعلان', personal: '📦 سحب بضاعة', found: '➕ لقيت زيادة', count: '📝 جرد' };
     function sanitizeFinEntry(e, id) {
       e = e && typeof e === 'object' ? e : {};
       if (!FIN_KINDS.includes(e.kind)) return null;
@@ -6257,6 +6372,15 @@
         out.pay = round2(e.pay);
       }
       if (e.kind === 'capital' || e.kind === 'drawing') out.partnerId = str(e.partnerId, 40);
+      if (e.kind === 'stockAdjust') {
+        out.reason = FIN_STOCK_REASONS[e.reason] ? e.reason : 'damaged';
+        out.partnerId = str(e.partnerId, 40);
+        out.lines = (Array.isArray(e.lines) ? e.lines.slice(0, 600) : []).filter((l) => l && typeof l === 'object').map((l) => ({
+          docId: str(l.docId, 120), colorId: str(l.colorId, 60), variant: str(l.variant, 60), name: str(l.name, 150),
+          qty: Math.trunc(num(l.qty)), unitCost: round2(l.unitCost),
+          systemQty: Math.max(0, Math.floor(num(l.systemQty))), countedQty: Math.max(0, Math.floor(num(l.countedQty)))
+        }));
+      }
       if (e.kind === 'purchase') {
         out.invoiceNo = str(e.invoiceNo, 40);
         out.lines = (Array.isArray(e.lines) ? e.lines.slice(0, 50) : []).filter((l) => l && typeof l === 'object').map((l) => ({
@@ -6269,7 +6393,7 @@
       }
       return out;
     }
-    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], assign: {}, view: 'summary', month: null };
+    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], assign: {}, view: 'summary', month: null, stockQ: '', stockSort: 'value', item: '' };
     function sanitizeAssign(raw) {
       const out = {};
       if (raw && typeof raw === 'object') Object.keys(raw).slice(0, 5000).forEach((k) => {
@@ -6430,19 +6554,24 @@
     // expenses, cash-count differences and purchases of a month ('all' = every month)
     function finMonthExtras(key) {
       const fin = appState.fin || { entries: [] };
-      const r = { expenses: 0, byType: {}, adjust: 0, purchases: 0, purchasesPaid: 0, supplierPays: 0 };
+      const r = { expenses: 0, byType: {}, adjust: 0, purchases: 0, purchasesPaid: 0, supplierPays: 0, stockLoss: 0, stockMarketing: 0, stockDrawn: 0 };
       fin.entries.forEach((e) => {
         if (key !== 'all' && e.date.slice(0, 7) !== key) return;
         if (e.kind === 'expense') { r.expenses += e.amount; r.byType[e.type || 'غيره'] = (r.byType[e.type || 'غيره'] || 0) + e.amount; }
         else if (e.kind === 'adjust') r.adjust += e.amount;
         else if (e.kind === 'purchase') { r.purchases += e.total; r.purchasesPaid += e.paid; }
         else if (e.kind === 'supplierPay') r.supplierPays += e.amount;
+        else if (e.kind === 'stockAdjust') {
+          if (e.reason === 'gift' || e.reason === 'sample') r.stockMarketing -= e.amount;
+          else if (e.reason === 'personal') r.stockDrawn -= e.amount;
+          else r.stockLoss -= e.amount;
+        }
       });
       return r;
     }
 
     // ---- rendering ----
-    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد', courierSettle: 'استلام من مندوب', capital: 'رأس مال', drawing: 'سحب شخصي' };
+    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد', courierSettle: 'استلام من مندوب', capital: 'رأس مال', drawing: 'سحب شخصي', stockAdjust: 'حركة مخزون' };
     function finMonthKey() { return appState.fin.month || currentMonthKey(); }
     function finEntriesOfMonth(kinds) {
       const k = finMonthKey();
@@ -6492,7 +6621,7 @@
       document.querySelectorAll('.fin-partner-select').forEach((s) => finFillSelect(s, [['', 'المالك']].concat(cfg.partners.map((x) => [x.id, x.name])), true));
       finFillSelect(document.getElementById('finSalesAccount'), accOpts, false);
       document.getElementById('finSalesAccount').value = cfg.salesAccountId;
-      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate', 'finOwnDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
+      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate', 'finOwnDate', 'finAdjDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
       if (!document.querySelector('#finPurLines .fin-line')) finAddPurchaseLine();
       else document.querySelectorAll('#finPurLines [data-fin-line="docId"]').forEach((s) => finFillProductSelect(s));
 
@@ -6511,6 +6640,7 @@
       renderFinAccounts(bal);
       renderFinExpenses();
       renderFinPurchases(debts);
+      renderFinStock();
       renderFinCouriers();
       renderFinDebts(debts);
       renderFinOwners(key);
@@ -6576,6 +6706,8 @@
       parts.push(line('الربح (قبل المصاريف)', s.profit, { total: true }));
       parts.push(line('رسوم التوصيل اللي دفعها الزبائن', s.shipping));
       if (s.courierPay > 0.004) parts.push(line('أجرة المندوبين', -s.courierPay));
+      if (x.stockMarketing > 0.004) parts.push(line('بضاعة للتسويق (هدايا وعيّنات، بسعر التكلفة)', -x.stockMarketing));
+      if (Math.abs(x.stockLoss) > 0.004) parts.push(line(x.stockLoss > 0 ? 'خسائر المخزون (تالف، ضايع، فروقات جرد)' : 'زيادة بالمخزون (جرد أو قطع لقيتها)', -x.stockLoss));
       parts.push(line('المصاريف', -x.expenses));
       Object.keys(x.byType).sort().forEach((t) => parts.push(line(t, -x.byType[t], { indent: true })));
       if (Math.abs(x.adjust) > 0.004) parts.push(line('فروقات جرد الصندوق', x.adjust));
@@ -6646,6 +6778,324 @@
           `<div class="font-black">📦 ${escapeHtml(finSupName(e.supplierId))}${e.invoiceNo ? ' · فاتورة ' + escapeHtml(e.invoiceNo) : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${items}${e.extras ? ` · شحن/جمارك <span class="font-num">${e.extras.toFixed(2)}</span>` : ''}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
           `<div class="text-left"><div class="font-num font-black">${e.total.toFixed(2)}</div><div class="text-[10px] font-bold ${e.total - e.paid > 0.004 ? 'text-rose-500' : 'text-emerald-500'}">${e.total - e.paid > 0.004 ? 'باقي ' + (e.total - e.paid).toFixed(2) : 'مدفوعة'}</div></div>`, e.id);
       }).join('') || finEmpty('ما في مشتريات بهالشهر');
+    }
+
+    // ---- stock ----
+    const FIN_OPEN_STATUSES = ['جديد', 'قيد التجهيز', 'مع المندوب'];
+    function finMsISO(ms) { return AMMAN_DAY_FMT.format(new Date(ms)); }
+    function finColorIdx(p, colorId) { return colorId ? (p.colors || []).findIndex((c, i) => colorKeyAt(p, i) === colorId) : -1; }
+    // pieces on the shelf for one product line ('' = the whole product)
+    function finQtyOf(p, colorId) {
+      if (isColorTracked(p) && colorId) { const i = finColorIdx(p, colorId); return i > -1 ? Math.max(0, num(p.colorStock[i])) : 0; }
+      return Math.max(0, num(p.stock));
+    }
+    // sales of the last 30 days and the last sale, per product and per product+colour (cancelled orders don't count)
+    function finSalesStats() {
+      const from = Date.now() - 30 * 864e5, by = {};
+      const touch = (k, q, ms) => { const b = by[k] = by[k] || { sold30: 0, last: 0 }; if (ms >= from) b.sold30 += q; if (ms > b.last) b.last = ms; };
+      appState.orders.forEach((o) => {
+        if (o.status === 'ملغي') return;
+        (o.items || []).forEach((i) => {
+          if (!i.docId || i.docId === 'student_bundle') return;
+          const q = Math.max(0, num(i.qty));
+          touch(i.docId, q, num(o.createdAtMs));
+          if (i.colorId) touch(stockKey(i.docId, i.colorId), q, num(o.createdAtMs));
+        });
+      });
+      return by;
+    }
+    function finCoverDaysOf(qty, sold30) { return sold30 > 0 ? qty / (sold30 / 30) : Infinity; }
+    function finStockRows() {
+      const st = finSalesStats();
+      const none = { sold30: 0, last: 0 };
+      return appState.products.map((p) => {
+        const qty = Math.max(0, num(p.stock));
+        const cost = getCurrentCost(p.docId);
+        const s = st[p.docId] || none;
+        const colors = isColorTracked(p) ? (p.colors || []).map((c, i) => {
+          const cs = st[stockKey(p.docId, colorKeyAt(p, i))] || none;
+          const q = Math.max(0, num(p.colorStock[i]));
+          return { name: c.name, qty: q, sold30: cs.sold30, cover: finCoverDaysOf(q, cs.sold30) };
+        }) : [];
+        return {
+          p, qty, cost, price: num(p.price), costValue: cost === null ? 0 : round2(qty * cost), saleValue: round2(qty * num(p.price)),
+          sold30: s.sold30, last: s.last, cover: finCoverDaysOf(qty, s.sold30), colors
+        };
+      });
+    }
+    function finCoverText(r) {
+      if (r.qty <= 0) return 'خلص';
+      if (!r.sold30) return 'ما في بيع';
+      return `${Math.floor(r.cover)} يوم`;
+    }
+    function finDaysAgo(ms) { return Math.floor((Date.now() - ms) / 864e5); }
+    function finAgoText(ms) { const d = finDaysAgo(ms); return d <= 0 ? 'اليوم' : d === 1 ? 'مبارح' : `قبل <span class="font-num">${d}</span> يوم`; }
+    function finStockLinesText(e) {
+      return e.lines.map((l) => `${escapeHtml(l.name)}${l.variant ? ' (' + escapeHtml(l.variant) + ')' : ''} <span class="font-num" dir="ltr">${l.qty > 0 ? '+' : ''}${l.qty}</span>`).join('، ') || 'ما في فروقات';
+    }
+    function renderFinStock() {
+      const cfg = appState.fin.cfg;
+      const rows = finStockRows();
+      const slowMs = cfg.slowDays * 864e5;
+      let reserved = 0;
+      appState.orders.forEach((o) => { if (FIN_OPEN_STATUSES.includes(o.status)) (o.items || []).forEach((i) => { if (i.docId !== 'student_bundle') reserved += Math.max(0, num(i.qty)); }); });
+      const t = rows.reduce((a, r) => {
+        a.pieces += r.qty; a.cost += r.costValue; a.sale += r.saleValue;
+        if (r.cost === null && r.qty > 0) a.missing += 1; else a.costedSale += r.saleValue;
+        return a;
+      }, { pieces: 0, cost: 0, sale: 0, costedSale: 0, missing: 0 });
+      document.getElementById('finStockKpis').innerHTML = [
+        finKpi('قيمة المخزون (بسعر التكلفة)', t.cost.toFixed(2), { border: 'border-r-amber-500', text: 'text-amber-500' }, t.missing ? `⚠️ <span class="font-num">${t.missing}</span> منتج بدون سعر تكلفة (مش محسوب)` : 'المصاري اللي حاطّها ببضاعة'),
+        finKpi('قيمته لو انباع كله', t.sale.toFixed(2), { border: 'border-r-cyan-500', text: 'text-cyan-500' }, 'بسعر البيع الحالي'),
+        finKpi('الربح المتوقع منه', round2(t.costedSale - t.cost).toFixed(2), { border: 'border-r-emerald-500', text: 'text-emerald-500' }, 'قبل الخصومات والمصاريف'),
+        finKpi('عدد القطع', String(t.pieces), { border: 'border-r-brand', text: 'text-brand' }, reserved ? `+ <span class="font-num">${reserved}</span> قطعة بطلبات لسا ما تسلّمت` : 'كل المنتجات')
+      ].join('');
+      renderFinStockTable(rows);
+      // running low
+      const cover = document.getElementById('finCoverDays'); if (document.activeElement !== cover) cover.value = cfg.coverDays;
+      const slow = document.getElementById('finSlowDays'); if (document.activeElement !== slow) slow.value = cfg.slowDays;
+      const low = rows.filter((r) => r.sold30 > 0 && r.cover < cfg.coverDays).sort((a, b) => a.cover - b.cover);
+      document.getElementById('finReorderList').innerHTML = low.map((r) => {
+        const buy = Math.max(0, Math.ceil(r.sold30) - r.qty);
+        const out = r.colors.filter((c) => c.qty <= 0 && c.sold30 > 0).map((c) => escapeHtml(c.name)).join('، ');
+        return finRowHtml(
+          `<div class="font-black text-sm">${escapeHtml(r.p.name)}</div><div class="text-slate-400 font-bold">باقي <span class="font-num">${r.qty}</span> · انباع <span class="font-num">${r.sold30}</span> بآخر 30 يوم · ${r.qty > 0 ? `بكفي تقريباً <span class="font-num">${Math.floor(r.cover)}</span> يوم` : '<span class="text-rose-500">خلص</span>'}${out ? ` · <span class="text-rose-500">خلص لون: ${out}</span>` : ''}</div>`,
+          buy ? `<div class="text-left"><div class="font-black text-amber-500">اشتري <span class="font-num">${buy}</span></div>${r.cost !== null ? `<div class="text-[10px] font-bold text-slate-400">تقريباً <span class="font-num">${(buy * r.cost).toFixed(2)}</span> د.أ</div>` : ''}</div>` : '');
+      }).join('') || finEmpty('كل إشي مكفّي ✓');
+      // slow movers
+      const now = Date.now();
+      const dead = rows.filter((r) => r.qty > 0 && (!r.last || now - r.last > slowMs)).sort((a, b) => b.costValue - a.costValue || a.last - b.last);
+      const deadValue = dead.reduce((a, r) => a + r.costValue, 0);
+      document.getElementById('finSlowList').innerHTML = (dead.length ? `<div class="px-3.5 py-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-black">مصاري نايمة ببضاعة راكدة: <span class="font-num">${deadValue.toFixed(2)}</span> د.أ</div>` : '')
+        + dead.map((r) => finRowHtml(
+          `<div class="font-black text-sm">${escapeHtml(r.p.name)}</div><div class="text-slate-400 font-bold">${r.last ? `آخر بيع ${finAgoText(r.last)} (<span class="font-num">${finMsISO(r.last)}</span>)` : 'ما انباع منه ولا قطعة'} · <span class="font-num">${r.qty}</span> قطعة</div>`,
+          `<span class="font-num font-black">${r.cost === null ? '—' : r.costValue.toFixed(2)}</span>`)).join('') || (dead.length ? '' : finEmpty('ما في بضاعة راكدة ✓'));
+      // adjustment form + item card + moves
+      finFillProductSelect(document.getElementById('finAdjProduct'));
+      finAdjFillColors();
+      finAdjUpdate();
+      const itemSel = document.getElementById('finItemSelect');
+      finFillSelect(itemSel, [['', 'اختر المنتج']].concat(appState.products.map((x) => [x.docId, x.name])), false);
+      if (appState.products.some((x) => x.docId === appState.fin.item)) itemSel.value = appState.fin.item;
+      renderFinItemCard();
+      document.getElementById('finStockMoves').innerHTML = finEntriesOfMonth(['stockAdjust']).map((e) => finRowHtml(
+        `<div class="font-black">${FIN_STOCK_REASONS[e.reason]}${e.reason === 'personal' ? ' · ' + escapeHtml(finPartnerName(e.partnerId)) : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${finStockLinesText(e)}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+        `<span class="font-num font-black ${e.amount < 0 ? 'text-rose-500' : 'text-emerald-500'}" dir="ltr">${e.amount > 0 ? '+' : ''}${e.amount.toFixed(2)}</span>`, e.id)).join('') || finEmpty('ما في حركات مخزون بهالفترة');
+    }
+    function renderFinStockTable(rows) {
+      rows = rows || finStockRows();
+      const cfg = appState.fin.cfg;
+      const q = appState.fin.stockQ.trim().toLowerCase();
+      if (q) rows = rows.filter((r) => r.p.name.toLowerCase().includes(q) || (r.p.category || '').toLowerCase().includes(q));
+      const sorters = {
+        value: (a, b) => b.costValue - a.costValue || b.saleValue - a.saleValue,
+        cover: (a, b) => (a.qty > 0) - (b.qty > 0) || Math.min(a.cover, 1e9) - Math.min(b.cover, 1e9),
+        slow: (a, b) => a.last - b.last,
+        qty: (a, b) => b.qty - a.qty,
+        name: (a, b) => a.p.name.localeCompare(b.p.name, 'ar')
+      };
+      rows = rows.slice().sort(sorters[appState.fin.stockSort] || sorters.value);
+      document.getElementById('finStockSort').value = appState.fin.stockSort;
+      const cell = (label, value, cls) => `<div class="rounded-xl bg-white dark:bg-white/5 px-2.5 py-1.5"><div class="text-[10px] text-slate-400 font-bold">${label}</div><div class="font-num font-black ${cls || ''}">${value}</div></div>`;
+      const now = Date.now();
+      document.getElementById('finStockTable').innerHTML = rows.map((r) => {
+        const tags = [];
+        if (r.qty <= 0) tags.push('<span class="px-2 py-0.5 rounded-lg bg-rose-500/10 text-rose-500">نفد</span>');
+        else if (r.sold30 > 0 && r.cover < cfg.coverDays) tags.push('<span class="px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-500">رح يخلص</span>');
+        if (r.qty > 0 && (!r.last || now - r.last > cfg.slowDays * 864e5)) tags.push('<span class="px-2 py-0.5 rounded-lg bg-slate-500/10 text-slate-500">راكد</span>');
+        if (r.cost === null) tags.push('<span class="px-2 py-0.5 rounded-lg bg-rose-500/10 text-rose-500">⚠️ بدون تكلفة</span>');
+        const colors = r.colors.map((c) => `<span class="inline-block px-2 py-0.5 rounded-lg bg-white dark:bg-white/10 font-bold ${c.qty <= 0 ? 'text-rose-500' : ''}">${escapeHtml(c.name)}: <span class="font-num">${c.qty}</span>${c.sold30 ? ` · بكفي <span class="font-num">${c.qty > 0 ? Math.floor(c.cover) : 0}</span> يوم` : ''}</span>`).join(' ');
+        return `
+          <div class="rounded-2xl bg-slate-100 dark:bg-white/5 p-3 text-xs space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-black text-sm">${escapeHtml(r.p.name)} <span class="inline-flex flex-wrap gap-1 text-[10px] font-black align-middle">${tags.join('')}</span></div>
+              <div class="font-black"><span class="font-num text-base">${r.qty}</span> قطعة</div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              ${cell('تكلفة القطعة', r.cost === null ? '—' : r.cost.toFixed(2))}
+              ${cell('قيمتها بالتكلفة', r.cost === null ? '—' : r.costValue.toFixed(2), 'text-amber-500')}
+              ${cell('قيمتها بالبيع', r.saleValue.toFixed(2), 'text-cyan-500')}
+              ${cell('انباع بآخر 30 يوم', String(r.sold30))}
+              ${cell('بتكفي', finCoverText(r), r.qty > 0 && r.sold30 > 0 && r.cover < cfg.coverDays ? 'text-amber-500' : '')}
+            </div>
+            ${colors ? `<div class="flex flex-wrap gap-1">${colors}</div>` : ''}
+            <div class="text-[10px] font-bold text-slate-400">${r.last ? `آخر بيع: <span class="font-num">${finMsISO(r.last)}</span> (${finAgoText(r.last)})` : 'ما انباع ولا مرة'}</div>
+          </div>`;
+      }).join('') || finEmpty(q ? 'ما في منتج بهالاسم' : 'ما في منتجات');
+    }
+
+    // ---- stock adjustment form ----
+    function finAdjFillColors() {
+      const p = appState.products.find((x) => x.docId === document.getElementById('finAdjProduct').value);
+      const sel = document.getElementById('finAdjColor');
+      const cols = p && Array.isArray(p.colors) ? p.colors : [];
+      if (!cols.length) { finFillSelect(sel, [['', 'بدون لون']], false); sel.required = false; return; }
+      finFillSelect(sel, [['', isColorTracked(p) ? 'اختر اللون' : 'كل الألوان']].concat(cols.map((c, i) => [colorKeyAt(p, i), c.name])), true);
+      sel.required = isColorTracked(p);
+    }
+    function finAdjRead() {
+      const p = appState.products.find((x) => x.docId === document.getElementById('finAdjProduct').value);
+      const reason = document.getElementById('finAdjReason').value;
+      const colorId = p ? document.getElementById('finAdjColor').value : '';
+      const cidx = p ? finColorIdx(p, colorId) : -1;
+      const qty = Math.floor(num(document.getElementById('finAdjQty').value));
+      const cost = p ? getCurrentCost(p.docId) : null;
+      return { p, reason, colorId: cidx > -1 ? colorId : '', variant: cidx > -1 ? p.colors[cidx].name : '', qty, cost, has: p ? finQtyOf(p, cidx > -1 ? colorId : '') : 0 };
+    }
+    function finAdjUpdate() {
+      const a = finAdjRead();
+      document.getElementById('finAdjPartner').classList.toggle('hidden', a.reason !== 'personal');
+      const hint = document.getElementById('finAdjHint');
+      if (!a.p) { hint.textContent = ''; return; }
+      const value = a.cost === null ? 0 : a.qty * a.cost;
+      const parts = [`عندك هلأ ${a.has} قطعة${a.variant ? ' من ' + a.variant : ''}.`];
+      if (a.qty > 0) {
+        const v = value.toFixed(2);
+        if (a.reason === 'found') parts.push(`رح تنضاف ${a.qty} للمخزون وتقلّل الخسائر ${v} د.أ.`);
+        else if (a.qty > a.has) parts.push(`⚠️ ما بتقدر تنزّل أكثر من ${a.has}.`);
+        else if (a.reason === 'gift' || a.reason === 'sample') parts.push(`رح تنخصم ${a.qty} قطعة وتنحسب مصروف تسويق ${v} د.أ.`);
+        else if (a.reason === 'personal') parts.push(`رح تنخصم ${a.qty} قطعة وتنحسب سحب بضاعة ${v} د.أ (مش من الربح).`);
+        else parts.push(`رح تنخصم ${a.qty} قطعة وتنحسب خسارة ${v} د.أ.`);
+      }
+      if (a.cost === null) parts.push('⚠️ هالمنتج ما إله سعر تكلفة، فقيمتها رح تنحسب صفر. حطّه من تبويب الأرباح.');
+      else parts.push(`(سعر تكلفة القطعة ${a.cost.toFixed(2)})`);
+      hint.textContent = parts.join(' ');
+    }
+    // stock change for one product from signed lines (+ in, − out); sign −1 undoes them
+    function finStockUpd(p, lines, sign) {
+      const pick = (dir) => lines.filter((l) => l.qty * sign * dir > 0).map((l) => ({ colorId: l.colorId, variant: l.variant, qty: Math.abs(l.qty) }));
+      let cur = p, upd = {};
+      [[1, pick(1)], [-1, pick(-1)]].forEach(([dir, ls]) => {
+        if (!ls.length) return;
+        const u = stockMoveForOrder(cur, ls, dir).upd;
+        upd = { ...upd, ...u }; cur = { ...cur, ...u };
+      });
+      return upd;
+    }
+    // save a stock entry and move the stock with it in one write; undo = delete it and move the stock back
+    async function finSaveStockEntry(entry, id, undo) {
+      const sign = undo ? -1 : 1;
+      const by = {};
+      entry.lines.forEach((l) => { if (l.qty && appState.products.some((p) => p.docId === l.docId)) (by[l.docId] = by[l.docId] || []).push(l); });
+      if (finLive()) {
+        const batch = writeBatch(db);
+        if (undo) batch.delete(doc(finColRef(), id)); else batch.set(doc(finColRef(), id), entry);
+        Object.keys(by).forEach((pid) => {
+          const p = appState.products.find((x) => x.docId === pid);
+          batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'products', pid), finStockUpd(p, by[pid], sign));
+        });
+        await batch.commit();
+      } else {
+        Object.keys(by).forEach((pid) => {
+          const i = appState.products.findIndex((x) => x.docId === pid);
+          appState.products[i] = sanitizeProduct({ ...appState.products[i], ...finStockUpd(appState.products[i], by[pid], sign) }, pid);
+        });
+        appState.fin.entries = appState.fin.entries.filter((x) => x.id !== id);
+        if (!undo) appState.fin.entries.push(sanitizeFinEntry(entry, id));
+        renderAllAdminUI();
+        renderBuyerProducts();
+      }
+    }
+
+    // ---- stock count ----
+    function finCountStart() {
+      const rows = [];
+      appState.products.slice().sort((a, b) => a.name.localeCompare(b.name, 'ar')).forEach((p) => {
+        if (isColorTracked(p)) (p.colors || []).forEach((c, i) => rows.push({ p, colorId: colorKeyAt(p, i), variant: c.name }));
+        else rows.push({ p, colorId: '', variant: '' });
+      });
+      document.getElementById('finStkCountRows').innerHTML = rows.map((r) => {
+        const sys = finQtyOf(r.p, r.colorId);
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 text-xs">
+            <div class="min-w-0"><div class="font-black">${escapeHtml(r.p.name)}${r.variant ? ' · ' + escapeHtml(r.variant) : ''}</div><div class="text-slate-400 font-bold">بالنظام: <span class="font-num">${sys}</span></div></div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span data-stk-diff class="font-num font-black w-24 text-left"></span>
+              <input type="number" min="0" max="100000" step="1" inputmode="numeric" data-stk-count data-id="${escapeHtml(r.p.docId)}" data-color="${escapeHtml(r.colorId)}" data-variant="${escapeHtml(r.variant)}" data-sys="${sys}" placeholder="العدد" aria-label="العدد الفعلي" class="font-num w-20 text-center px-2 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand" />
+            </div>
+          </div>`;
+      }).join('') || finEmpty('ما في منتجات');
+      document.getElementById('finStkCountFoot').classList.remove('hidden');
+      finCountUpdate();
+    }
+    function finCountClose() {
+      document.getElementById('finStkCountRows').innerHTML = '';
+      document.getElementById('finStkCountFoot').classList.add('hidden');
+    }
+    function finCountRead() {
+      return [...document.querySelectorAll('#finStkCountRows [data-stk-count]')].filter((i) => i.value !== '').map((i) => {
+        const p = appState.products.find((x) => x.docId === i.dataset.id);
+        const counted = Math.max(0, Math.floor(num(i.value)));
+        const cost = p ? getCurrentCost(p.docId) : null;
+        return { el: i, p, docId: i.dataset.id, colorId: i.dataset.color, variant: i.dataset.variant, counted, shown: Number(i.dataset.sys), cost: cost === null ? 0 : cost };
+      });
+    }
+    function finCountUpdate() {
+      let n = 0, less = 0, more = 0, value = 0;
+      finCountRead().forEach((r) => {
+        const d = r.counted - r.shown;
+        n += 1; if (d < 0) less -= d; else more += d; value += d * r.cost;
+        const span = r.el.closest('div').querySelector('[data-stk-diff]');
+        span.textContent = d === 0 ? '✓ مطابق' : (d > 0 ? 'زايد ' : 'ناقص ') + Math.abs(d);
+        span.className = 'font-num font-black w-24 text-left ' + (d === 0 ? 'text-emerald-500' : d < 0 ? 'text-rose-500' : 'text-amber-500');
+      });
+      document.querySelectorAll('#finStkCountRows [data-stk-count]').forEach((i) => { if (i.value === '') i.closest('div').querySelector('[data-stk-diff]').textContent = ''; });
+      document.getElementById('finStkCountSum').innerHTML = `عدّيت <span class="font-num">${n}</span> صنف · ناقص <span class="font-num text-rose-500">${less}</span> قطعة · زايد <span class="font-num text-amber-500">${more}</span> قطعة · الفرق بالتكلفة: <span class="font-num ${value < 0 ? 'text-rose-500' : 'text-emerald-500'}" dir="ltr">${value > 0 ? '+' : ''}${value.toFixed(2)}</span> د.أ`;
+    }
+    function finCountCommit() {
+      const rows = finCountRead().filter((r) => r.p);
+      if (!rows.length) { showToast('اكتب العدد الفعلي لصنف واحد على الأقل'); return; }
+      // the difference is taken against the stock as it is now (an order placed during the count is already out of it)
+      const lines = [];
+      let changed = 0;
+      rows.forEach((r) => {
+        const now = finQtyOf(r.p, r.colorId);
+        if (now !== r.shown) changed += 1;
+        const d = r.counted - now;
+        if (d) lines.push({ docId: r.docId, colorId: r.colorId, variant: r.variant, name: str(r.p.name, 150), qty: d, unitCost: round2(r.cost), systemQty: now, countedQty: r.counted });
+      });
+      const amount = round2(lines.reduce((a, l) => a + l.qty * l.unitCost, 0));
+      const less = lines.filter((l) => l.qty < 0).reduce((a, l) => a - l.qty, 0), more = lines.filter((l) => l.qty > 0).reduce((a, l) => a + l.qty, 0);
+      const msg = (lines.length ? `${lines.length} صنف فيه فرق: ناقص ${less} قطعة، زايد ${more} قطعة. الفرق بالتكلفة ${amount.toFixed(2)} د.أ بنسجّل ${amount < 0 ? 'خسارة' : 'زيادة'}.` : `كل الأصناف اللي عدّيتها (${rows.length}) مطابقة ✓. بنسجّل الجرد بتاريخ اليوم.`)
+        + (changed ? ` ⚠️ ${changed} صنف تغيّرت كميته من وقت ما بلشت الجرد (طلب جديد أو تعديل)، والفرق محسوب على الكمية الحالية.` : '');
+      openConfirmModal('اعتماد الجرد', msg, async () => {
+        try {
+          await finSaveStockEntry({ kind: 'stockAdjust', reason: 'count', date: todayISO(), partnerId: '', lines, amount, accountId: '', note: `جرد ${rows.length} صنف`, createdAtMs: Date.now() }, finId('k'));
+          finCountClose();
+          showToast('انعتمد الجرد ✓');
+        } catch (err) { console.error(err); showToast('ما زبط الحفظ'); }
+      });
+    }
+
+    // ---- item card: every movement of one product ----
+    function renderFinItemCard() {
+      const box = document.getElementById('finItemCard');
+      const p = appState.products.find((x) => x.docId === appState.fin.item);
+      if (!p) { box.innerHTML = finEmpty('اختر منتج عشان تشوف حركاته'); return; }
+      const moves = [];
+      appState.fin.entries.forEach((e) => {
+        if (e.kind === 'purchase') e.lines.forEach((l) => { if (l.docId === p.docId) moves.push({ date: e.date, ms: e.createdAtMs, kind: 'buy', label: `📦 شراء من ${escapeHtml(finSupName(e.supplierId))}`, variant: l.variant, qty: l.qty }); });
+        else if (e.kind === 'stockAdjust') e.lines.forEach((l) => { if (l.docId === p.docId && l.qty) moves.push({ date: e.date, ms: e.createdAtMs, kind: 'adj', label: FIN_STOCK_REASONS[e.reason], variant: l.variant, qty: l.qty }); });
+      });
+      appState.orders.forEach((o) => {
+        if (o.status === 'ملغي') return;
+        (o.items || []).forEach((i) => { if (i.docId === p.docId) moves.push({ date: finMsISO(num(o.createdAtMs)), ms: num(o.createdAtMs), kind: 'sold', label: `🛒 طلب ${escapeHtml(o.orderNumber || '')} · ${escapeHtml(o.status)}`, variant: i.variant, qty: -Math.max(0, num(i.qty)) }); });
+      });
+      const sum = (k) => moves.filter((m) => m.kind === k).reduce((a, m) => a + m.qty, 0);
+      const bought = sum('buy'), sold = -sum('sold'), adj = sum('adj');
+      const now = Math.max(0, num(p.stock));
+      const rest = now - (bought - sold + adj);
+      const cell = (label, v, cls) => `<div class="rounded-xl bg-slate-100 dark:bg-white/5 p-2 text-center"><div class="text-[10px] text-slate-400 font-bold">${label}</div><div class="font-num font-black ${cls || ''}" dir="ltr">${v}</div></div>`;
+      moves.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.ms - a.ms));
+      box.innerHTML = `
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs">
+          ${cell('اشتريت', '+' + bought, 'text-emerald-500')}${cell('انباع', '−' + sold, 'text-cyan-500')}${cell('تعديلات', (adj > 0 ? '+' : '') + adj, adj < 0 ? 'text-rose-500' : '')}
+          ${cell('قبل السجل / يدوي', (rest > 0 ? '+' : '') + rest)}${cell('عندك هلأ', String(now), 'text-brand')}
+        </div>
+        <p class="text-[11px] font-bold text-slate-400">"قبل السجل / يدوي" = الكمية اللي كانت قبل ما تبلّش تسجّل مشتريات، أو اللي غيّرتها بإيدك من تبويب المخزون. الطلبات الملغية مش محسوبة لأنها رجعت.</p>
+        ${moves.slice(0, 80).map((m) => finRowHtml(
+          `<div class="font-black">${m.label}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(m.date)}</span>${m.variant ? ' · ' + escapeHtml(m.variant) : ''}</div>`,
+          `<span class="font-num font-black ${m.qty < 0 ? 'text-rose-500' : 'text-emerald-500'}" dir="ltr">${m.qty > 0 ? '+' : ''}${m.qty}</span>`)).join('') || finEmpty('ما في حركات مسجّلة لهالمنتج')}`;
     }
 
     // ---- couriers ----
@@ -6751,7 +7201,7 @@
     // ---- capital, drawings, partners ----
     function renderFinOwners(key) {
       const cfg = appState.fin.cfg;
-      const moves = appState.fin.entries.filter((e) => e.kind === 'capital' || e.kind === 'drawing');
+      const moves = appState.fin.entries.filter((e) => e.kind === 'capital' || e.kind === 'drawing' || (e.kind === 'stockAdjust' && e.reason === 'personal'));
       const net = monthStats(key).net;
       const partnersSum = round2(cfg.partners.reduce((t, x) => t + x.share, 0));
       const people = [{ id: '', name: 'المالك (أنت)', share: Math.max(0, round2(100 - partnersSum)) }].concat(cfg.partners);
@@ -6761,15 +7211,15 @@
         ? `<div class="px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-black">⚠️ مجموع نسب الشركاء <span class="font-num">${partnersSum}</span>% أكثر من 100%</div>` : '')
         + people.map((x) => {
           const cap = round2(moves.filter((e) => e.kind === 'capital' && e.partnerId === x.id).reduce((t, e) => t + e.amount, 0));
-          const dr = round2(moves.filter((e) => e.kind === 'drawing' && e.partnerId === x.id).reduce((t, e) => t + e.amount, 0));
+          const dr = round2(moves.filter((e) => e.kind !== 'capital' && e.partnerId === x.id).reduce((t, e) => t + Math.abs(e.amount), 0));
           const share = round2(net * x.share / 100);
           return finRowHtml(
             `<div class="font-black text-sm">${escapeHtml(x.name)} · <span class="font-num">${x.share}</span>%</div><div class="text-slate-400 font-bold">رأس مال <span class="font-num">${cap.toFixed(2)}</span> · سحوبات <span class="font-num">${dr.toFixed(2)}</span> · نصيبه من صافي ربح ${escapeHtml(label)}: <span class="font-num ${share < 0 ? 'text-rose-500' : 'text-emerald-500'}">${share.toFixed(2)}</span></div>`,
             `<span class="font-num font-black">${round2(cap - dr).toFixed(2)}</span>${x.id && !used.has(x.id) ? `<button type="button" data-action="fin-del-partner" data-id="${escapeHtml(x.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 font-black cursor-pointer" aria-label="حذف">✕</button>` : ''}`);
         }).join('');
-      document.getElementById('finOwnersMoves').innerHTML = finEntriesOfMonth(['capital', 'drawing']).map((e) => finRowHtml(
-        `<div class="font-black">${e.kind === 'capital' ? '➕ رأس مال' : '➖ سحب شخصي'} · ${escapeHtml(finPartnerName(e.partnerId))}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${escapeHtml(finAccName(e.accountId))}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
-        `<span class="font-num font-black ${e.kind === 'capital' ? 'text-emerald-500' : 'text-rose-500'}">${e.kind === 'capital' ? '+' : '−'}${e.amount.toFixed(2)}</span>`, e.id)).join('') || finEmpty('ما في حركات بهالفترة');
+      document.getElementById('finOwnersMoves').innerHTML = finEntriesOfMonth(['capital', 'drawing', 'stockAdjust']).filter((e) => e.kind !== 'stockAdjust' || e.reason === 'personal').map((e) => finRowHtml(
+        `<div class="font-black">${e.kind === 'capital' ? '➕ رأس مال' : e.kind === 'drawing' ? '➖ سحب شخصي' : '📦 سحب بضاعة'} · ${escapeHtml(finPartnerName(e.partnerId))}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${e.kind === 'stockAdjust' ? finStockLinesText(e) : escapeHtml(finAccName(e.accountId))}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+        `<span class="font-num font-black ${e.kind === 'capital' ? 'text-emerald-500' : 'text-rose-500'}">${e.kind === 'capital' ? '+' : '−'}${Math.abs(e.amount).toFixed(2)}</span>`, e.id)).join('') || finEmpty('ما في حركات بهالفترة');
     }
 
     // ---- purchase lines ----
@@ -6917,10 +7367,13 @@
       if (!e) return;
       const msg = e.kind === 'purchase'
         ? 'بننحذف الفاتورة وبنطلّع قطعها من المخزون. سعر التكلفة بضل زي ما هو.'
+        : e.kind === 'stockAdjust'
+        ? 'بننحذف الحركة وبترجع الكميات بالمخزون زي ما كانت قبلها، وبتنشال من الربح.'
         : `بننحذف هالـ${FIN_KIND_LABEL[e.kind]} (${(e.kind === 'purchase' ? e.paid : e.amount).toFixed(2)} د.أ) والأرصدة بتتحدّث.`;
       openConfirmModal('حذف الحركة', msg, async () => {
         try {
           if (e.kind === 'purchase') await finDeletePurchase(e);
+          else if (e.kind === 'stockAdjust') await finSaveStockEntry(e, e.id, true);
           else if (finLive()) await deleteDoc(doc(finColRef(), id));
           else { appState.fin.entries = appState.fin.entries.filter((x) => x.id !== id); renderFinanceAndReports(); }
           showToast('انحذفت ✓');
@@ -6939,7 +7392,7 @@
     }
 
     function setFinView(v) {
-      if (!['summary', 'income', 'accounts', 'expenses', 'purchases', 'couriers', 'debts', 'owners'].includes(v)) return;
+      if (!['summary', 'income', 'accounts', 'expenses', 'purchases', 'stock', 'couriers', 'debts', 'owners'].includes(v)) return;
       appState.fin.view = v;
       renderAdminFinanceTab();
     }
@@ -7013,6 +7466,29 @@
       showToast('انسجّلت الدفعة ✓');
     });
     finOnSubmit('finPurchaseForm', () => finSavePurchase());
+    finOnSubmit('finAdjForm', async () => {
+      const a = finAdjRead();
+      if (!a.p) { showToast('اختر المنتج'); return; }
+      if (isColorTracked(a.p) && !a.colorId) { showToast('اختر اللون'); return; }
+      if (!(a.qty >= 1 && a.qty <= 10000)) { showToast('اكتب عدد القطع'); return; }
+      if (a.reason !== 'found' && a.qty > a.has) { showToast(`عندك بس ${a.has} قطعة`); return; }
+      const qty = a.reason === 'found' ? a.qty : -a.qty;
+      const unitCost = a.cost === null ? 0 : round2(a.cost);
+      await finSaveStockEntry({
+        kind: 'stockAdjust', reason: a.reason, date: isoDate(finVal('finAdjDate')) || todayISO(),
+        partnerId: a.reason === 'personal' ? finVal('finAdjPartner') : '',
+        lines: [{ docId: a.p.docId, colorId: a.colorId, variant: a.variant, name: str(a.p.name, 150), qty, unitCost, systemQty: a.has, countedQty: Math.max(0, a.has + qty) }],
+        amount: round2(qty * unitCost), accountId: '', note: str(finVal('finAdjNote').trim(), 120), createdAtMs: Date.now()
+      }, finId('j'));
+      document.getElementById('finAdjQty').value = ''; document.getElementById('finAdjNote').value = '';
+      showToast('انسجّلت الحركة وتعدّل المخزون ✓');
+    });
+    finOnSubmit('finStkCountForm', async () => finCountCommit());
+    const finAdjForm = document.getElementById('finAdjForm');
+    finAdjForm.addEventListener('change', (e) => { if (e.target.id === 'finAdjProduct') finAdjFillColors(); finAdjUpdate(); });
+    finAdjForm.addEventListener('input', finAdjUpdate);
+    document.getElementById('finStkCountRows').addEventListener('input', finCountUpdate);
+    document.getElementById('finStockSearch').addEventListener('input', (e) => { appState.fin.stockQ = e.target.value; renderFinStockTable(); });
     finOnSubmit('finCourierForm', async (f) => {
       const name = finVal('finCourName').trim();
       if (!name) return;
@@ -7053,6 +7529,10 @@
       const cfg = appState.fin.cfg;
       const save = (patch) => finSaveCfg(patch).catch((err) => { console.error(err); showToast('ما زبط الحفظ'); });
       if (el.dataset.change === 'fin-sales-account') save({ salesAccountId: el.value });
+      else if (el.dataset.change === 'fin-stock-sort') { appState.fin.stockSort = el.value; renderFinStockTable(); }
+      else if (el.dataset.change === 'fin-item') { appState.fin.item = el.value; renderFinItemCard(); }
+      else if (el.dataset.change === 'fin-cover-days') save({ coverDays: Math.min(90, Math.max(3, Math.floor(num(el.value, 14)))) });
+      else if (el.dataset.change === 'fin-slow-days') save({ slowDays: Math.min(365, Math.max(7, Math.floor(num(el.value, 60)))) });
       else if (el.dataset.change === 'fin-order-courier') finAssignCourier(el.dataset.id, el.value).catch((err) => { console.error(err); showToast('ما زبط الحفظ'); });
       else if (el.dataset.change === 'fin-acc-name') {
         const name = el.value.trim();
@@ -7071,6 +7551,8 @@
         return;
       }
       if (action === 'fin-del') { finRequestDelete(el.dataset.id); return; }
+      if (action === 'fin-count-cancel') { finCountClose(); return; }
+      if (action === 'fin-count-start') { finCountStart(); return; }
       if (finNotReady()) return;
       const cfg = appState.fin.cfg;
       const id = el.dataset.id;

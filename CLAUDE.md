@@ -29,13 +29,13 @@ Everything lives under `artifacts/wasleh-jo-default/public/data/`:
 | `adminPrivate/productCosts` | Cost prices. Admin only. |
 | `adminPrivate/orderCosts` | The cost frozen for each order: `orders: { orderId: [cost per item] }`. Admin only. Never put costs on the order (the customer can read their order). |
 | `adminPrivate/customerOverrides` | Admin edits and deletions of customers. Admin only. |
-| `adminPrivate/finance` | Finance settings: `accounts` [{id, name, opening}], `salesAccountId`, `startedAtMs` (sales count from then), `expenseTypes`, `suppliers`, `couriers` [{id, name, phone, pay, govPay: {governorate: pay}}], `partners` [{id, name, share %}] (the owner gets 100 − the partners' total), `recurring` (monthly expenses, `lastMonth` = last month added). Admin only. |
+| `adminPrivate/finance` | Finance settings: `accounts` [{id, name, opening}], `salesAccountId`, `startedAtMs` (sales count from then), `expenseTypes`, `suppliers`, `couriers` [{id, name, phone, pay, govPay: {governorate: pay}}], `partners` [{id, name, share %}] (the owner gets 100 − the partners' total), `slowDays` (slow-mover threshold, default 60), `coverDays` (running-low alert, default 14), `recurring` (monthly expenses, `lastMonth` = last month added). Admin only. |
 | `adminPrivate/orderCouriers` | `orders: { orderId: {courierId, pay} }`: which courier took the order and his pay, frozen when picked. Admin only. Never on the order. |
-| `finance/{id}` | One doc per money movement (`kind`: expense / transfer / adjust (cash count) / purchase / supplierPay / courierSettle (`orderIds`, `collected`, `pay`, `amount` = handed over) / capital / drawing (`partnerId`, '' = owner); `date` YYYY-MM-DD, `amount`, `accountId`...). A purchase adds stock and updates the cost price (weighted average). Admin only (rules). |
+| `finance/{id}` | One doc per money movement (`kind`: expense / transfer / adjust (cash count) / purchase / supplierPay / courierSettle (`orderIds`, `collected`, `pay`, `amount` = handed over) / capital / drawing (`partnerId`, '' = owner) / stockAdjust (`reason`: damaged, lost, found, count → stock loss; gift, sample → marketing; personal → goods drawing; `lines` with signed `qty` + `unitCost`; moves the product stock in the same batch, deleting it moves it back); `date` YYYY-MM-DD, `amount`, `accountId`...). A purchase adds stock and updates the cost price (weighted average). Admin only (rules). |
 
 - Cancelling an order restores its stock automatically.
 - Setting an order to تم التسليم saves `deliveredAtMs` (0 when it leaves that status); the finance tab counts the cash of delivered orders into the sales account. A delivered order with a courier is held by that courier until a courierSettle entry lists it.
-- Profit = sales − cost of goods (before expenses). Net profit = profit + delivery fees − expenses − courier pay ± cash-count differences. Buying stock, capital and drawings are not expenses.
+- Profit = sales − cost of goods (before expenses). Net profit = profit + delivery fees − expenses − courier pay ± cash-count differences − stock losses − goods given as gifts/samples. Buying stock, capital and drawings are not expenses.
 - The monthly reports are computed from the orders.
 
 ## Hard rules: don't break these
