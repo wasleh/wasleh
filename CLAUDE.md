@@ -23,7 +23,7 @@ Everything lives under `artifacts/wasleh-jo-default/public/data/`:
 | Path | What it holds |
 |---|---|
 | `storeConfig/main` | Store settings. Public read. Must never contain `adminPin` or any secret. |
-| `products/{id}` | Products and stock. |
+| `products/{id}` | Products and stock. `sortOrder` = position in the store (1 = first, set by the admin with ↑↓ / a position box; products without it go last; a new product gets max+1). Only the admin can change it (buyers may touch only `stock`/`colorStock`/`lastOrderId`). |
 | `orders/{id}` | Orders. Status is one of: جديد / قيد التجهيز / مع المندوب / تم التسليم / ملغي. Each line has `colorId` (colour id, `#<position>` for an old colour without id, `''` = no colour); lines are sorted by (docId, colorId). `stockTake` = `{ docId or docId__colorId: qty }`, exactly the lines; a buyer may lower a product's stock only by that (checked in the product, order and `customers/{uid}` rules, split because of the 1000-expression limit per document). `promoPercent` = the store's promo % when `promoApplied`, else 0 (rules check it; `productsTotal` is checked by the rules for ≤5 lines, and the admin panel shows "⚠️ الخصم مش مطابق" for any order). |
 | `customers/{uid}` | Customer profiles. `lastOrderAt` / `lastOrderId` hold the throttle (one order per minute). |
 | `adminPrivate/productCosts` | Cost prices. Admin only. |

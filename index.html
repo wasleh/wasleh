@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-b6/qew4ijHKiKnByHPAuDCzJX/CBMupZYFDcpSzlDoM=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-hOWe6NKwe8LQj1SbgiS9gRxdIcAsmSR1c/Amuhvj0X4=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -970,6 +970,7 @@
             <div class="flex-1">
               <h3 class="font-black text-sm sm:text-base">المنتجات 🏷️</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">الاسم والسعر والصور والوصف. الكمية والألوان صارت بتبويب "📦 المخزون".</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">الترتيب هون هو نفس ترتيب المتجر: حرّك المنتج بالأسهم ↑↓ أو اكتب رقم مكانه.</p>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5">
@@ -3185,8 +3186,18 @@
         reviewsCount: num(p.reviewsCount),
         imageUrl: safeImageSrc(p.imageUrl),
         showStock: Boolean(p.showStock),
-        visible: p.visible !== false
+        visible: p.visible !== false,
+        // position in the store, set by the owner (1 = first); null = not placed yet (goes after the placed ones)
+        sortOrder: typeof p.sortOrder === 'number' && Number.isFinite(p.sortOrder) ? Math.floor(p.sortOrder) : null
       };
+    }
+    function productOrderCmp(a, b) {
+      if (a.sortOrder !== b.sortOrder) {
+        if (a.sortOrder === null) return 1;
+        if (b.sortOrder === null) return -1;
+        return a.sortOrder - b.sortOrder;
+      }
+      return (a.seedKey || a.docId).localeCompare(b.seedKey || b.docId);
     }
     function sanitizeOrderItem(i) {
       i = i || {};
@@ -3664,7 +3675,7 @@
         (snapshot) => {
           const items = [];
           snapshot.forEach((docSnap) => items.push(sanitizeProduct(docSnap.data(), docSnap.id)));
-          items.sort((a, b) => (a.seedKey || a.docId).localeCompare(b.seedKey || b.docId));
+          items.sort(productOrderCmp);
           giveColorsIds(snapshot);
           appState.products = (items.length === 0 && !appState._seeded) ? SEED_PRODUCTS.map((p, i) => sanitizeProduct(p, 'local_' + i)) : items;
           renderAllBuyerUI();
@@ -8294,6 +8305,39 @@
       renderAdminProductsTab();
     });
 
+    // ---- product order in the store ----
+    function nextProductOrder() {
+      return appState.products.reduce((m, p) => Math.max(m, p.sortOrder || 0), 0) + 1;
+    }
+    let productMoveBusy = false;
+    // Put a product at position `to` (1-based) and renumber all products 1..n; only the changed ones are written.
+    async function moveProduct(docId, to) {
+      if (productMoveBusy) return;
+      const list = appState.products.slice();
+      const from = list.findIndex((p) => p.docId === docId);
+      if (from < 0) return;
+      to = Math.min(list.length, Math.max(1, Math.floor(num(to)) || 1));
+      if (to === from + 1 && list.every((p, i) => p.sortOrder === i + 1)) { renderAdminProductsTab(); return; }
+      const [p] = list.splice(from, 1);
+      list.splice(to - 1, 0, p);
+      const changed = list.map((x, i) => ({ x, n: i + 1 })).filter(({ x, n }) => x.sortOrder !== n);
+      if (appState.firebaseReady && appState.currentUser && db) {
+        productMoveBusy = true;
+        try {
+          for (let i = 0; i < changed.length; i += 400) {
+            const batch = writeBatch(db);
+            changed.slice(i, i + 400).forEach(({ x, n }) => batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'products', x.docId), { sortOrder: n }));
+            await batch.commit();
+          }
+        } finally { productMoveBusy = false; }
+      } else {
+        changed.forEach(({ x, n }) => { x.sortOrder = n; });
+        appState.products = list;
+        renderAdminProductsTab();
+        renderBuyerProducts();
+      }
+    }
+
     function renderAdminProductsTab() {
       adminGlobalStockToggle.checked = Boolean(appState.config.globalShowStock);
       renderAdminStockTab();
@@ -8313,6 +8357,8 @@
         const stock = Number(p.stock || 0);
         const isVisible = p.visible !== false;
         const pid = escapeHtml(p.docId);
+        const pos = appState.products.indexOf(p) + 1;
+        const total = appState.products.length;
         return `
           <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4 ${!isVisible ? 'opacity-65 border-dashed' : ''}">
             <div class="flex items-start gap-3.5">
@@ -8345,6 +8391,13 @@
                 <div class="relative w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-brand after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4"></div>
                 <span class="text-[11px] font-extrabold">${isVisible ? 'ظاهر' : 'مخفي'}</span>
               </label>
+
+              <!-- Position in the store -->
+              <div class="flex items-center gap-1" title="مكانه بالمتجر">
+                <button type="button" data-action="product-move" data-id="${pid}" data-dir="-1" ${pos <= 1 ? 'disabled' : ''} aria-label="طلّعه لفوق" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white text-sm font-black transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">↑</button>
+                <input type="number" min="1" max="${total}" value="${pos}" data-change="product-pos" data-id="${pid}" aria-label="رقم مكانه بالمتجر" class="w-12 h-8 rounded-lg bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-center font-num text-xs font-black focus:outline-none focus:border-brand" />
+                <button type="button" data-action="product-move" data-id="${pid}" data-dir="1" ${pos >= total ? 'disabled' : ''} aria-label="نزّله لتحت" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-brand hover:text-white text-sm font-black transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">↓</button>
+              </div>
 
               <!-- Edit / Delete -->
               <div class="flex items-center gap-1.5">
@@ -8778,14 +8831,14 @@
         if (docId) {
           await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', docId), payload);
         } else {
-          await addDoc(getProductsColRef(), { ...payload, stock: 0, colors: [], showStock: true, rating: 4.9, reviewsCount: 15 });
+          await addDoc(getProductsColRef(), { ...payload, stock: 0, colors: [], showStock: true, rating: 4.9, reviewsCount: 15, sortOrder: nextProductOrder() });
         }
       } else {
         if (docId) {
           const idx = appState.products.findIndex((x) => x.docId === docId);
           if (idx > -1) appState.products[idx] = sanitizeProduct({ ...appState.products[idx], ...payload }, docId);
         } else {
-          appState.products.push(sanitizeProduct({ ...payload, stock: 0, colors: [], showStock: true, rating: 4.9, reviewsCount: 15 }, 'local_' + Date.now()));
+          appState.products.push(sanitizeProduct({ ...payload, stock: 0, colors: [], showStock: true, rating: 4.9, reviewsCount: 15, sortOrder: nextProductOrder() }, 'local_' + Date.now()));
         }
         renderAdminProductsTab();
         renderBuyerProducts();
@@ -9812,6 +9865,12 @@
         case 'stock-cancel': if (appState.adminUnlocked) stockEditCancel(id); break;
         case 'stock-save': if (appState.adminUnlocked) stockEditSave(id).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
         case 'edit-product': if (appState.adminUnlocked) openEditProductModal(id); break;
+        case 'product-move': {
+          if (!appState.adminUnlocked) break;
+          const cur = appState.products.findIndex((p) => p.docId === id) + 1;
+          if (cur) moveProduct(id, cur + Number(el.dataset.dir)).catch((err) => { console.error(err); showToast('ما زبط تغيير الترتيب'); });
+          break;
+        }
         case 'delete-product': if (appState.adminUnlocked) requestDeleteProduct(id); break;
         case 'remove-category': if (appState.adminUnlocked) removeFromConfigList('categories', idx); break;
         case 'remove-review': if (appState.adminUnlocked) removeFromConfigList('reviews', idx); break;
@@ -9827,6 +9886,9 @@
       if (el.dataset.change === 'order-status') updateOrderStatus(el.dataset.id, el.value);
       else if (el.dataset.change === 'cfg-en') saveConfigItemEn(el);
       else if (el.dataset.change.startsWith('fin-')) finChange(el);
+      else if (el.dataset.change === 'product-pos') {
+        moveProduct(el.dataset.id, el.value).catch((err) => { console.error(err); showToast('ما زبط تغيير الترتيب'); renderAdminProductsTab(); });
+      }
       else if (el.dataset.change === 'product-flag') {
         adminToggleProductFlag(el.dataset.id, el.dataset.flag, el.checked).catch((err) => { console.error(err); showToast('ما زبط التعديل'); });
       }
