@@ -22,7 +22,7 @@ Everything lives under `artifacts/wasleh-jo-default/public/data/`:
 
 | Path | What it holds |
 |---|---|
-| `storeConfig/main` | Store settings. Public read. Must never contain `adminPin` or any secret. |
+| `storeConfig/main` | Store settings. Public read. Must never contain `adminPin` or any secret. Delivery: `govFees` {governorate: fee} (12 boxes in the admin delivery tab, 0–50; an old config without it falls back to `ammanFee` / `govFee`), `freeShipMin` (free delivery when productsTotal after discount ≥ it; 0 = never free). |
 | `products/{id}` | Products and stock. `sortOrder` = position in the store (1 = first, set by the admin with ↑↓ / a position box; products without it go last; a new product gets max+1). Only the admin can change it (buyers may touch only `stock`/`colorStock`/`lastOrderId`). |
 | `orders/{id}` | Orders. Status is one of: جديد / قيد التجهيز / مع المندوب / تم التسليم / ملغي. Each line has `colorId` (colour id, `#<position>` for an old colour without id, `''` = no colour); lines are sorted by (docId, colorId). `stockTake` = `{ docId or docId__colorId: qty }`, exactly the lines; a buyer may lower a product's stock only by that (checked in the product, order and `customers/{uid}` rules, split because of the 1000-expression limit per document). `promoPercent` = the store's promo % when `promoApplied`, else 0 (rules check it; `productsTotal` is checked by the rules for ≤5 lines, and the admin panel shows "⚠️ الخصم مش مطابق" for any order). |
 | `customers/{uid}` | Customer profiles. `lastOrderAt` / `lastOrderId` hold the throttle (one order per minute). |
@@ -61,6 +61,7 @@ Everything lives under `artifacts/wasleh-jo-default/public/data/`:
 - Up to 10 lines per order, and 1–10 pieces per line.
 - Payment: cash on delivery only (`كاش عند الاستلام`).
 - Order number: `WSL-` followed by 10 uppercase letters or digits.
+- Delivery fee: `shippingFee` = the governorate's fee from `storeConfig` (or 0 at/above `freeShipMin`), ±0.01. Checked by `shipOk()`, called from the `customers/{uid}` rule of the same commit (the order rule has no expression budget left for 10 lines). Client: `shipFeeFor` / `shipFeeForTotal` in `index.html` must stay the same maths.
 
 ## Workflow
 - Work on a new branch and open a PR. Don't push straight to `main`.

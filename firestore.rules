@@ -3,7 +3,7 @@ rules_version = '2';
 // =============================================================================
 //  Wasleh.jo — Firestore security rules
 //  Data lives under: artifacts/{appId}/public/data/...
-//    storeConfig/main          public read, admin write
+//    storeConfig/main          public read, admin write (holds the delivery fees that orders are checked against)
 //    products/{id}             public read, admin write, buyers may only take
 //                              stock DOWN, inside the same write as their order
 //    orders/{id}               buyer creates (strictly validated), reads own;
@@ -69,7 +69,8 @@ service cloud.firestore {
       match /storeConfig/{docId} {
         allow read: if validApp(appId);
         allow write: if validApp(appId) && isAdmin()
-          && !('adminPin' in request.resource.data);   // never store a PIN in a public doc
+          && !('adminPin' in request.resource.data)    // never store a PIN in a public doc
+          && (!('govFees' in request.resource.data) || request.resource.data.govFees is map);
       }
 
       // ---------- admin-only data (cost prices, customer edits/deletions)
@@ -209,6 +210,8 @@ service cloud.firestore {
           && o.stockTake is map && o.stockTake.size() == o.items.size()
           && o.productsTotal >= 0 && o.productsTotal <= 5000
           && o.shippingFee >= 0 && o.shippingFee <= 50
+          // the fee itself (governorate + free-delivery minimum) is checked by shipOk() in the
+          // customers/{uid} rule of this same commit: the 1000-expression budget here is used up by 10 lines
           && o.grandTotal - o.productsTotal - o.shippingFee > -0.02
           && o.grandTotal - o.productsTotal - o.shippingFee < 0.02
           // state & time (createdAtMs within 5 minutes of the server clock)
@@ -242,6 +245,19 @@ service cloud.firestore {
                   : o.promoPercent == 0)
           && (o.items.size() > 5
               || math.abs(o.productsTotal - fewLinesTotal(o.items) * (1.0 - o.promoPercent / 100.0)) <= 0.02);
+      }
+      // Delivery fee = the chosen governorate's fee from storeConfig (govFees; an old config without it:
+      // ammanFee for عمّان, govFee for the rest), or 0 when productsTotal (after the discount) reaches
+      // freeShipMin (0 = never free). Defaults = the site's defaults when the config doc is missing.
+      function shipOk(appId, o) {
+        let cfgPath = /databases/$(database)/documents/artifacts/$(appId)/public/data/storeConfig/main;
+        let cfg = exists(cfgPath) ? get(cfgPath).data : {};
+        let fm = cfg.get('freeShipMin', 15);
+        let fee = cfg.get('govFees', {}).get(o.governorate,
+                    o.governorate == 'عمّان' ? cfg.get('ammanFee', 2) : cfg.get('govFee', 3));
+        return (fm > 0 && o.productsTotal >= fm)
+          ? o.shippingFee == 0
+          : (o.shippingFee - fee <= 0.01 && fee - o.shippingFee <= 0.01);
       }
       function storePromoIs(cfg, pct) {
         return cfg.get('promoActive', true) != false && pct == storePromoPercent(cfg.get('promoPercent', 10));
@@ -368,7 +384,8 @@ service cloud.firestore {
           && d.lastOrderId is string && d.lastOrderId.size() >= 1 && d.lastOrderId.size() <= 40
           && !exists(orderPath(appId, d.lastOrderId))
           && existsAfter(orderPath(appId, d.lastOrderId))
-          && orderLinesOk(o.items, o.stockTake);
+          && orderLinesOk(o.items, o.stockTake)
+          && shipOk(appId, o);
       }
       // stockTake must hold exactly the order's lines: key '<docId>' (no colour) or '<docId>__<colorId>',
       // value = that line's qty (the order rule already checked each line's shape and qty).
