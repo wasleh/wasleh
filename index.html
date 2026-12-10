@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-yj4BClP6OVWsbRRU6O/UYWOvDz2cl0vRdRvk1V59nCc=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-EK+kYFV0dAQNfFPBw+HjFQseHJsfl9KsL3xZkorEvUQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -2356,6 +2356,17 @@
           </label>
         </div>
 
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10">
+          <div class="text-xs font-extrabold mb-1">منتجات مقترحة (لحد 4) 🔗</div>
+          <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2.5">بتطلع تحت المنتج بالنظرة السريعة. إذا ما اخترت إشي، المتجر بيختار لحاله من نفس القسم.</p>
+          <div id="editProdSuggest" class="grid sm:grid-cols-2 gap-2">
+            <select data-sug="0" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand"></select>
+            <select data-sug="1" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand"></select>
+            <select data-sug="2" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand"></select>
+            <select data-sug="3" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand"></select>
+          </div>
+        </div>
+
         <div id="prodEditActions" class="flex gap-2.5">
           <button id="prodEditSaveBtn" type="submit" class="flex-1 py-4 rounded-2xl brand-gradient-bg hover:brightness-110 text-white font-black text-base shadow-brandGlow cursor-pointer">
             حفظ ✓
@@ -2929,7 +2940,7 @@
       'صُنع بكل شغف لدعم طلاب الجامعات في الأردن ⚡': 'Made with passion to support university students in Jordan ⚡',
       'بوابة أصحاب المتجر': 'Store owners', 'دخول الإدارة 🔒': 'Admin sign-in 🔒', 'تواصل واتساب': 'Chat on WhatsApp', 'استفسار سريع': 'Quick question',
       // product cards & details
-      'إغلاق': 'Close', 'أضف للمفضلة': 'Add to wishlist', 'نظرة سريعة 👁️': 'Quick view 👁️', 'التفاصيل': 'Details', 'اختار اللون 🎨': 'Choose colour 🎨', 'أضف للسلة +': 'Add to cart +', 'أضف للسلة ⚡': 'Add to cart ⚡',
+      'إغلاق': 'Close', 'أضف للمفضلة': 'Add to wishlist', 'نظرة سريعة 👁️': 'Quick view 👁️', 'التفاصيل': 'Details', 'اختار اللون 🎨': 'Choose colour 🎨', 'منتجات مقترحة': 'Suggested products', 'أضف للسلة +': 'Add to cart +', 'أضف للسلة ⚡': 'Add to cart ⚡',
       'نفدت الكمية ❌': 'Sold out ❌', 'نفد': 'Sold out', 'متوفر ✓': 'In stock ✓', 'متبقي قطعة واحدة فقط 🔥': 'Only 1 left 🔥', 'متبقي قطعتين فقط 🔥': 'Only 2 left 🔥',
       'اختار اللون:': 'Choose colour:', 'الخيار / اللون:': 'Option / colour:', 'الكمية:': 'Quantity:', 'قياسي': 'Standard',
       'شاحن جداري GaN Pro بقوة 65W': '65W GaN Pro wall charger', 'باوربانك MagSafe لاسلكي 10,000mAh': 'Wireless MagSafe power bank 10,000mAh',
@@ -3298,8 +3309,22 @@
         showStock: Boolean(p.showStock),
         visible: p.visible !== false,
         // position in the store, set by the owner (1 = first); null = not placed yet (goes after the placed ones)
-        sortOrder: typeof p.sortOrder === 'number' && Number.isFinite(p.sortOrder) ? Math.floor(p.sortOrder) : null
+        sortOrder: typeof p.sortOrder === 'number' && Number.isFinite(p.sortOrder) ? Math.floor(p.sortOrder) : null,
+        // up to 4 product ids the owner picked to show under this product ([] = pick automatically)
+        suggested: Array.isArray(p.suggested)
+          ? [...new Set(p.suggested.filter((x) => typeof x === 'string' && x && x !== docId).map((x) => str(x, 120)))].slice(0, 4)
+          : []
       };
+    }
+    // What the quick view suggests under a product: the owner's picks (shown, in stock),
+    // or, when the owner picked none, up to 4 from the same category in the store's order.
+    function suggestedProducts(p) {
+      const ok = (x) => x && x.docId !== p.docId && x.visible !== false && Number(x.price) > 0 && !isOutOfStock(x);
+      if (p.suggested.length) {
+        const picked = p.suggested.map((id) => appState.products.find((x) => x.docId === id)).filter(ok);
+        if (picked.length) return picked;
+      }
+      return appState.products.filter((x) => ok(x) && x.category === p.category).sort(productOrderCmp).slice(0, 4);
     }
     function productOrderCmp(a, b) {
       if (a.sortOrder !== b.sortOrder) {
@@ -4594,6 +4619,9 @@
       const out = isOutOfStock(p);
       const colors = productColors(p);
       const mustPick = hasRealColors(p);
+      // opened from a suggestion inside the open quick view: start the new product from the top
+      const qvPanel = document.querySelector('#quickViewModal > div');
+      if (qvPanel && qvProductId !== p.docId && !document.getElementById('quickViewModal').classList.contains('hidden')) qvPanel.scrollTop = 0;
       qvProductId = p.docId;
       qvSelectedVariant = mustPick ? null : colors[0].name; // the customer has to choose a colour
       qvQty = 1;
@@ -4659,6 +4687,29 @@
             ${out ? 'نفدت الكمية ❌' : 'أضف للسلة ⚡'}
           </button>
         </div>
+
+        ${(() => {
+          const sug = suggestedProducts(p);
+          if (!sug.length) return '';
+          return `
+        <!-- منتجات مقترحة -->
+        <div id="qvSuggested" class="md:col-span-2 border-t border-slate-200 dark:border-white/10 pt-5">
+          <h4 class="text-lg font-black mb-3">منتجات مقترحة</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            ${sug.map((x) => `
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-obsidian overflow-hidden flex flex-col">
+              <button type="button" data-action="quick-view" data-id="${escapeHtml(x.docId)}" class="block w-full h-24 bg-gradient-to-br from-slate-900 via-obsidian to-indigo-950 overflow-hidden cursor-pointer" aria-label="${escapeHtml(pName(x))}">
+                ${renderProductMedia(x, 'w-12 h-12', 'w-full h-full object-cover')}
+              </button>
+              <div class="p-2.5 flex flex-col gap-1 flex-1">
+                <button type="button" data-action="quick-view" data-id="${escapeHtml(x.docId)}" class="text-start text-xs font-black leading-snug line-clamp-2 hover:text-brand cursor-pointer">${escapeHtml(pName(x))}</button>
+                <div class="font-num text-xs font-extrabold text-brand dark:text-brandBright mt-auto">${Number(x.price).toFixed(2)} د.أ</div>
+                <button type="button" data-action="add-to-cart" data-id="${escapeHtml(x.docId)}" class="w-full py-2 rounded-xl bg-brand/10 hover:bg-brand/20 text-brand dark:text-brandBright text-[11px] font-black cursor-pointer">${hasRealColors(x) ? 'اختار اللون 🎨' : 'أضف للسلة +'}</button>
+              </div>
+            </div>`).join('')}
+          </div>
+        </div>`;
+        })()}
 
         <!-- تقييمات الزبائن -->
         <div class="md:col-span-2 border-t border-slate-200 dark:border-white/10 pt-5 space-y-4">
@@ -8978,6 +9029,21 @@
       sel.innerHTML = cats.map((c) => `<option value="${escapeHtml(c)}" ${c === selectedCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
     }
 
+    // the 4 "suggested products" boxes: every other product, '' = none (automatic)
+    function fillSuggestSelects(selfId, picks) {
+      const others = [...appState.products].filter((x) => x.docId !== selfId).sort(productOrderCmp);
+      document.querySelectorAll('#editProdSuggest select').forEach((sel, i) => {
+        const cur = picks[i] || '';
+        sel.innerHTML = `<option value="">— تلقائي —</option>` + others.map((x) =>
+          `<option value="${escapeHtml(x.docId)}" ${x.docId === cur ? 'selected' : ''}>${escapeHtml(x.name)}${x.visible === false ? ' (مخفي)' : ''}</option>`).join('');
+      });
+    }
+    function readSuggestSelects(selfId) {
+      const ids = [...document.querySelectorAll('#editProdSuggest select')].map((sel) => sel.value)
+        .filter((v) => v && v !== selfId && appState.products.some((x) => x.docId === v));
+      return [...new Set(ids)].slice(0, 4);
+    }
+
     document.getElementById('adminOpenAddProductBtn').addEventListener('click', () => {
       document.getElementById('productEditorTitle').textContent = 'إضافة منتج جديد 🏷️';
       document.getElementById('editProdDocId').value = '';
@@ -8985,6 +9051,7 @@
       populateProductCategoryDropdown('شواحن');
       document.getElementById('editProdShowOldPrice').checked = true;
       document.getElementById('editProdVisible').checked = true;
+      fillSuggestSelects('', []);
       setProductEditorLocked(false, true);
       uploadedProdDataUrl = '';
       document.getElementById('editProdImagePreviewWrap').classList.add('hidden');
@@ -9008,6 +9075,7 @@
       document.getElementById('editProdDesc').value = p.description || '';
       document.getElementById('editProdShowOldPrice').checked = Boolean(p.showOldPrice);
       document.getElementById('editProdVisible').checked = p.visible !== false;
+      fillSuggestSelects(p.docId, p.suggested);
 
       uploadedProdDataUrl = '';
       const existingImg = p.imageUrl || '';
@@ -9081,7 +9149,8 @@
         nameEn: str(document.getElementById('editProdNameEn').value.trim(), 150),
         descEn: str(document.getElementById('editProdDescEn').value.trim(), 1000),
         showOldPrice: document.getElementById('editProdShowOldPrice').checked,
-        visible: document.getElementById('editProdVisible').checked
+        visible: document.getElementById('editProdVisible').checked,
+        suggested: readSuggestSelects(docId)
       };
 
       if (appState.firebaseReady && appState.currentUser && db) {
