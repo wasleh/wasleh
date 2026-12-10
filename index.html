@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-d1d7LSk+LgRO5b+eXMb4ErhTgjCyihS5vqX+GfGstZs=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-K94ZF1yfe4m6NAjHL18GUSLTPgY7FfUikZ5EDFS3N8U=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1134,6 +1134,9 @@
               <button type="button" data-action="fin-view" data-view="accounts" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">💵 الحسابات</button>
               <button type="button" data-action="fin-view" data-view="expenses" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🧾 المصاريف</button>
               <button type="button" data-action="fin-view" data-view="purchases" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📦 المشتريات والموردين</button>
+              <button type="button" data-action="fin-view" data-view="couriers" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">🛵 المندوبين</button>
+              <button type="button" data-action="fin-view" data-view="debts" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">📒 الذمم</button>
+              <button type="button" data-action="fin-view" data-view="owners" class="fin-nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer glass-card">👤 رأس المال والشركاء</button>
             </div>
             <select id="finMonthSelect" aria-label="اختر الشهر" class="px-4 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-black focus:outline-none focus:border-brand cursor-pointer"></select>
           </div>
@@ -1300,6 +1303,77 @@
             <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
               <h3 class="text-lg font-black">مشتريات ودفعات الشهر</h3>
               <div id="finPurchasesList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- couriers -->
+          <div id="finPanel-couriers" class="fin-panel hidden space-y-6">
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <div class="border-b border-slate-200 dark:border-white/10 pb-3">
+                <h3 class="text-lg font-black">حساب المندوبين 🛵</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">اختار المندوب من كرت الطلب. لما يصير الطلب "تم التسليم"، المصاري بتصير معه لحد ما تكبس "استلمت المصاري". أجرته بتنخصم من المبلغ وبتنحسب من التكاليف.</p>
+              </div>
+              <div id="finCouriersList" class="space-y-3"></div>
+            </div>
+            <form id="finCourierForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <h3 class="text-lg font-black">مندوب جديد</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="finCourName" required maxlength="40" placeholder="اسم المندوب" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <input id="finCourPhone" maxlength="20" dir="ltr" placeholder="الرقم" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                <input id="finCourPay" type="number" step="0.01" min="0" required placeholder="أجرته على الطلب (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">إذا أجرته بتختلف حسب المحافظة، اكتبها هون (الفاضي = الأجرة فوق):</p>
+              <div id="finCourGovPay" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+              <button type="submit" class="w-full px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">+ إضافة مندوب</button>
+            </form>
+          </div>
+
+          <!-- receivables / payables -->
+          <div id="finPanel-debts" class="fin-panel hidden space-y-6">
+            <div class="grid lg:grid-cols-2 gap-6">
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="flex justify-between items-center"><h3 class="text-lg font-black">إلك عند الناس 🟢</h3><div id="finDebtsInTotal" class="font-num font-black text-emerald-500"></div></div>
+                <div id="finDebtsIn" class="space-y-2"></div>
+              </div>
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <div class="flex justify-between items-center"><h3 class="text-lg font-black">عليك للناس 🔴</h3><div id="finDebtsOutTotal" class="font-num font-black text-rose-500"></div></div>
+                <div id="finDebtsOut" class="space-y-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- capital, drawings, partners -->
+          <div id="finPanel-owners" class="fin-panel hidden space-y-6">
+            <div class="grid lg:grid-cols-2 gap-6">
+              <form id="finOwnerForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <h3 class="text-lg font-black">رأس مال أو سحب شخصي</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">رأس المال = مصاري حطيتها بالمتجر. السحب = مصاري أخدتها لإلك. الاثنين مش ربح ولا مصروف، بس لازم ينسجّلوا عشان الكاش يطابق.</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="finOwnKind" aria-label="النوع" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer">
+                    <option value="capital">➕ رأس مال (حطيت مصاري)</option>
+                    <option value="drawing">➖ سحب شخصي (أخدت مصاري)</option>
+                  </select>
+                  <input id="finOwnAmount" type="number" step="0.01" min="0.01" required placeholder="المبلغ (د.أ)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <select id="finOwnAccount" required aria-label="الحساب" class="fin-account-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <select id="finOwnPartner" aria-label="الشريك" class="fin-partner-select w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand cursor-pointer"></select>
+                  <input id="finOwnDate" type="date" required aria-label="التاريخ" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="finOwnNote" maxlength="120" placeholder="ملاحظة (اختياري)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                </div>
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">تسجيل</button>
+              </form>
+              <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+                <h3 class="text-lg font-black">الشركاء</h3>
+                <div id="finPartnersList" class="space-y-2"></div>
+                <form id="finPartnerForm" class="grid grid-cols-3 gap-2">
+                  <input id="finPartName" required maxlength="40" placeholder="اسم الشريك" class="col-span-2 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <input id="finPartShare" type="number" min="0" max="100" step="0.1" required placeholder="النسبة %" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+                  <button type="submit" class="col-span-3 px-5 py-2.5 rounded-xl glass-card font-black text-sm cursor-pointer">+ إضافة شريك</button>
+                </form>
+              </div>
+            </div>
+            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+              <h3 class="text-lg font-black">حركات رأس المال والسحوبات</h3>
+              <div id="finOwnersMoves" class="space-y-2"></div>
             </div>
           </div>
         </section>
@@ -5128,6 +5202,7 @@
                 <option value="تم التسليم" ${ord.status === 'تم التسليم' ? 'selected' : ''}>✅ تم التسليم</option>
                 <option value="ملغي" ${ord.status === 'ملغي' ? 'selected' : ''}>❌ ملغي</option>
               </select>
+              ${renderOrderCourierSelect(ord)}
 
               <button
                 type="button"
@@ -5843,10 +5918,12 @@
       });
       s.margin = s.costedSales > 0 ? (s.profit / s.costedSales) * 100 : 0;
       s.avg = s.count ? s.products / s.count : 0;
-      // net profit = profit + delivery fees the customers paid − expenses ± cash-count differences (finance tab)
+      // net profit = profit + delivery fees the customers paid − expenses − courier pay ± cash-count differences (finance tab)
       const x = finMonthExtras(key);
+      const assign = (appState.fin && appState.fin.assign) || {};
+      s.courierPay = valid.reduce((t, o) => t + (o.status === 'تم التسليم' && assign[o.docId] ? assign[o.docId].pay : 0), 0);
       s.expenses = x.expenses;
-      s.net = s.profit + s.shipping - x.expenses + x.adjust;
+      s.net = s.profit + s.shipping - x.expenses - s.courierPay + x.adjust;
       return s;
     }
 
@@ -6114,9 +6191,12 @@
     //   adjust      {date, amount (+ / -), accountId, note}        cash count difference
     //   purchase    {date, supplierId, invoiceNo, lines [{docId, colorId, variant, name, qty, unitPrice}], extras, total, paid, accountId, note}
     //   supplierPay {date, supplierId, amount, accountId, note}
+    //   courierSettle {date, courierId, orderIds, collected, pay, amount (= collected − pay, cash handed over), accountId}
+    //   capital / drawing {date, amount, accountId, partnerId ('' = the owner), note}   not profit, not expense
+    // Which courier took an order (and his pay for it) lives in adminPrivate/orderCouriers, never on the order.
     // Sales come from the orders: delivered orders count into the sales account (from the day finance started).
     // Buying stock is not an expense: it becomes cost when the pieces sell (the product's cost price).
-    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay'];
+    const FIN_KINDS = ['expense', 'transfer', 'adjust', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing'];
     const FIN_DEFAULT_TYPES = ['تغليف', 'إعلانات', 'اشتراكات', 'مواصلات', 'توصيل', 'إيجار', 'رواتب', 'رسوم كليك/بنك', 'غيره'];
     const FIN_INPUT = 'px-3 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand';
     let finCfgUnsub = null, finEntriesUnsub = null, finCfgLoaded = false, finEntriesLoaded = false, finRecurringBusy = false;
@@ -6146,6 +6226,12 @@
         suppliers: list(c.suppliers, 200).filter((s) => s && s.id).map((s) => ({
           id: str(s.id, 40), name: str(s.name, 60) || 'مورد', phone: str(s.phone, 20), address: str(s.address, 100), note: str(s.note, 100)
         })),
+        couriers: list(c.couriers, 50).filter((x) => x && x.id).map((x) => {
+          const govPay = {};
+          if (x.govPay && typeof x.govPay === 'object') GOVERNORATES.forEach((g) => { if (x.govPay[g] !== undefined && x.govPay[g] !== '' && Number.isFinite(Number(x.govPay[g]))) govPay[g] = round2(x.govPay[g]); });
+          return { id: str(x.id, 40), name: str(x.name, 40) || 'مندوب', phone: str(x.phone, 20), pay: round2(x.pay), govPay };
+        }),
+        partners: list(c.partners, 20).filter((x) => x && x.id).map((x) => ({ id: str(x.id, 40), name: str(x.name, 40) || 'شريك', share: Math.min(100, Math.max(0, round2(x.share))) })),
         recurring: list(c.recurring, 50).filter((r) => r && r.id).map((r) => ({
           id: str(r.id, 40), type: str(r.type, 30), amount: round2(r.amount), accountId: str(r.accountId, 40), note: str(r.note, 120),
           day: Math.min(28, Math.max(1, Math.floor(num(r.day, 1)))),
@@ -6164,6 +6250,13 @@
       if (e.kind === 'expense') { out.type = str(e.type, 30); out.recurringId = str(e.recurringId, 40); }
       if (e.kind === 'transfer') out.toAccountId = str(e.toAccountId, 40);
       if (e.kind === 'purchase' || e.kind === 'supplierPay') out.supplierId = str(e.supplierId, 40);
+      if (e.kind === 'courierSettle') {
+        out.courierId = str(e.courierId, 40);
+        out.orderIds = (Array.isArray(e.orderIds) ? e.orderIds.slice(0, 500) : []).map((x) => str(x, 120));
+        out.collected = round2(e.collected);
+        out.pay = round2(e.pay);
+      }
+      if (e.kind === 'capital' || e.kind === 'drawing') out.partnerId = str(e.partnerId, 40);
       if (e.kind === 'purchase') {
         out.invoiceNo = str(e.invoiceNo, 40);
         out.lines = (Array.isArray(e.lines) ? e.lines.slice(0, 50) : []).filter((l) => l && typeof l === 'object').map((l) => ({
@@ -6176,7 +6269,17 @@
       }
       return out;
     }
-    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], view: 'summary', month: null };
+    appState.fin = { cfg: sanitizeFinCfg({}), entries: [], assign: {}, view: 'summary', month: null };
+    function sanitizeAssign(raw) {
+      const out = {};
+      if (raw && typeof raw === 'object') Object.keys(raw).slice(0, 5000).forEach((k) => {
+        const a = raw[k];
+        if (a && typeof a === 'object' && a.courierId) out[str(k, 120)] = { courierId: str(a.courierId, 40), pay: round2(a.pay) };
+      });
+      return out;
+    }
+    function finAssignRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'orderCouriers'); }
+    let finAssignUnsub = null;
 
     function finCfgRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'finance'); }
     function finColRef() { return collection(db, 'artifacts', appId, 'public', 'data', 'finance'); }
@@ -6194,6 +6297,10 @@
         finRunRecurring();
         if (appState.adminUnlocked) renderFinanceAndReports();
       }, (e) => console.error('Finance settings listener error:', e));
+      finAssignUnsub = onSnapshot(finAssignRef(), (snap) => {
+        appState.fin.assign = sanitizeAssign(snap.exists() ? snap.data().orders : {});
+        if (appState.adminUnlocked) renderFinanceAndReports();
+      }, (e) => console.error('Order couriers listener error:', e));
       finEntriesUnsub = onSnapshot(finColRef(), (snap) => {
         appState.fin.entries = snap.docs.map((d) => sanitizeFinEntry(d.data(), d.id)).filter(Boolean);
         finEntriesLoaded = true;
@@ -6204,14 +6311,16 @@
     function detachFinanceListeners() {
       if (finCfgUnsub) { finCfgUnsub(); finCfgUnsub = null; }
       if (finEntriesUnsub) { finEntriesUnsub(); finEntriesUnsub = null; }
+      if (finAssignUnsub) { finAssignUnsub(); finAssignUnsub = null; }
       finCfgLoaded = false;
       finEntriesLoaded = false;
-      if (appState.firebaseReady) appState.fin = { ...appState.fin, cfg: sanitizeFinCfg({}), entries: [] };
+      if (appState.firebaseReady) appState.fin = { ...appState.fin, cfg: sanitizeFinCfg({}), entries: [], assign: {} };
     }
     function renderFinanceAndReports() {
       renderAdminFinanceTab();
       renderAdminReportsTab();
       renderAdminProfitsTab();
+      if (appState.fin.cfg.couriers.length) renderAdminOrdersTab(); // courier select on the order cards
     }
 
     function finNotReady() {
@@ -6262,11 +6371,27 @@
     function finAccName(id) { const a = appState.fin.cfg.accounts.find((x) => x.id === id); return a ? a.name : 'حساب محذوف'; }
     function finSupName(id) { const s = appState.fin.cfg.suppliers.find((x) => x.id === id); return s ? s.name : 'مورد محذوف'; }
     // delivered orders whose cash belongs to the finance period (delivered after it started)
-    function finSalesOrders() {
+    function finDeliveredSinceStart() {
       const start = appState.fin.cfg.startedAtMs;
       return appState.orders.filter((o) => o.status === 'تم التسليم'
         && ((o.deliveredAtMs || 0) > 0 ? o.deliveredAtMs >= start : o.createdAtMs >= start));
     }
+    // delivered without a courier: the cash goes straight into the sales account
+    function finSalesOrders() { return finDeliveredSinceStart().filter((o) => !appState.fin.assign[o.docId]); }
+    // delivered by a courier and not handed over yet: the courier holds the cash (minus his pay)
+    function finCourierOpen(courierId) {
+      const settled = new Set();
+      appState.fin.entries.forEach((e) => { if (e.kind === 'courierSettle') e.orderIds.forEach((id) => settled.add(id)); });
+      const orders = finDeliveredSinceStart().filter((o) => { const a = appState.fin.assign[o.docId]; return a && a.courierId === courierId && !settled.has(o.docId); });
+      const collected = round2(orders.reduce((t, o) => t + num(o.grandTotal), 0));
+      const pay = round2(orders.reduce((t, o) => t + appState.fin.assign[o.docId].pay, 0));
+      return { orders, collected, pay, net: round2(collected - pay) };
+    }
+    function finCourierPayFor(courier, gov) {
+      return courier.govPay && courier.govPay[gov] !== undefined ? courier.govPay[gov] : courier.pay;
+    }
+    function finCourierName(id) { const c = appState.fin.cfg.couriers.find((x) => x.id === id); return c ? c.name : 'مندوب محذوف'; }
+    function finPartnerName(id) { if (!id) return 'المالك'; const x = appState.fin.cfg.partners.find((p) => p.id === id); return x ? x.name : 'شريك محذوف'; }
     function finBalances() {
       const cfg = appState.fin.cfg;
       const bal = {};
@@ -6276,7 +6401,8 @@
       appState.fin.entries.forEach((e) => {
         if (e.kind === 'expense' || e.kind === 'supplierPay') add(e.accountId, -e.amount);
         else if (e.kind === 'purchase') add(e.accountId, -e.paid);
-        else if (e.kind === 'adjust') add(e.accountId, e.amount);
+        else if (e.kind === 'adjust' || e.kind === 'courierSettle' || e.kind === 'capital') add(e.accountId, e.amount);
+        else if (e.kind === 'drawing') add(e.accountId, -e.amount);
         else if (e.kind === 'transfer') { add(e.accountId, -e.amount); add(e.toAccountId, e.amount); }
       });
       Object.keys(bal).forEach((k) => { bal[k] = round2(bal[k]); });
@@ -6316,7 +6442,7 @@
     }
 
     // ---- rendering ----
-    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد' };
+    const FIN_KIND_LABEL = { expense: 'مصروف', transfer: 'تحويل', adjust: 'جرد الصندوق', purchase: 'شراء بضاعة', supplierPay: 'دفعة لمورد', courierSettle: 'استلام من مندوب', capital: 'رأس مال', drawing: 'سحب شخصي' };
     function finMonthKey() { return appState.fin.month || currentMonthKey(); }
     function finEntriesOfMonth(kinds) {
       const k = finMonthKey();
@@ -6363,9 +6489,10 @@
       const supOpts = [['', cfg.suppliers.length ? 'اختر المورد' : 'ضيف مورد أول ⬇️']].concat(cfg.suppliers.map((s) => [s.id, s.name]));
       document.querySelectorAll('.fin-supplier-select').forEach((s) => finFillSelect(s, supOpts, true));
       document.querySelectorAll('.fin-type-select').forEach((s) => finFillSelect(s, cfg.expenseTypes.map((t) => [t, t]), true));
+      document.querySelectorAll('.fin-partner-select').forEach((s) => finFillSelect(s, [['', 'المالك']].concat(cfg.partners.map((x) => [x.id, x.name])), true));
       finFillSelect(document.getElementById('finSalesAccount'), accOpts, false);
       document.getElementById('finSalesAccount').value = cfg.salesAccountId;
-      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
+      ['finTrDate', 'finExpDate', 'finPurDate', 'finPayDate', 'finOwnDate'].forEach((id) => { const el = document.getElementById(id); if (!el.value) el.value = todayISO(); });
       if (!document.querySelector('#finPurLines .fin-line')) finAddPurchaseLine();
       else document.querySelectorAll('#finPurLines [data-fin-line="docId"]').forEach((s) => finFillProductSelect(s));
 
@@ -6384,6 +6511,9 @@
       renderFinAccounts(bal);
       renderFinExpenses();
       renderFinPurchases(debts);
+      renderFinCouriers();
+      renderFinDebts(debts);
+      renderFinOwners(key);
       finUpdateCountHint();
       finUpdatePurchaseTotal();
     }
@@ -6392,6 +6522,7 @@
       const s = monthStats(key);
       const prev = key === 'all' ? null : monthStats(shiftMonth(key, -1));
       const cash = Object.values(bal).reduce((a, b) => a + b, 0);
+      const atCouriers = appState.fin.cfg.couriers.reduce((t, c) => t + finCourierOpen(c.id).net, 0);
       const stock = finStockValue();
       const owed = Object.values(debts).reduce((a, b) => a + Math.max(0, b), 0);
       let delta = '';
@@ -6405,7 +6536,7 @@
         finKpi('الربح (قبل المصاريف)', s.profit.toFixed(2), { border: 'border-r-indigo-500', text: 'text-indigo-500' }, s.missing ? `⚠️ ${s.missing} طلبية بدون سعر تكلفة` : ''),
         finKpi('صافي الربح', s.net.toFixed(2), { border: 'border-r-emerald-500', text: s.net >= 0 ? 'text-emerald-500' : 'text-rose-500' }, delta),
         finKpi('نسبة صافي الربح', `${netMargin.toFixed(1)}%`, { border: 'border-r-emerald-500', text: 'text-emerald-500' }, ''),
-        finKpi('المصاري اللي معك', cash.toFixed(2), { border: 'border-r-cyan-500', text: 'text-cyan-500' }, 'كل الحسابات'),
+        finKpi('المصاري اللي معك', cash.toFixed(2), { border: 'border-r-cyan-500', text: 'text-cyan-500' }, atCouriers > 0.004 ? `+ <span class="font-num">${atCouriers.toFixed(2)}</span> عند المندوبين` : 'كل الحسابات'),
         finKpi('قيمة البضاعة بالمخزون', stock.value.toFixed(2), { border: 'border-r-amber-500', text: 'text-amber-500' }, stock.missing ? `⚠️ ${stock.missing} منتج بدون سعر تكلفة` : 'بسعر التكلفة'),
         finKpi('عليك للموردين', owed.toFixed(2), { border: 'border-r-rose-500', text: 'text-rose-500' }, ''),
         finKpi('مصاريف الشهر', s.expenses.toFixed(2), { border: 'border-r-rose-500', text: 'text-rose-500' }, '')
@@ -6414,7 +6545,8 @@
       document.getElementById('finSummaryAccounts').innerHTML = appState.fin.cfg.accounts.map((a) => finRowHtml(
         `<div class="font-black text-sm">${escapeHtml(a.name)}${a.id === appState.fin.cfg.salesAccountId ? ' <span class="text-[10px] text-brand">(المبيعات)</span>' : ''}</div>`,
         `<span class="font-num font-black text-sm ${bal[a.id] >= 0 ? '' : 'text-rose-500'}">${bal[a.id].toFixed(2)} د.أ</span>`)).join('')
-        + `<div class="flex justify-between px-3.5 pt-1 text-sm font-black"><span>المجموع</span><span class="font-num">${cash.toFixed(2)} د.أ</span></div>`;
+        + (atCouriers > 0.004 ? finRowHtml('<div class="font-black text-sm">🛵 عند المندوبين (بعد أجرتهم)</div>', `<span class="font-num font-black text-sm text-amber-500">${atCouriers.toFixed(2)} د.أ</span>`) : '')
+        + `<div class="flex justify-between px-3.5 pt-1 text-sm font-black"><span>المجموع</span><span class="font-num">${(cash + atCouriers).toFixed(2)} د.أ</span></div>`;
 
       const last = [];
       for (let i = 5, k = currentMonthKey(); i >= 0; i--) last.push(shiftMonth(k, -i));
@@ -6443,6 +6575,7 @@
       parts.push(line('تكلفة البضاعة المباعة', -(s.costedSales - s.profit)));
       parts.push(line('الربح (قبل المصاريف)', s.profit, { total: true }));
       parts.push(line('رسوم التوصيل اللي دفعها الزبائن', s.shipping));
+      if (s.courierPay > 0.004) parts.push(line('أجرة المندوبين', -s.courierPay));
       parts.push(line('المصاريف', -x.expenses));
       Object.keys(x.byType).sort().forEach((t) => parts.push(line(t, -x.byType[t], { indent: true })));
       if (Math.abs(x.adjust) > 0.004) parts.push(line('فروقات جرد الصندوق', x.adjust));
@@ -6469,12 +6602,12 @@
 
       const sales = finSalesOrders().filter((o) => { const k = monthKeyOf(o.deliveredAtMs || o.createdAtMs); return finMonthKey() === 'all' || k === finMonthKey(); });
       const salesSum = sales.reduce((a, o) => a + num(o.grandTotal), 0);
-      const moves = finEntriesOfMonth(['transfer', 'adjust', 'expense', 'purchase', 'supplierPay']).map((e) => {
+      const moves = finEntriesOfMonth(['transfer', 'adjust', 'expense', 'purchase', 'supplierPay', 'courierSettle', 'capital', 'drawing']).map((e) => {
         const amt = e.kind === 'purchase' ? e.paid : e.amount;
         const where = e.kind === 'transfer' ? `${escapeHtml(finAccName(e.accountId))} ← ${escapeHtml(finAccName(e.toAccountId))}` : escapeHtml(finAccName(e.accountId));
-        const sign = e.kind === 'adjust' ? (e.amount >= 0 ? '+' : '') : e.kind === 'transfer' ? '' : '−';
+        const sign = e.kind === 'adjust' ? (e.amount >= 0 ? '+' : '') : e.kind === 'transfer' ? '' : ['courierSettle', 'capital'].includes(e.kind) ? '+' : '−';
         return finRowHtml(
-          `<div class="font-black">${escapeHtml(FIN_KIND_LABEL[e.kind])}${e.type ? ' · ' + escapeHtml(e.type) : ''}${e.supplierId ? ' · ' + escapeHtml(finSupName(e.supplierId)) : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${where}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+          `<div class="font-black">${escapeHtml(FIN_KIND_LABEL[e.kind])}${e.type ? ' · ' + escapeHtml(e.type) : ''}${e.supplierId ? ' · ' + escapeHtml(finSupName(e.supplierId)) : ''}${e.courierId ? ' · ' + escapeHtml(finCourierName(e.courierId)) : ''}${e.kind === 'capital' || e.kind === 'drawing' ? ' · ' + escapeHtml(finPartnerName(e.partnerId)) : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${where}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
           `<span class="font-num font-black ${sign === '−' || e.amount < 0 ? 'text-rose-500' : sign === '+' ? 'text-emerald-500' : ''}" dir="ltr">${sign}${Math.abs(amt).toFixed(2)}</span>`, e.id);
       });
       document.getElementById('finMovesList').innerHTML =
@@ -6513,6 +6646,130 @@
           `<div class="font-black">📦 ${escapeHtml(finSupName(e.supplierId))}${e.invoiceNo ? ' · فاتورة ' + escapeHtml(e.invoiceNo) : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${items}${e.extras ? ` · شحن/جمارك <span class="font-num">${e.extras.toFixed(2)}</span>` : ''}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
           `<div class="text-left"><div class="font-num font-black">${e.total.toFixed(2)}</div><div class="text-[10px] font-bold ${e.total - e.paid > 0.004 ? 'text-rose-500' : 'text-emerald-500'}">${e.total - e.paid > 0.004 ? 'باقي ' + (e.total - e.paid).toFixed(2) : 'مدفوعة'}</div></div>`, e.id);
       }).join('') || finEmpty('ما في مشتريات بهالشهر');
+    }
+
+    // ---- couriers ----
+    function finSettledOrderIds() {
+      const set = new Set();
+      appState.fin.entries.forEach((e) => { if (e.kind === 'courierSettle') e.orderIds.forEach((id) => set.add(id)); });
+      return set;
+    }
+    function renderFinCouriers() {
+      const cfg = appState.fin.cfg;
+      const gp = document.getElementById('finCourGovPay');
+      if (!gp.children.length) gp.innerHTML = GOVERNORATES.map((g) => `
+        <label class="flex items-center gap-1.5 text-xs font-bold"><span class="w-14 shrink-0">${escapeHtml(g)}</span>
+          <input type="number" step="0.01" min="0" data-fin-gov="${escapeHtml(g)}" aria-label="أجرة ${escapeHtml(g)}" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-bold focus:outline-none focus:border-brand" /></label>`).join('');
+      const used = new Set(Object.values(appState.fin.assign).map((a) => a.courierId));
+      appState.fin.entries.forEach((e) => { if (e.courierId) used.add(e.courierId); });
+      document.getElementById('finCouriersList').innerHTML = cfg.couriers.map((c) => {
+        const open = finCourierOpen(c.id);
+        const gov = Object.keys(c.govPay).map((g) => `${escapeHtml(g)} <span class="font-num">${c.govPay[g].toFixed(2)}</span>`).join('، ');
+        const orders = open.orders.map((o) => `<span class="inline-block px-2 py-0.5 rounded-lg bg-white dark:bg-white/10 font-num">${escapeHtml(o.orderNumber || o.docId)} · ${num(o.grandTotal).toFixed(2)}</span>`).join(' ');
+        return `
+          <div class="rounded-2xl bg-slate-100 dark:bg-white/5 p-3.5 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <div class="font-black text-sm">🛵 ${escapeHtml(c.name)} ${c.phone ? `<span dir="ltr" class="font-num text-slate-400">${escapeHtml(c.phone)}</span>` : ''}</div>
+                <div class="text-slate-400 font-bold">أجرته: <span class="font-num">${c.pay.toFixed(2)}</span> د.أ على الطلب${gov ? ' · ' + gov : ''}</div>
+              </div>
+              ${used.has(c.id) ? '' : `<button type="button" data-action="fin-del-courier" data-id="${escapeHtml(c.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 font-black cursor-pointer" aria-label="حذف">✕</button>`}
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-white dark:bg-white/5 p-2"><div class="text-slate-400 font-bold">قبض من الزباين</div><div class="font-num font-black">${open.collected.toFixed(2)}</div></div>
+              <div class="rounded-xl bg-white dark:bg-white/5 p-2"><div class="text-slate-400 font-bold">أجرته</div><div class="font-num font-black text-rose-500">${open.pay.toFixed(2)}</div></div>
+              <div class="rounded-xl bg-white dark:bg-white/5 p-2"><div class="text-slate-400 font-bold">لازم يسلّمك</div><div class="font-num font-black text-emerald-500">${open.net.toFixed(2)}</div></div>
+            </div>
+            ${open.orders.length ? `<div class="flex flex-wrap gap-1">${orders}</div>
+            <button type="button" data-action="fin-settle" data-id="${escapeHtml(c.id)}" class="w-full px-4 py-2.5 rounded-xl brand-gradient-bg text-white font-black cursor-pointer">💵 استلمت المصاري (${open.orders.length} طلب)</button>` : '<div class="text-slate-400 font-bold text-center">ما معه مصاري هلأ ✓</div>'}
+          </div>`;
+      }).join('') || finEmpty('ما في مندوبين لسا. ضيف واحد من تحت');
+    }
+    function finCourierSettle(courierId) {
+      const open = finCourierOpen(courierId);
+      if (!open.orders.length) return;
+      const acc = appState.fin.cfg.salesAccountId;
+      openConfirmModal('استلام من المندوب',
+        `${finCourierName(courierId)} سلّمك ${open.net.toFixed(2)} د.أ (${open.collected.toFixed(2)} قبض − ${open.pay.toFixed(2)} أجرته) عن ${open.orders.length} طلب. المبلغ بنزل بحساب "${finAccName(acc)}".`,
+        async () => {
+          try {
+            await finAddEntry({ kind: 'courierSettle', date: todayISO(), courierId, orderIds: open.orders.map((o) => o.docId), collected: open.collected, pay: open.pay, amount: open.net, accountId: acc, note: '' });
+            showToast('انسجّل الاستلام ✓');
+          } catch (err) { console.error(err); showToast('ما زبط الحفظ'); }
+        });
+    }
+    // which courier took the order; his pay is frozen when he's picked (governorate rate, else his default)
+    async function finAssignCourier(orderId, courierId) {
+      if (finSettledOrderIds().has(orderId)) { showToast('هالطلب انحاسب مع المندوب، احذف الاستلام أول'); renderAdminOrdersTab(); return; }
+      const next = { ...appState.fin.assign };
+      if (!courierId) delete next[orderId];
+      else {
+        const c = appState.fin.cfg.couriers.find((x) => x.id === courierId);
+        const ord = appState.orders.find((o) => o.docId === orderId);
+        if (!c || !ord) return;
+        next[orderId] = { courierId, pay: round2(finCourierPayFor(c, ord.governorate)) };
+      }
+      if (finLive()) await setDoc(finAssignRef(), { orders: next });
+      else { appState.fin.assign = next; renderFinanceAndReports(); }
+      showToast(courierId ? 'انربط الطلب بالمندوب ✓' : 'انشال المندوب عن الطلب');
+    }
+    function renderOrderCourierSelect(ord) {
+      const cfg = appState.fin.cfg;
+      const a = appState.fin.assign[ord.docId];
+      if (!cfg.couriers.length || (!a && !['مع المندوب', 'تم التسليم'].includes(ord.status))) return '';
+      const settled = a && finSettledOrderIds().has(ord.docId);
+      const opts = [['', '🛵 مين المندوب؟']].concat(cfg.couriers.map((c) => [c.id, `🛵 ${c.name}`]));
+      if (a && !cfg.couriers.some((c) => c.id === a.courierId)) opts.push([a.courierId, 'مندوب محذوف']);
+      return `<select data-change="fin-order-courier" data-id="${escapeHtml(ord.docId)}" ${settled ? 'disabled' : ''} aria-label="المندوب"
+        class="flex-1 min-w-[8rem] px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black focus:outline-none focus:border-brand cursor-pointer">
+        ${opts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${(a ? a.courierId : '') === v ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+      </select>${a ? `<span class="text-[11px] font-bold text-slate-400">أجرته <span class="font-num">${a.pay.toFixed(2)}</span>${settled ? ' · انحاسب ✓' : ''}</span>` : ''}`;
+    }
+
+    // ---- receivables / payables ----
+    function renderFinDebts(debts) {
+      const inRows = [], outRows = [];
+      let tin = 0, tout = 0;
+      appState.fin.cfg.couriers.forEach((c) => {
+        const o = finCourierOpen(c.id);
+        if (Math.abs(o.net) < 0.005) return;
+        const row = finRowHtml(`<div class="font-black">🛵 ${escapeHtml(c.name)}</div><div class="text-slate-400 font-bold">مصاري طلبات مسلّمة (<span class="font-num">${o.orders.length}</span>) بعد أجرته</div>`, `<span class="font-num font-black">${Math.abs(o.net).toFixed(2)}</span>`);
+        if (o.net > 0) { inRows.push(row); tin += o.net; } else { outRows.push(row); tout -= o.net; }
+      });
+      appState.fin.cfg.suppliers.forEach((sp) => {
+        const d = debts[sp.id] || 0;
+        if (Math.abs(d) < 0.005) return;
+        const row = finRowHtml(`<div class="font-black">📦 ${escapeHtml(sp.name)}</div><div class="text-slate-400 font-bold">${d > 0 ? 'باقي من فواتير الشراء' : 'دفعتله زيادة'}</div>`, `<span class="font-num font-black">${Math.abs(d).toFixed(2)}</span>`);
+        if (d > 0) { outRows.push(row); tout += d; } else { inRows.push(row); tin -= d; }
+      });
+      document.getElementById('finDebtsIn').innerHTML = inRows.join('') || finEmpty('ما إلك عند حدا ✓');
+      document.getElementById('finDebtsOut').innerHTML = outRows.join('') || finEmpty('ما عليك لحدا ✓');
+      document.getElementById('finDebtsInTotal').textContent = tin.toFixed(2) + ' د.أ';
+      document.getElementById('finDebtsOutTotal').textContent = tout.toFixed(2) + ' د.أ';
+    }
+
+    // ---- capital, drawings, partners ----
+    function renderFinOwners(key) {
+      const cfg = appState.fin.cfg;
+      const moves = appState.fin.entries.filter((e) => e.kind === 'capital' || e.kind === 'drawing');
+      const net = monthStats(key).net;
+      const partnersSum = round2(cfg.partners.reduce((t, x) => t + x.share, 0));
+      const people = [{ id: '', name: 'المالك (أنت)', share: Math.max(0, round2(100 - partnersSum)) }].concat(cfg.partners);
+      const used = new Set(moves.map((e) => e.partnerId).filter(Boolean));
+      const label = key === 'all' ? 'كل الفترة' : monthLabel(key);
+      document.getElementById('finPartnersList').innerHTML = (partnersSum > 100.004
+        ? `<div class="px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-black">⚠️ مجموع نسب الشركاء <span class="font-num">${partnersSum}</span>% أكثر من 100%</div>` : '')
+        + people.map((x) => {
+          const cap = round2(moves.filter((e) => e.kind === 'capital' && e.partnerId === x.id).reduce((t, e) => t + e.amount, 0));
+          const dr = round2(moves.filter((e) => e.kind === 'drawing' && e.partnerId === x.id).reduce((t, e) => t + e.amount, 0));
+          const share = round2(net * x.share / 100);
+          return finRowHtml(
+            `<div class="font-black text-sm">${escapeHtml(x.name)} · <span class="font-num">${x.share}</span>%</div><div class="text-slate-400 font-bold">رأس مال <span class="font-num">${cap.toFixed(2)}</span> · سحوبات <span class="font-num">${dr.toFixed(2)}</span> · نصيبه من صافي ربح ${escapeHtml(label)}: <span class="font-num ${share < 0 ? 'text-rose-500' : 'text-emerald-500'}">${share.toFixed(2)}</span></div>`,
+            `<span class="font-num font-black">${round2(cap - dr).toFixed(2)}</span>${x.id && !used.has(x.id) ? `<button type="button" data-action="fin-del-partner" data-id="${escapeHtml(x.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 font-black cursor-pointer" aria-label="حذف">✕</button>` : ''}`);
+        }).join('');
+      document.getElementById('finOwnersMoves').innerHTML = finEntriesOfMonth(['capital', 'drawing']).map((e) => finRowHtml(
+        `<div class="font-black">${e.kind === 'capital' ? '➕ رأس مال' : '➖ سحب شخصي'} · ${escapeHtml(finPartnerName(e.partnerId))}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${escapeHtml(finAccName(e.accountId))}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
+        `<span class="font-num font-black ${e.kind === 'capital' ? 'text-emerald-500' : 'text-rose-500'}">${e.kind === 'capital' ? '+' : '−'}${e.amount.toFixed(2)}</span>`, e.id)).join('') || finEmpty('ما في حركات بهالفترة');
     }
 
     // ---- purchase lines ----
@@ -6682,7 +6939,7 @@
     }
 
     function setFinView(v) {
-      if (!['summary', 'income', 'accounts', 'expenses', 'purchases'].includes(v)) return;
+      if (!['summary', 'income', 'accounts', 'expenses', 'purchases', 'couriers', 'debts', 'owners'].includes(v)) return;
       appState.fin.view = v;
       renderAdminFinanceTab();
     }
@@ -6756,6 +7013,30 @@
       showToast('انسجّلت الدفعة ✓');
     });
     finOnSubmit('finPurchaseForm', () => finSavePurchase());
+    finOnSubmit('finCourierForm', async (f) => {
+      const name = finVal('finCourName').trim();
+      if (!name) return;
+      const govPay = {};
+      f.querySelectorAll('[data-fin-gov]').forEach((i) => { if (i.value !== '') govPay[i.dataset.finGov] = round2(i.value); });
+      await finSaveCfg({ couriers: appState.fin.cfg.couriers.concat({ id: finId('c'), name, phone: finVal('finCourPhone').trim(), pay: round2(finVal('finCourPay')), govPay }) });
+      f.reset();
+      showToast('انضاف المندوب ✓');
+    });
+    finOnSubmit('finOwnerForm', async () => {
+      const kind = finVal('finOwnKind') === 'drawing' ? 'drawing' : 'capital';
+      const amount = round2(finVal('finOwnAmount'));
+      if (!(amount > 0)) return;
+      await finAddEntry({ kind, date: isoDate(finVal('finOwnDate')) || todayISO(), amount, accountId: finVal('finOwnAccount'), partnerId: finVal('finOwnPartner'), note: str(finVal('finOwnNote').trim(), 120) });
+      document.getElementById('finOwnAmount').value = ''; document.getElementById('finOwnNote').value = '';
+      showToast(kind === 'capital' ? 'انسجّل رأس المال ✓' : 'انسجّل السحب ✓');
+    });
+    finOnSubmit('finPartnerForm', async (f) => {
+      const name = finVal('finPartName').trim();
+      if (!name) return;
+      await finSaveCfg({ partners: appState.fin.cfg.partners.concat({ id: finId('p'), name, share: round2(finVal('finPartShare')) }) });
+      f.reset();
+      showToast('انضاف الشريك ✓');
+    });
 
     const finPurchaseForm = document.getElementById('finPurchaseForm');
     finPurchaseForm.addEventListener('change', (e) => {
@@ -6772,6 +7053,7 @@
       const cfg = appState.fin.cfg;
       const save = (patch) => finSaveCfg(patch).catch((err) => { console.error(err); showToast('ما زبط الحفظ'); });
       if (el.dataset.change === 'fin-sales-account') save({ salesAccountId: el.value });
+      else if (el.dataset.change === 'fin-order-courier') finAssignCourier(el.dataset.id, el.value).catch((err) => { console.error(err); showToast('ما زبط الحفظ'); });
       else if (el.dataset.change === 'fin-acc-name') {
         const name = el.value.trim();
         if (name) save({ accounts: cfg.accounts.map((a) => (a.id === el.dataset.id ? { ...a, name } : a)) });
@@ -6796,6 +7078,9 @@
       if (action === 'fin-del-acc') save({ accounts: cfg.accounts.filter((a) => a.id !== id) }, 'انحذف الحساب');
       else if (action === 'fin-del-type') { const i = Number(el.dataset.idx); save({ expenseTypes: cfg.expenseTypes.filter((_, k) => k !== i) }); }
       else if (action === 'fin-del-sup') save({ suppliers: cfg.suppliers.filter((s) => s.id !== id) }, 'انحذف المورد');
+      else if (action === 'fin-del-courier') save({ couriers: cfg.couriers.filter((c) => c.id !== id) }, 'انحذف المندوب');
+      else if (action === 'fin-del-partner') save({ partners: cfg.partners.filter((x) => x.id !== id) }, 'انحذف الشريك');
+      else if (action === 'fin-settle') finCourierSettle(id);
       else if (action === 'fin-rec-toggle') {
         // switching back on starts from this month (the months it was off stay empty)
         save({ recurring: cfg.recurring.map((r) => (r.id === id ? { ...r, active: !r.active, lastMonth: r.active ? r.lastMonth : shiftMonth(currentMonthKey(), -1) } : r)) });
