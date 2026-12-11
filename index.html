@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-OQUeZofNKlC2wMk6WImb8/BfvEglcli9GcNCBH75h/A=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-f/YZC/z8F4X2ppQZC4QJ5JzYq1P0GxL+dBIpfn0H50c=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -10274,8 +10274,15 @@
     function sanitizeBdayOffers(d) {
       d = d || {};
       const offers = (Array.isArray(d.offers) ? d.offers : []).map(sanitizeBdayOffer).filter(Boolean).slice(0, 10);
-      return { active: d.active === true, offers };
+      const int = (v, def, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : def; };
+      return {
+        active: d.active === true, offers,
+        days: int(d.days, BDAY_DAYS, 1, 30), waitDays: int(d.waitDays, BDAY_WAIT_DAYS, 0, 365),
+        title: str(d.title, 80), message: str(d.message, 300),
+        collect: d.collect !== false, remind: d.remind !== false
+      };
     }
+    function bdayCfg() { const c = appState.bdayOffers; return c && c.days ? c : sanitizeBdayOffers(c || {}); }
     function bdayOfferText(o) {
       const t = o.type === 'fixed' ? L(`خصم ${num(o.value)} د.أ`, `${num(o.value)} JD off`) : L(`خصم ${num(o.value)}%`, `${num(o.value)}% off`);
       return o.minOrder > 0 ? t + L(` على الطلبات من ${num(o.minOrder)} د.أ وفوق`, ` on orders from ${num(o.minOrder)} JD`) : t + L(' على طلبك', ' on your order');
@@ -10289,7 +10296,7 @@
       if (!b || !uid) return null;
       const ay = new Date(nowMs + BDAY_TZ_MS).getUTCFullYear();
       for (const y of [ay, ay - 1]) {
-        const start = bdayStartMs(y, b), end = start + BDAY_DAYS * BDAY_DAY_MS;
+        const start = bdayStartMs(y, b), end = start + bdayCfg().days * BDAY_DAY_MS;
         if (nowMs >= start && nowMs < end) return { y, start, end, code: `BDAY${y}_${uid}` };
       }
       return null;
@@ -10305,11 +10312,25 @@
     function bdayCanClaim(nowMs) {
       const b = appState.birthday, c = appState.customer, o = appState.bdayOffers;
       return !!(c && b && o && o.active && o.offers.length && !appState.bdayGift
-        && bdayWindow(b, c.uid, nowMs) && b.setAtMs > 0 && b.setAtMs <= nowMs - BDAY_WAIT_DAYS * BDAY_DAY_MS);
+        && bdayWindow(b, c.uid, nowMs) && b.setAtMs > 0 && b.setAtMs <= nowMs - o.waitDays * BDAY_DAY_MS);
     }
     function bdayGiftOpen(nowMs) {
       const g = appState.bdayGift;
-      return !!(g && g.active && g.uses < (g.maxUses || 1) && nowMs < g.endMs);
+      return !!(g && g.active && g.uses < (g.maxUses || 1) && nowMs >= g.startMs && nowMs < g.endMs);
+    }
+    // the gift codes to look for: this birthday's, and this year's (the owner may give one by hand)
+    function bdayGiftCodes(b, uid, nowMs) {
+      const ay = new Date(nowMs + BDAY_TZ_MS).getUTCFullYear();
+      const w = bdayWindow(b, uid, nowMs);
+      return [...new Set([w ? w.code : '', `BDAY${ay}_${uid}`, `BDAY${ay - 1}_${uid}`].filter(Boolean))];
+    }
+    // an open gift first; else this birthday's (used or not)
+    function bdayPickGift(gifts, nowMs) {
+      const open = gifts.find((g) => g.active && g.uses < (g.maxUses || 1) && nowMs >= g.startMs && nowMs < g.endMs);
+      if (open) return open;
+      const b = appState.birthday, c = appState.customer;
+      const w = c ? bdayWindow(b, c.uid, nowMs) : null;
+      return (w && gifts.find((g) => g.code === w.code)) || null;
     }
     function localPromo(code) {
       return appState.promoCodes.find((x) => x.code === code) || (appState.bdayGifts || []).find((x) => x.code === code) || null;
@@ -10332,18 +10353,17 @@
           if (!appState.customer || appState.customer.uid !== uid) return;
           appState.birthday = bs.exists() ? sanitizeBirthday(bs.data({ serverTimestamps: 'estimate' }), uid) : null;
           appState.bdayOffers = sanitizeBdayOffers(os.exists() ? os.data() : {});
-          const w = bdayWindow(appState.birthday, uid, Date.now());
-          const g = w ? await fetchPromo(w.code) : null;
+          const codes = bdayGiftCodes(appState.birthday, uid, Date.now());
+          const gifts = await Promise.all(codes.map((code) => fetchPromo(code)));
           if (!appState.customer || appState.customer.uid !== uid) return;
-          appState.bdayGift = g;
+          appState.bdayGift = bdayPickGift(gifts.filter(Boolean), Date.now());
         } catch (e) {
           console.error('Birthday load error:', e);
           return;
         }
       } else {
         appState.birthday = (appState.bdayList || []).find((x) => x.uid === uid) || null;
-        const w = bdayWindow(appState.birthday, uid, Date.now());
-        appState.bdayGift = w ? localPromo(w.code) : null;
+        appState.bdayGift = bdayPickGift(bdayGiftCodes(appState.birthday, uid, Date.now()).map(localPromo).filter(Boolean), Date.now());
       }
       appState._bdayLoaded = true;
       renderAccountUI();
@@ -10358,6 +10378,7 @@
       const now = Date.now();
       const wrap = (inner) => `<div class="rounded-2xl p-4 bg-gradient-to-br from-pink-500/10 to-amber-400/10 border border-pink-400/30 space-y-3">${inner}</div>`;
       if (!b) {
+        if (!bdayCfg().collect) { box.innerHTML = ''; return; }
         const sel = 'px-3 py-2.5 rounded-xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm font-bold focus:outline-none focus:border-brand';
         box.innerHTML = wrap(`
           <div class="font-black text-sm">🎂 ${L('متى عيد ميلادك؟', 'When is your birthday?')}</div>
@@ -10379,7 +10400,7 @@
       const w = bdayWindow(b, c.uid, now);
       const g = appState.bdayGift;
       let status = '';
-      if (g && w) {
+      if (g && (w || bdayGiftOpen(now))) {
         if (bdayGiftOpen(now)) {
           status = `
             <div class="p-3 rounded-xl bg-white/70 dark:bg-obsidian border border-pink-400/30 space-y-2">
@@ -10392,8 +10413,9 @@
         }
       } else if (w && bdayCanClaim(now)) {
         status = `<button type="button" data-action="bday-open" class="w-full py-3 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer animate-pulse">${L('كل سنة وإنت سالم! افتح هديتك 🎁', 'Happy birthday! Open your gift 🎁')}</button>`;
-      } else if (w && b.setAtMs > now - BDAY_WAIT_DAYS * BDAY_DAY_MS) {
-        status = `<p class="text-xs font-bold text-slate-600 dark:text-slate-300">${L('كل سنة وإنت سالم 🎉 الهدية بتبلّش من عيد ميلادك الجاي (لازم يكون التاريخ محفوظ قبلها بشهر).', 'Happy birthday 🎉 The gift starts from your next birthday (the date must be saved a month before).')}</p>`;
+      } else if (w && b.setAtMs > now - bdayCfg().waitDays * BDAY_DAY_MS) {
+        const wd = bdayCfg().waitDays;
+        status = `<p class="text-xs font-bold text-slate-600 dark:text-slate-300">${L(`كل سنة وإنت سالم 🎉 الهدية بتبلّش من عيد ميلادك الجاي (لازم يكون التاريخ محفوظ قبلها بـ${wd} يوم).`, `Happy birthday 🎉 The gift starts from your next birthday (the date must be saved ${wd} days before).`)}</p>`;
       } else if (!w) {
         const n = bdayDaysUntil(b, now);
         status = `<p class="text-xs font-bold text-slate-600 dark:text-slate-300">${n === 0 ? '🎉' : `🎈 ${L(`باقي <span class="font-num">${n}</span> يوم`, `<span class="font-num">${n}</span> days to go`)}`}${appState.bdayOffers && appState.bdayOffers.active ? L('، وبيومها بتطلعلك هدية هون 🎁', ', and on the day your gift appears here 🎁') : ''}</p>`;
@@ -10439,7 +10461,7 @@
       if (!appState.customer || !appState._bdayLoaded || bdayShownThisLoad || rpBusy()) return;
       const now = Date.now();
       if (bdayCanClaim(now)) { bdayOpenModal('claim'); return; }
-      if (bdayGiftOpen(now)) {
+      if (bdayGiftOpen(now) && bdayCfg().remind) {
         const key = appState.customer.uid + '|' + todayISO();
         let last = '';
         try { last = localStorage.getItem(BDAY_REMIND_KEY) || ''; } catch (e) { /* private mode */ }
@@ -10452,13 +10474,14 @@
       if (kind === 'claim' || kind === 'remind') bdayShownThisLoad = true;
       const body = $('bdayModalBody');
       const first = escapeHtml(String((appState.customer && appState.customer.name) || '').trim().split(/\s+/)[0] || '');
+      const cfgT = bdayCfg();
       const later = `<button type="button" data-action="bday-close" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 font-black text-sm cursor-pointer">${L('بعدين', 'Later')}</button>`;
       if (kind === 'claim' || kind === 'demo') {
         body.innerHTML = `
           <div class="space-y-4 pt-2">
             <div class="text-5xl">🎉🎂🎈</div>
-            <h3 class="text-2xl font-black leading-snug">${L(`كل سنة وإنت سالم${first ? ' يا ' + first : ''}!`, `Happy birthday${first ? ', ' + first : ''}!`)}</h3>
-            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${L('بمناسبة عيد ميلادك إلك عنا هدية. افتحها وشوف شو طلعلك 👇', 'We have a birthday gift for you. Open it and see what you got 👇')}</p>
+            <h3 class="text-2xl font-black leading-snug">${cfgT.title ? escapeHtml(cfgT.title).replace(/\{name\}/g, first) : L(`كل سنة وإنت سالم${first ? ' يا ' + first : ''}!`, `Happy birthday${first ? ', ' + first : ''}!`)}</h3>
+            <p class="text-sm font-bold text-slate-600 dark:text-slate-300 whitespace-pre-line">${cfgT.message ? escapeHtml(cfgT.message).replace(/\{name\}/g, first) : L('بمناسبة عيد ميلادك إلك عنا هدية. افتحها وشوف شو طلعلك 👇', 'We have a birthday gift for you. Open it and see what you got 👇')}</p>
             <button type="button" data-action="${kind === 'demo' ? 'bday-demo-claim' : 'bday-claim'}" id="bdayClaimBtn" class="mx-auto flex flex-col items-center gap-1 px-8 py-4 rounded-3xl brand-gradient-bg text-white font-black text-base shadow-brandGlow cursor-pointer">
               <span class="text-5xl animate-bounce">🎁</span><span>${L('افتح هديتك', 'Open your gift')}</span>
             </button>
@@ -10541,10 +10564,32 @@
       if (appState.firebaseReady && db) await setDoc(bdayOffersRef(), clean);
       else { appState.bdayOffers = clean; renderBdayAdmin(); }
     }
+    var bdayEditIdx = -1;      // the offer being edited (-1 = adding)
+    var bdayRow = null;        // {uid, mode: 'date' | 'gift'}: a birthday row opened for editing
+    var bdaySearchQ = '';
+    function bdayCustName(uid) { const c = (appState.customers || []).find((x) => x.docId === uid); return (c && (c.name || c.email)) || 'زبون'; }
+    function bdayCustPhone(uid) { const c = (appState.customers || []).find((x) => x.docId === uid); return (c && c.phone) || ''; }
+    function bdayGiftUid(code) { return String(code).replace(/^BDAY\d{4}_/, ''); }
+    function bdayGiftState(g, now) {
+      if (g.uses >= (g.maxUses || 1)) return ['انستعملت ✓', 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'];
+      if (!g.active) return ['موقّفة', 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'];
+      if (now < g.startMs) return ['لسا ما بلّشت', 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'];
+      if (now >= g.endMs) return ['خلصت مدتها', 'bg-rose-500/10 text-rose-500'];
+      return ['فعّالة', 'bg-amber-500/15 text-amber-600 dark:text-amber-300'];
+    }
+    function bdayMonthOptions(sel) { return BDAY_MONTHS.map((m, i) => `<option value="${i + 1}" ${sel === i + 1 ? 'selected' : ''}>${m} (${i + 1})</option>`).join(''); }
+    function bdayDayOptions(sel) { return Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${sel === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join(''); }
     function renderBdayAdmin() {
       const box = $('bdayAdminBody');
       if (!box) return;
-      const o = appState.bdayOffers || { active: false, offers: [] };
+      // don't redraw under the owner's fingers (a snapshot can land while typing)
+      const ae = document.activeElement;
+      if (box.dataset.ready === '1' && box.contains(ae) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) { renderBdayAllList(); return; }
+      box.dataset.ready = '1';
+      // keep the open sections open
+      const openSecs = new Set([...box.querySelectorAll('details[data-bday-sec]')].filter((d) => d.open).map((d) => d.dataset.bdaySec));
+      const op = (k) => (openSecs.has(k) ? 'open' : '');
+      const o = bdayCfg();
       const now = Date.now();
       const ay = new Date(now + BDAY_TZ_MS).getUTCFullYear();
       const gifts = (appState.bdayGifts || []).filter((g) => g.code.startsWith(`BDAY${ay}_`));
@@ -10554,12 +10599,16 @@
         if (x.status === 'ملغي' || !isBdayCode(x.promoCode) || !String(x.promoCode).startsWith(`BDAY${ay}_`)) return;
         disc += num(x.discount); sales += num(x.productsTotal);
       });
-      const custOf = (uid) => (appState.customers || []).find((x) => x.docId === uid) || null;
-      const list = (appState.bdayList || []).map((b) => ({ b, n: bdayDaysUntil(b, now), c: custOf(b.uid) }))
+      const list = (appState.bdayList || []).map((b) => ({ b, n: bdayDaysUntil(b, now) }))
         .filter((x) => x.n <= 30).sort((a, b) => a.n - b.n);
       const inp = 'w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm font-bold focus:outline-none focus:border-brand';
       const store = appState.config.storeName || 'وصلة';
       const site = window.location.origin + window.location.pathname;
+      const editing = bdayEditIdx > -1 && bdayEditIdx < o.offers.length ? o.offers[bdayEditIdx] : null;
+      const allGifts = (appState.bdayGifts || []).filter((g) => g.code.startsWith(`BDAY${ay}_`) || g.code.startsWith(`BDAY${ay - 1}_`))
+        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+      const withBday = new Set((appState.bdayList || []).map((b) => b.uid));
+      const noBday = (appState.customers || []).filter((c) => c.docId && !withBday.has(c.docId));
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl ${o.active ? 'bg-emerald-500/10 border border-emerald-500/30' : 'bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10'}">
           <div class="text-sm font-black">${o.active ? '✅ العروض شغّالة' : '⏸ العروض موقّفة'} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">(<span class="font-num">${o.offers.length}</span> من <span class="font-num">10</span> عروض)</span></div>
@@ -10568,36 +10617,65 @@
             <button type="button" data-action="bday-toggle" class="px-3 py-2 rounded-xl ${o.active ? 'bg-slate-200/70 dark:bg-white/10' : 'brand-gradient-bg text-white'} text-xs font-black cursor-pointer">${o.active ? 'إيقاف ⏸' : 'تشغيل ▶'}</button>
           </div>
         </div>
+
+        <details data-bday-sec="cfg" ${op('cfg')} class="rounded-2xl border border-slate-200 dark:border-white/10 p-4 group">
+          <summary class="font-black text-sm cursor-pointer list-none flex items-center justify-between"><span>⚙️ الإعدادات والنصوص</span><span class="text-brand text-lg group-open:rotate-45 transition-transform">+</span></summary>
+          <div class="space-y-3 pt-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label for="bdayCfgDays" class="block text-xs font-extrabold mb-1">الهدية صالحة كم يوم من عيد الميلاد</label>
+                <input id="bdayCfgDays" type="number" min="1" max="30" step="1" value="${o.days}" class="font-num ${inp}" /></div>
+              <div><label for="bdayCfgWait" class="block text-xs font-extrabold mb-1">لازم ينحفظ التاريخ قبلها بكم يوم</label>
+                <input id="bdayCfgWait" type="number" min="0" max="365" step="1" value="${o.waitDays}" class="font-num ${inp}" /></div>
+            </div>
+            <div><label for="bdayCfgTitle" class="block text-xs font-extrabold mb-1">عنوان الشاشة (فاضي = النص الافتراضي)</label>
+              <input id="bdayCfgTitle" type="text" maxlength="80" value="${escapeHtml(o.title)}" placeholder="كل سنة وإنت سالم يا {name}!" class="${inp}" /></div>
+            <div><label for="bdayCfgMsg" class="block text-xs font-extrabold mb-1">الرسالة تحت العنوان (فاضي = النص الافتراضي)</label>
+              <textarea id="bdayCfgMsg" rows="2" maxlength="300" placeholder="بمناسبة عيد ميلادك إلك عنا هدية. افتحها وشوف شو طلعلك 👇" class="${inp}">${escapeHtml(o.message)}</textarea></div>
+            <label class="flex items-center gap-2 text-sm font-bold cursor-pointer"><input id="bdayCfgCollect" type="checkbox" ${o.collect ? 'checked' : ''} class="w-4 h-4" /> اسأل الزبون عن عيد ميلاده بـ"حسابي"</label>
+            <label class="flex items-center gap-2 text-sm font-bold cursor-pointer"><input id="bdayCfgRemind" type="checkbox" ${o.remind ? 'checked' : ''} class="w-4 h-4" /> ذكّره كل يوم إذا ما استعمل هديته</label>
+            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">اكتب {name} بالعنوان أو الرسالة وبيصير اسم الزبون الأول. تغيير المدة بيمشي على الهدايا الجديدة بس.</p>
+            <button type="button" data-action="bday-cfg-save" class="w-full py-2.5 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer">حفظ الإعدادات ✓</button>
+          </div>
+        </details>
+
         <div class="space-y-2">
           <h4 class="text-sm font-black">العروض (بيطلع للزبون واحد منها بشكل عشوائي)</h4>
           ${o.offers.length ? o.offers.map((x, i) => `
-            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10">
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-obsidian border ${i === bdayEditIdx ? 'border-brand' : 'border-slate-200 dark:border-white/10'}">
               <span class="text-sm font-bold"><span class="font-num text-slate-400">${i + 1}.</span> ${escapeHtml(bdayOfferText(x))}</span>
-              <button type="button" data-action="bday-del" data-idx="${i}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">حذف</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="bday-edit" data-idx="${i}" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black cursor-pointer">تعديل ✏️</button>
+                <button type="button" data-action="bday-del" data-idx="${i}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">حذف</button>
+              </div>
             </div>`).join('') : '<div class="p-4 text-center text-xs font-bold text-slate-400">ما في عروض لسا. ضيف أول عرض من تحت.</div>'}
         </div>
-        ${o.offers.length < 10 ? `
+        ${o.offers.length < 10 || editing ? `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
           <div><label for="bdayNewType" class="block text-xs font-extrabold mb-1">النوع</label>
-            <select id="bdayNewType" class="${inp}"><option value="percent">نسبة %</option><option value="fixed">مبلغ د.أ</option></select></div>
+            <select id="bdayNewType" class="${inp}"><option value="percent" ${editing && editing.type === 'percent' ? 'selected' : ''}>نسبة %</option><option value="fixed" ${editing && editing.type === 'fixed' ? 'selected' : ''}>مبلغ د.أ</option></select></div>
           <div><label for="bdayNewValue" class="block text-xs font-extrabold mb-1">الخصم</label>
-            <input id="bdayNewValue" type="number" min="0" step="0.5" inputmode="decimal" placeholder="15" class="font-num ${inp}" /></div>
+            <input id="bdayNewValue" type="number" min="0" step="0.5" inputmode="decimal" placeholder="15" value="${editing ? editing.value : ''}" class="font-num ${inp}" /></div>
           <div><label for="bdayNewMin" class="block text-xs font-extrabold mb-1">أقل طلب (د.أ)</label>
-            <input id="bdayNewMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0" class="font-num ${inp}" /></div>
-          <button type="button" data-action="bday-add" class="py-2.5 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer">+ إضافة</button>
+            <input id="bdayNewMin" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0" value="${editing && editing.minOrder ? editing.minOrder : ''}" class="font-num ${inp}" /></div>
+          <div class="flex gap-1.5">
+            <button type="button" data-action="bday-add" class="flex-1 py-2.5 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer">${editing ? 'حفظ ✓' : '+ إضافة'}</button>
+            ${editing ? '<button type="button" data-action="bday-edit-cancel" class="px-3 py-2.5 rounded-xl bg-slate-200/70 dark:bg-white/10 font-black text-sm cursor-pointer">إلغاء</button>' : ''}
+          </div>
         </div>
-        <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">النسبة لغاية 90%، والمبلغ لغاية 500 د.أ. الخصم على المنتجات (قبل التوصيل)، والزبون بيستعمل الهدية مرة وحدة خلال 7 أيام من عيد ميلاده.</p>` : ''}
+        <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">النسبة لغاية 90%، والمبلغ لغاية 500 د.أ. الخصم على المنتجات (قبل التوصيل)، والزبون بيستعمل الهدية مرة وحدة خلال <span class="font-num">${o.days}</span> يوم من عيد ميلاده.</p>` : ''}
+
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><div class="font-num text-lg font-black">${(appState.bdayList || []).length}</div><div class="text-[11px] font-bold text-slate-500">زبون حاط عيد ميلاده</div></div>
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><div class="font-num text-lg font-black">${gifts.length}</div><div class="text-[11px] font-bold text-slate-500">هدية انفتحت <span class="font-num">${ay}</span></div></div>
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><div class="font-num text-lg font-black">${used}</div><div class="text-[11px] font-bold text-slate-500">انستعملت بطلب</div></div>
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><div class="font-num text-lg font-black">${disc.toFixed(2)}</div><div class="text-[11px] font-bold text-slate-500">خصم أعطيته (د.أ)، مبيعات <span class="font-num">${sales.toFixed(2)}</span></div></div>
         </div>
+
         <div class="space-y-2">
           <h4 class="text-sm font-black">أعياد ميلاد قريبة (30 يوم الجاية)</h4>
-          ${list.length ? list.map(({ b, n, c }) => {
-            const name = (c && c.name) || 'زبون';
-            const phone = c && c.phone ? c.phone : '';
+          ${list.length ? list.map(({ b, n }) => {
+            const name = bdayCustName(b.uid);
+            const phone = bdayCustPhone(b.uid);
             const text = `كل سنة وإنت سالم يا ${name} 🎂🎉\nمن كل فريق ${store} 💚${o.active ? `\nإلك هدية عيد ميلاد بتستناك على الموقع 🎁 ادخل بحساب Google وبتطلعلك:\n${site}` : ''}`;
             return `
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-obsidian border ${n === 0 ? 'border-pink-400' : 'border-slate-200 dark:border-white/10'}">
@@ -10611,40 +10689,209 @@
               </div>
             </div>`;
           }).join('') : '<div class="p-4 text-center text-xs font-bold text-slate-400">ما في أعياد ميلاد بالـ30 يوم الجاية.</div>'}
-          <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">"مسح" بيشيل تاريخ الزبون (إذا غلط فيه) عشان يقدر يحطه من جديد. الهدية بتشتغل بس إذا التاريخ محفوظ قبل عيد الميلاد بـ30 يوم.</p>
+        </div>
+
+        <details data-bday-sec="gifts" ${op('gifts')} class="rounded-2xl border border-slate-200 dark:border-white/10 p-4 group">
+          <summary class="font-black text-sm cursor-pointer list-none flex items-center justify-between"><span>🎁 الهدايا (<span class="font-num">${allGifts.length}</span>)</span><span class="text-brand text-lg group-open:rotate-45 transition-transform">+</span></summary>
+          <div class="space-y-2 pt-3">
+            ${allGifts.length ? allGifts.map((g) => {
+              const [st, cls] = bdayGiftState(g, now);
+              const uid = bdayGiftUid(g.code);
+              const c = escapeHtml(g.code);
+              return `
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-black truncate">${escapeHtml(bdayCustName(uid))} <span class="px-2 py-0.5 rounded-lg text-[11px] font-black ${cls}">${st}</span></div>
+                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(bdayOfferText(g))} — من ${escapeHtml(bdayDayText(g.startMs))} لآخر ${escapeHtml(bdayDayText(g.endMs - 1))}</div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${g.uses < (g.maxUses || 1) ? `
+                    <button type="button" data-action="bday-gift-toggle" data-id="${c}" class="px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-white/10 hover:bg-brand hover:text-white text-xs font-black cursor-pointer">${g.active ? 'إيقاف ⏸' : 'تشغيل ▶'}</button>
+                    <button type="button" data-action="bday-gift-extend" data-id="${c}" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black cursor-pointer">+<span class="font-num">7</span> أيام</button>` : ''}
+                    <button type="button" data-action="bday-gift-del" data-id="${c}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">حذف</button>
+                  </div>
+                </div>
+              </div>`;
+            }).join('') : '<div class="p-4 text-center text-xs font-bold text-slate-400">ما انفتحت ولا هدية لسا.</div>'}
+            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">حذف الهدية قبل ما تنستعمل بيخلّي الزبون يقدر يفتح هدية جديدة إذا لسا بأيام عيد ميلاده.</p>
+          </div>
+        </details>
+
+        <details data-bday-sec="all" ${op('all')} class="rounded-2xl border border-slate-200 dark:border-white/10 p-4 group">
+          <summary class="font-black text-sm cursor-pointer list-none flex items-center justify-between"><span>📅 كل أعياد الميلاد (<span class="font-num">${(appState.bdayList || []).length}</span>)</span><span class="text-brand text-lg group-open:rotate-45 transition-transform">+</span></summary>
+          <div class="space-y-3 pt-3">
+            <input id="bdaySearch" type="search" value="${escapeHtml(bdaySearchQ)}" placeholder="دوّر بالاسم أو الرقم..." class="${inp}" />
+            <div id="bdayAllList" class="space-y-2"></div>
+            ${noBday.length ? `
+            <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-white/15 space-y-2">
+              <div class="text-xs font-black">➕ حط عيد ميلاد لزبون (إذا حكالك ياه)</div>
+              <div class="flex flex-wrap gap-2">
+                <select id="bdayAddCust" class="flex-1 min-w-[10rem] ${inp}">${noBday.map((c) => `<option value="${escapeHtml(c.docId)}">${escapeHtml(c.name || c.email || c.docId)}${c.phone ? ' — ' + escapeHtml(c.phone) : ''}</option>`).join('')}</select>
+                <select id="bdayAddDay" class="font-num w-20 ${inp}">${bdayDayOptions(1)}</select>
+                <select id="bdayAddMonth" class="w-40 ${inp}">${bdayMonthOptions(1)}</select>
+                <button type="button" data-action="bday-add-cust" class="px-4 py-2.5 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer">حفظ</button>
+              </div>
+              <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">التاريخ اللي بتحطه إنت بيستاهل هدية من أول عيد ميلاد (ما بيستنى).</p>
+            </div>` : ''}
+          </div>
+        </details>`;
+      renderBdayAllList();
+    }
+    function renderBdayAllList() {
+      const el = $('bdayAllList');
+      if (!el) return;
+      const o = bdayCfg();
+      const now = Date.now();
+      const q = bdaySearchQ.trim().toLowerCase();
+      const rows = (appState.bdayList || []).map((b) => ({ b, name: bdayCustName(b.uid), phone: bdayCustPhone(b.uid), n: bdayDaysUntil(b, now) }))
+        .filter((x) => !q || x.name.toLowerCase().includes(q) || x.phone.includes(q))
+        .sort((a, b) => a.n - b.n);
+      const inp = 'px-2.5 py-2 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-white/10 text-xs font-bold focus:outline-none focus:border-brand';
+      el.innerHTML = rows.length ? rows.map(({ b, name, phone, n }) => {
+        const u = escapeHtml(b.uid);
+        const open = bdayRow && bdayRow.uid === b.uid ? bdayRow.mode : '';
+        return `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-black truncate">${escapeHtml(name)}</div>
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(bdayDateText(b.month, b.day))} — ${n === 0 ? 'اليوم 🎉' : `بعد <span class="font-num">${n}</span> يوم`}${phone ? ` — <span class="font-num" dir="ltr">${escapeHtml(phone)}</span>` : ''}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-action="bday-row" data-id="${u}" data-mode="date" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black cursor-pointer">تعديل التاريخ</button>
+              <button type="button" data-action="bday-row" data-id="${u}" data-mode="gift" class="px-2.5 py-1.5 rounded-lg bg-pink-500/15 hover:bg-pink-500 text-pink-600 dark:text-pink-300 hover:text-white text-xs font-black cursor-pointer" ${o.offers.length ? '' : 'disabled'}>أعطِه هدية 🎁</button>
+              <button type="button" data-action="bday-reset" data-id="${u}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">مسح</button>
+            </div>
+          </div>
+          ${open === 'date' ? `
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="bdayRowDay" class="font-num ${inp}">${bdayDayOptions(b.day)}</select>
+            <select id="bdayRowMonth" class="${inp}">${bdayMonthOptions(b.month)}</select>
+            <button type="button" data-action="bday-date-save" data-id="${u}" class="px-3 py-2 rounded-lg brand-gradient-bg text-white text-xs font-black cursor-pointer">حفظ</button>
+            <button type="button" data-action="bday-row" data-id="" class="px-3 py-2 rounded-lg bg-slate-200/70 dark:bg-white/10 text-xs font-black cursor-pointer">إلغاء</button>
+          </div>` : ''}
+          ${open === 'gift' ? `
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="bdayRowOffer" class="flex-1 min-w-[10rem] ${inp}">${o.offers.map((x, i) => `<option value="${i}">${escapeHtml(bdayOfferText(x))}</option>`).join('')}</select>
+            <button type="button" data-action="bday-give" data-id="${u}" class="px-3 py-2 rounded-lg brand-gradient-bg text-white text-xs font-black cursor-pointer">أعطِ الهدية</button>
+            <button type="button" data-action="bday-row" data-id="" class="px-3 py-2 rounded-lg bg-slate-200/70 dark:bg-white/10 text-xs font-black cursor-pointer">إلغاء</button>
+            <p class="w-full text-[11px] font-bold text-slate-500 dark:text-slate-400">بتشتغل من هلأ لمدة <span class="font-num">${o.days}</span> يوم، وبتطلعله بـ"حسابي". إذا عيد ميلاده لسا جاي هالسنة، هاي بتكون هدية هالسنة.</p>
+          </div>` : ''}
         </div>`;
+      }).join('') : '<div class="p-4 text-center text-xs font-bold text-slate-400">ما في نتائج.</div>';
+    }
+    // birthday gifts and birthdays: write to Firestore, or memory in preview
+    async function bdayGiftWrite(code, patch, del) {
+      if (appState.firebaseReady && db) {
+        if (del) await deleteDoc(promoRef(code));
+        else await updateDoc(promoRef(code), patch);
+      } else {
+        if (del) appState.bdayGifts = appState.bdayGifts.filter((x) => x.code !== code);
+        else { const g = appState.bdayGifts.find((x) => x.code === code); if (g) Object.assign(g, patch); }
+        renderBdayAdmin();
+      }
     }
     async function bdayAdminAction(action, el) {
       if (!appState.adminUnlocked) return;
-      const o = appState.bdayOffers || { active: false, offers: [] };
+      const o = bdayCfg();
+      const DAY = BDAY_DAY_MS;
       try {
         if (action === 'bday-toggle') {
           if (!o.active && !o.offers.length) { showToast('ضيف عرض واحد على الأقل أول'); return; }
           await bdaySaveOffers({ ...o, active: !o.active });
           showToast(o.active ? 'وقّفنا عروض الميلاد' : 'شغّلنا عروض الميلاد 🎂');
+        } else if (action === 'bday-cfg-save') {
+          const days = Math.floor(Number($('bdayCfgDays').value)), waitDays = Math.floor(Number($('bdayCfgWait').value));
+          if (!(days >= 1 && days <= 30)) { showToast('مدة الهدية من 1 لـ 30 يوم'); return; }
+          if (!(waitDays >= 0 && waitDays <= 365)) { showToast('الانتظار من 0 لـ 365 يوم'); return; }
+          await bdaySaveOffers({ ...o, days, waitDays, title: $('bdayCfgTitle').value.trim(), message: $('bdayCfgMsg').value.trim(), collect: $('bdayCfgCollect').checked, remind: $('bdayCfgRemind').checked });
+          showToast('انحفظت الإعدادات ✓');
+        } else if (action === 'bday-edit') {
+          bdayEditIdx = Number(el.dataset.idx); renderBdayAdmin();
+          const v = $('bdayNewValue'); if (v) v.focus();
+        } else if (action === 'bday-edit-cancel') {
+          bdayEditIdx = -1; renderBdayAdmin();
         } else if (action === 'bday-add') {
           const x = sanitizeBdayOffer({ type: $('bdayNewType').value, value: $('bdayNewValue').value, minOrder: $('bdayNewMin').value || 0 });
           if (!x) { showToast('الخصم لازم يكون أكبر من 0، والنسبة لغاية 90% والمبلغ لغاية 500 د.أ'); return; }
-          if (o.offers.length >= 10) { showToast('أكثر إشي 10 عروض'); return; }
-          if (o.offers.some((y) => y.type === x.type && y.value === x.value && y.minOrder === x.minOrder)) { showToast('هاد العرض موجود'); return; }
-          await bdaySaveOffers({ ...o, offers: o.offers.concat([x]) });
-          showToast('انضاف العرض ✓');
+          const editing = bdayEditIdx > -1 && bdayEditIdx < o.offers.length;
+          if (!editing && o.offers.length >= 10) { showToast('أكثر إشي 10 عروض'); return; }
+          if (o.offers.some((y, i) => i !== bdayEditIdx && y.type === x.type && y.value === x.value && y.minOrder === x.minOrder)) { showToast('هاد العرض موجود'); return; }
+          const offers = editing ? o.offers.map((y, i) => (i === bdayEditIdx ? x : y)) : o.offers.concat([x]);
+          bdayEditIdx = -1;
+          await bdaySaveOffers({ ...o, offers });
+          showToast(editing ? 'انعدّل العرض ✓' : 'انضاف العرض ✓');
         } else if (action === 'bday-del') {
           const i = Number(el.dataset.idx);
           if (!Number.isInteger(i) || i < 0 || i >= o.offers.length) return;
           const offers = o.offers.filter((_, k) => k !== i);
-          await bdaySaveOffers({ active: offers.length ? o.active : false, offers });
+          bdayEditIdx = -1;
+          await bdaySaveOffers({ ...o, active: offers.length ? o.active : false, offers });
           showToast('انحذف العرض');
         } else if (action === 'bday-reset') {
           const uid = el.dataset.id;
           const b = (appState.bdayList || []).find((x) => x.uid === uid);
           if (!b) return;
-          openConfirmModal('مسح تاريخ الميلاد', `متأكد بدك تمسح تاريخ (${bdayDateText(b.month, b.day)})؟ الزبون بيقدر يحطه من جديد.`, async () => {
+          openConfirmModal('مسح تاريخ الميلاد', `متأكد بدك تمسح تاريخ ${bdayCustName(uid)} (${bdayDateText(b.month, b.day)})؟ الزبون بيقدر يحطه من جديد.`, async () => {
             try {
               if (appState.firebaseReady && db) await deleteDoc(birthdayRef(uid));
               else { appState.bdayList = appState.bdayList.filter((x) => x.uid !== uid); renderBdayAdmin(); }
               showToast('انمسح التاريخ');
             } catch (e) { console.error('Birthday delete error:', e); showToast('ما زبط المسح'); }
+          });
+        } else if (action === 'bday-row') {
+          bdayRow = el.dataset.id ? { uid: el.dataset.id, mode: el.dataset.mode } : null;
+          renderBdayAllList();
+        } else if (action === 'bday-date-save') {
+          const uid = el.dataset.id, day = Number($('bdayRowDay').value), month = Number($('bdayRowMonth').value);
+          if (month === 2 && day === 29) { showToast('29 شباط مش مسموح، اختار 28'); return; }
+          if (!(month >= 1 && month <= 12 && day >= 1 && day <= BDAY_MAXDAY[month - 1])) { showToast('هاد اليوم مش موجود بهالشهر'); return; }
+          if (appState.firebaseReady && db) await updateDoc(birthdayRef(uid), { month, day });
+          else { const b = appState.bdayList.find((x) => x.uid === uid); if (b) Object.assign(b, { month, day }); }
+          bdayRow = null;
+          renderBdayAdmin();
+          showToast('انعدّل التاريخ ✓');
+        } else if (action === 'bday-add-cust') {
+          const uid = $('bdayAddCust').value, day = Number($('bdayAddDay').value), month = Number($('bdayAddMonth').value);
+          if (!uid) return;
+          if (month === 2 && day === 29) { showToast('29 شباط مش مسموح، اختار 28'); return; }
+          if (day > BDAY_MAXDAY[month - 1]) { showToast('هاد اليوم مش موجود بهالشهر'); return; }
+          // set by the owner: counts from the first birthday (saved "a year ago")
+          const setAt = new Date(Date.now() - 400 * DAY);
+          if (appState.firebaseReady && db) await setDoc(birthdayRef(uid), { month, day, setAt });
+          else { appState.bdayList = appState.bdayList.concat([{ uid, month, day, setAtMs: setAt.getTime() }]); renderBdayAdmin(); }
+          showToast('انحفظ عيد الميلاد 🎂');
+        } else if (action === 'bday-give') {
+          const uid = el.dataset.id;
+          const x = o.offers[Number($('bdayRowOffer').value)];
+          if (!x) return;
+          const ay = new Date(Date.now() + BDAY_TZ_MS).getUTCFullYear();
+          const code = `BDAY${ay}_${uid}`;
+          if ((appState.bdayGifts || []).some((g) => g.code === code)) { showToast('عنده هدية هالسنة. احذفها من قائمة الهدايا إذا بدك تعطيه وحدة جديدة'); return; }
+          const now = Date.now();
+          const data = { type: x.type, value: x.value, minOrder: x.minOrder, startMs: now, endMs: now + o.days * DAY, maxUses: 1, perCustomer: false, active: true, uses: 0, lastOrderId: '', createdAtMs: now };
+          if (appState.firebaseReady && db) await setDoc(promoRef(code), data);
+          else { appState.bdayGifts = appState.bdayGifts.concat([sanitizePromo(data, code)]); }
+          bdayRow = null;
+          renderBdayAdmin();
+          showToast(`أعطينا ${bdayCustName(uid)} هدية 🎁`);
+        } else if (action === 'bday-gift-toggle') {
+          const g = (appState.bdayGifts || []).find((y) => y.code === el.dataset.id);
+          if (!g) return;
+          await bdayGiftWrite(g.code, { active: !g.active });
+          showToast(g.active ? 'وقّفنا الهدية' : 'شغّلنا الهدية');
+        } else if (action === 'bday-gift-extend') {
+          const g = (appState.bdayGifts || []).find((y) => y.code === el.dataset.id);
+          if (!g) return;
+          await bdayGiftWrite(g.code, { endMs: Math.max(g.endMs, Date.now()) + 7 * DAY });
+          showToast('مدّدنا الهدية 7 أيام ✓');
+        } else if (action === 'bday-gift-del') {
+          const g = (appState.bdayGifts || []).find((y) => y.code === el.dataset.id);
+          if (!g) return;
+          openConfirmModal('حذف الهدية', `متأكد بدك تحذف هدية ${bdayCustName(bdayGiftUid(g.code))}؟`, async () => {
+            try { await bdayGiftWrite(g.code, null, true); showToast('انحذفت الهدية'); }
+            catch (e) { console.error('Gift delete error:', e); showToast('ما زبط الحذف'); }
           });
         }
       } catch (e) { console.error('Birthday offers error:', e); showToast('ما زبط الحفظ'); }
@@ -11218,6 +11465,9 @@
     // ---------------- ONE DELEGATED HANDLER FOR ALL DYNAMIC BUTTONS ----------------
     // No inline onclick="" anywhere: rendered HTML only carries data-* attributes (escaped),
     // so data from Firestore can never become JavaScript.
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'bdaySearch') { bdaySearchQ = e.target.value; renderBdayAllList(); }
+    });
     document.addEventListener('click', (e) => {
       const el = e.target.closest('[data-action]');
       if (!el) return;
@@ -11274,7 +11524,9 @@
           bdayOpenModal('demo-reveal');
           break;
         }
-        case 'bday-toggle': case 'bday-add': case 'bday-del': case 'bday-reset': bdayAdminAction(el.dataset.action, el); break;
+        case 'bday-toggle': case 'bday-add': case 'bday-del': case 'bday-reset': case 'bday-cfg-save': case 'bday-edit': case 'bday-edit-cancel':
+        case 'bday-row': case 'bday-date-save': case 'bday-add-cust': case 'bday-give': case 'bday-gift-toggle': case 'bday-gift-extend': case 'bday-gift-del':
+          bdayAdminAction(el.dataset.action, el); break;
         case 'rp-open': {
           const o = getMyOrders().find((x) => x.docId === id);
           if (o && appState.customer) { closeAccountDrawer(); rpOpen({ kind: 'rate', order: o }); }

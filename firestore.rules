@@ -99,7 +99,9 @@ service cloud.firestore {
         allow list: if validApp(appId) && isAdmin();
         allow create: if validApp(appId) && (
           (isAdmin() && code.matches('^[A-Z0-9]{3,20}$') && validPromo(request.resource.data))
-          || bdayGiftOk(appId, code));
+          || bdayGiftOk(appId, code)
+          // the owner gives a birthday gift by hand (BDAY<year>_<uid>)
+          || (isAdmin() && code.matches('^BDAY[0-9]{4}_[A-Za-z0-9]{1,128}$') && validPromo(request.resource.data)));
         allow update: if validApp(appId)
           && ((isAdmin() && validPromo(request.resource.data)) || promoUseOk(appId, code));
         allow delete: if validApp(appId) && isAdmin();
@@ -163,8 +165,8 @@ service cloud.firestore {
           && math.abs(o.productsTotal - (sub - o.discount)) <= 0.02;
       }
       // ---------- birthday gift: promoCodes/BDAY<year>_<uid>, created by that customer (Google) once a
-      // year, during the 7 days that start on their birthday (Amman midnight = 21:00 UTC the day before),
-      // only if the birthday was saved 30+ days before, with one of the owner's offers (birthdayOffers/main).
+      // year, during the `days` (default 7) that start on their birthday (Amman midnight = 21:00 UTC the day before),
+      // only if the birthday was saved `waitDays` (default 30) before, with one of the owner's offers (birthdayOffers/main).
       // It has a promo code's shape: used once (maxUses 1) with an order, like any code (promoUseOk).
       function bdayGiftOk(appId, code) {
         let ay = (request.time + duration.value(3, 'h')).year();
@@ -174,19 +176,19 @@ service cloud.firestore {
       function bdayGiftYearOk(appId, code, y) {
         let d = request.resource.data;
         let b = get(birthdayPath(appId, request.auth.uid)).data;
+        let c = get(bdayOffersPath(appId)).data;
         let start = timestamp.date(y, b.month, b.day) - duration.value(3, 'h');
-        let end = start + duration.value(7, 'd');
+        let end = start + duration.value(c.get('days', 7), 'd');
         return code == 'BDAY' + string(y) + '_' + request.auth.uid
-          && b.setAt <= request.time - duration.value(30, 'd')
+          && b.setAt <= request.time - duration.value(c.get('waitDays', 30), 'd')
           && request.time >= start && request.time < end
           && validPromo(d)
           && d.startMs == start.toMillis() && d.endMs == end.toMillis()
           && d.maxUses == 1 && d.perCustomer == false && d.active == true
           && d.uses == 0 && d.lastOrderId == ''
-          && bdayOfferOk(appId, d);
+          && bdayOfferOk(c, d);
       }
-      function bdayOfferOk(appId, d) {
-        let c = get(bdayOffersPath(appId)).data;
+      function bdayOfferOk(c, d) {
         return c.active == true
           && (offerIs(c.offers, d, 0) || offerIs(c.offers, d, 1) || offerIs(c.offers, d, 2)
               || offerIs(c.offers, d, 3) || offerIs(c.offers, d, 4) || offerIs(c.offers, d, 5)
@@ -199,14 +201,15 @@ service cloud.firestore {
       }
 
       // ---------- birthdays/{uid}: {month, day, setAt}. Set once by the customer (Google sign-in);
-      // only the admin may change or delete it (deleting lets the customer set it again).
+      // the admin may also set, change or delete it (deleting lets the customer set it again).
       match /birthdays/{uid} {
         allow get: if validApp(appId) && (isAdmin() || (signedIn() && request.auth.uid == uid));
         allow list: if validApp(appId) && isAdmin();
-        allow create: if validApp(appId) && signedIn() && request.auth.uid == uid
+        allow create: if validApp(appId) && ((isAdmin() && validBirthday(request.resource.data)) || (
+          signedIn() && request.auth.uid == uid
           && request.auth.token.firebase.sign_in_provider == 'google.com'
           && validBirthday(request.resource.data)
-          && request.resource.data.setAt == request.time;
+          && request.resource.data.setAt == request.time));
         allow update: if validApp(appId) && isAdmin() && validBirthday(request.resource.data);
         allow delete: if validApp(appId) && isAdmin();
       }
@@ -223,10 +226,20 @@ service cloud.firestore {
       match /birthdayOffers/{docId} {
         allow get: if validApp(appId) && signedIn();
         allow create, update: if validApp(appId) && isAdmin() && docId == 'main'
-          && request.resource.data.keys().hasOnly(['offers', 'active'])
-          && request.resource.data.offers is list && request.resource.data.offers.size() <= 10
-          && request.resource.data.active is bool;
+          && validBdayCfg(request.resource.data);
         allow delete: if validApp(appId) && isAdmin();
+      }
+      // days = how long a gift lasts (default 7), waitDays = how long before the birthday it must be saved
+      // (default 30), title/message = the popup's texts, collect = ask for it in the account, remind = daily reminder
+      function validBdayCfg(c) {
+        return c.keys().hasOnly(['offers', 'active', 'days', 'waitDays', 'title', 'message', 'collect', 'remind'])
+          && c.offers is list && c.offers.size() <= 10 && c.active is bool
+          && (!('days' in c) || (c.days is int && c.days >= 1 && c.days <= 30))
+          && (!('waitDays' in c) || (c.waitDays is int && c.waitDays >= 0 && c.waitDays <= 365))
+          && (!('title' in c) || (c.title is string && c.title.size() <= 80))
+          && (!('message' in c) || (c.message is string && c.message.size() <= 300))
+          && (!('collect' in c) || c.collect is bool)
+          && (!('remind' in c) || c.remind is bool);
       }
 
       function promoUseDocOk(appId, code, phone) {
