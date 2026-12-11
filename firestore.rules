@@ -9,6 +9,10 @@ rules_version = '2';
 //      /uses/{phone}           once-per-customer record, created with the order; admin reads
 //    birthdays/{uid}           {month, day, setAt}: the customer (Google) sets it once; admin reads/changes
 //    birthdayOffers/main       the owner's birthday offers: signed-in read, admin write
+//    scratchConfig/main        "اكشط واربح" settings: signed-in read, admin write
+//    scratchPrizes/{id}        the prizes: signed-in read, admin write; a buyer may only add 1 to `won` with their card
+//    scratchCards/{orderId}    one card per order, created by the order's buyer (the prize code with it,
+//                              promoCodes/W<order number>, starts stopped; the admin turns it on at delivery)
 //    products/{id}             public read, admin write, buyers may only take
 //                              stock DOWN, inside the same write as their order
 //    orders/{id}               buyer creates (strictly validated), reads own;
@@ -64,6 +68,15 @@ service cloud.firestore {
     function bdayOffersPath(appId) {
       return /databases/$(database)/documents/artifacts/$(appId)/public/data/birthdayOffers/main;
     }
+    function scratchCfgPath(appId) {
+      return /databases/$(database)/documents/artifacts/$(appId)/public/data/scratchConfig/main;
+    }
+    function scratchPrizePath(appId, id) {
+      return /databases/$(database)/documents/artifacts/$(appId)/public/data/scratchPrizes/$(id);
+    }
+    function scratchCardPath(appId, orderId) {
+      return /databases/$(database)/documents/artifacts/$(appId)/public/data/scratchCards/$(orderId);
+    }
     function promoUsePath(appId, code, phone) {
       return /databases/$(database)/documents/artifacts/$(appId)/public/data/promoCodes/$(code)/uses/$(phone);
     }
@@ -101,7 +114,8 @@ service cloud.firestore {
           (isAdmin() && code.matches('^[A-Z0-9]{3,20}$') && validPromo(request.resource.data))
           || bdayGiftOk(appId, code)
           // the owner gives a birthday gift by hand (BDAY<year>_<uid>)
-          || (isAdmin() && code.matches('^BDAY[0-9]{4}_[A-Za-z0-9]{1,128}$') && validPromo(request.resource.data)));
+          || (isAdmin() && code.matches('^BDAY[0-9]{4}_[A-Za-z0-9]{1,128}$') && validPromo(request.resource.data))
+          || scratchCodeOk(appId, code));
         allow update: if validApp(appId)
           && ((isAdmin() && validPromo(request.resource.data)) || promoUseOk(appId, code));
         allow delete: if validApp(appId) && isAdmin();
@@ -113,9 +127,12 @@ service cloud.firestore {
           allow create: if validApp(appId) && signedIn() && promoUseDocOk(appId, code, phone);
         }
       }
+      // phone + srcOrder: a scratch-card prize (only for that phone number; srcOrder = the order that won it)
       function validPromo(d) {
         return d.keys().hasOnly(['type', 'value', 'minOrder', 'startMs', 'endMs', 'maxUses',
-                                 'perCustomer', 'active', 'uses', 'lastOrderId', 'createdAtMs'])
+                                 'perCustomer', 'active', 'uses', 'lastOrderId', 'createdAtMs', 'phone', 'srcOrder'])
+          && (!('phone' in d) || d.phone.matches('^07[789][0-9]{7}$'))
+          && (!('srcOrder' in d) || (d.srcOrder is string && d.srcOrder.size() <= 40))
           && d.type in ['percent', 'fixed']
           && d.value is number && d.value > 0 && d.value <= (d.type == 'percent' ? 90 : 500)
           && d.minOrder is number && d.minOrder >= 0
@@ -138,8 +155,9 @@ service cloud.firestore {
           && me.lastOrderAt == request.time && me.lastOrderId == a.lastOrderId
           && o.uid == request.auth.uid
           && o.promoCode == code
-          // a birthday gift is only for its own customer
+          // a birthday gift is only for its own customer, a scratch prize only for its phone number
           && (!code.matches('^BDAY[0-9]{4}_.*') || code.matches('^BDAY[0-9]{4}_' + request.auth.uid + '$'))
+          && (!('phone' in b) || o.customerPhone == b.phone)
           // the code is usable now
           && b.active == true
           && (b.startMs == 0 || now >= b.startMs)
@@ -240,6 +258,98 @@ service cloud.firestore {
           && (!('message' in c) || (c.message is string && c.message.size() <= 300))
           && (!('collect' in c) || c.collect is bool)
           && (!('remind' in c) || c.remind is bool);
+      }
+
+      // ---------- "اكشط واربح": one card per order (scratchCards/{orderId}), by the order's buyer, within
+      // `hours` of ordering, for orders of `minOrder`+ (after discount). A win also adds 1 to the prize's `won`
+      // (never past `max`) and creates its code promoCodes/W<the order number's 10 characters>, stopped
+      // (active false, no dates): the admin turns it on when the order is delivered. The draw itself happens in
+      // the browser: the rules can't check the chances, only that the prize exists, is on and isn't used up.
+      match /scratchConfig/{docId} {
+        allow get: if validApp(appId) && signedIn();
+        allow create, update: if validApp(appId) && isAdmin() && docId == 'main'
+          && validScratchCfg(request.resource.data);
+        allow delete: if validApp(appId) && isAdmin();
+      }
+      function validScratchCfg(c) {
+        return c.keys().hasOnly(['active', 'minOrder', 'loseWeight', 'validDays', 'hours', 'title', 'loseText', 'guests'])
+          && c.active is bool && c.minOrder is number && c.minOrder >= 0 && c.minOrder <= 5000
+          && c.loseWeight is int && c.loseWeight >= 0 && c.loseWeight <= 1000
+          && c.validDays is int && c.validDays >= 1 && c.validDays <= 365
+          && c.hours is int && c.hours >= 1 && c.hours <= 168
+          && c.title is string && c.title.size() <= 80
+          && c.loseText is string && c.loseText.size() <= 200
+          && c.guests is bool;
+      }
+      match /scratchPrizes/{prizeId} {
+        allow get, list: if validApp(appId) && signedIn();
+        allow create: if validApp(appId) && isAdmin() && prizeId.matches('^[A-Za-z0-9_-]{1,40}$')
+          && validPrize(request.resource.data);
+        allow update: if validApp(appId)
+          && ((isAdmin() && validPrize(request.resource.data)) || prizeWonOk(appId, prizeId));
+        allow delete: if validApp(appId) && isAdmin();
+      }
+      function validPrize(p) {
+        return p.keys().hasOnly(['label', 'type', 'value', 'minOrder', 'weight', 'max', 'won', 'active', 'lastOrderId', 'createdAtMs'])
+          && p.label is string && p.label.size() <= 60
+          && p.type in ['percent', 'fixed']
+          && p.value is number && p.value > 0 && p.value <= (p.type == 'percent' ? 90 : 500)
+          && p.minOrder is number && p.minOrder >= 0
+          && p.weight is int && p.weight >= 0 && p.weight <= 1000
+          && p.max is int && p.max >= 0 && p.won is int && p.won >= 0
+          && p.active is bool && p.lastOrderId is string && p.createdAtMs is int;
+      }
+      // a buyer adds exactly 1 win, pointing at the card they create in this same commit
+      function prizeWonOk(appId, prizeId) {
+        let a = request.resource.data;
+        let b = resource.data;
+        let card = getAfter(scratchCardPath(appId, a.lastOrderId)).data;
+        return signedIn()
+          && a.diff(b).affectedKeys().hasOnly(['won', 'lastOrderId'])
+          && a.won == b.won + 1 && b.active == true && (b.max == 0 || b.won < b.max)
+          && !exists(scratchCardPath(appId, a.lastOrderId))
+          && card.prizeId == prizeId && card.uid == request.auth.uid;
+      }
+      match /scratchCards/{orderId} {
+        allow get: if validApp(appId) && (isAdmin()
+          || (signedIn() && (resource == null || resource.data.uid == request.auth.uid)));
+        allow list: if validApp(appId) && isAdmin();
+        allow create: if validApp(appId) && signedIn() && scratchCardOk(appId, orderId);
+        allow update, delete: if validApp(appId) && isAdmin();
+      }
+      function scratchCardOk(appId, orderId) {
+        let d = request.resource.data;
+        let o = get(orderPath(appId, orderId)).data;
+        let c = get(scratchCfgPath(appId)).data;
+        return d.keys().hasOnly(['uid', 'prizeId', 'code', 'createdAtMs'])
+          && d.uid == request.auth.uid && o.uid == request.auth.uid
+          && d.createdAtMs is int && d.prizeId is string && d.code is string
+          && c.active == true
+          && (c.guests == true || request.auth.token.firebase.sign_in_provider == 'google.com')
+          && o.status != 'ملغي'
+          && request.time.toMillis() - o.createdAtMs <= c.hours * 3600000
+          && o.productsTotal >= c.minOrder
+          && (d.prizeId == '' ? d.code == '' : scratchWinOk(appId, orderId, d, o));
+      }
+      function scratchWinOk(appId, orderId, d, o) {
+        let before = get(scratchPrizePath(appId, d.prizeId)).data;
+        let after = getAfter(scratchPrizePath(appId, d.prizeId)).data;
+        let p = getAfter(promoPath(appId, d.code)).data;
+        return before.active == true && (before.max == 0 || before.won < before.max)
+          && after.won == before.won + 1 && after.lastOrderId == orderId
+          && d.code == 'W' + o.orderNumber.split('-')[1]
+          && p.srcOrder == orderId && p.phone == o.customerPhone
+          && p.type == before.type && p.value == before.value && p.minOrder == before.minOrder;
+      }
+      // the prize's code, created with its card: stopped, one use, no dates yet
+      function scratchCodeOk(appId, code) {
+        let d = request.resource.data;
+        let card = getAfter(scratchCardPath(appId, d.srcOrder)).data;
+        return signedIn() && validPromo(d)
+          && 'phone' in d && 'srcOrder' in d
+          && !exists(scratchCardPath(appId, d.srcOrder)) && card.code == code && card.uid == request.auth.uid
+          && d.active == false && d.startMs == 0 && d.endMs == 0 && d.maxUses == 1 && d.perCustomer == false
+          && d.uses == 0 && d.lastOrderId == '';
       }
 
       function promoUseDocOk(appId, code, phone) {

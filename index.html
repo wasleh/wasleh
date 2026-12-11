@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-f/YZC/z8F4X2ppQZC4QJ5JzYq1P0GxL+dBIpfn0H50c=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-6yltV1ApzshfxAwIBEBuyA3A+sTquu4oC3NFu+Pu+Q8=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1998,6 +1998,13 @@
             </div>
             <div id="bdayAdminBody" class="space-y-5"></div>
           </div>
+          <div id="scratchAdminCard" class="glass-card rounded-3xl p-5 sm:p-8 max-w-3xl mx-auto space-y-5 mt-5">
+            <div class="border-b border-slate-200 dark:border-white/10 pb-4">
+              <h3 class="text-xl font-black">اكشط واربح 🎟️</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">بعد كل طلب بيطلع للزبون كرت يكشطه. إنت بتحدد الجوائز وفرصة كل وحدة وكم وحدة متوفرة، وفرصة "حظ أوفر". الجائزة كود خصم للطلب الجاي، لرقم هاتف الزبون بس، وبيتفعّل لما تحط طلبه "تم التسليم".</p>
+            </div>
+            <div id="scratchAdminBody" class="space-y-5"></div>
+          </div>
         </section>
 
         <!-- ==================== TAB 6: SECURITY & BACKUP ==================== -->
@@ -2105,6 +2112,14 @@
     <div class="bg-white dark:bg-surface border border-pink-400/40 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 relative shadow-2xl text-center">
       <button type="button" data-action="bday-close" class="absolute top-4 left-4 w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-obsidian hover:text-rose-500 cursor-pointer" aria-label="إغلاق">✕</button>
       <div id="bdayModalBody"></div>
+    </div>
+  </div>
+
+  <!-- SCRATCH CARD popup (scratchConfig/main + scratchPrizes -> scratchCards/{orderId}) -->
+  <div id="scratchModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-surface border border-amber-400/40 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 relative shadow-2xl text-center">
+      <button type="button" data-action="scr-close" class="absolute top-4 left-4 w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-obsidian hover:text-rose-500 cursor-pointer" aria-label="إغلاق">✕</button>
+      <div id="scratchModalBody"></div>
     </div>
   </div>
 
@@ -2279,6 +2294,9 @@
           <a id="successWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-[#25D366] text-obsidian font-black text-sm">
             أكّد طلبك على واتساب 💬
           </a>
+          <button id="successScratchBtn" type="button" data-action="scr-open" class="hidden px-6 py-3.5 rounded-2xl bg-gradient-to-br from-amber-400 to-pink-500 text-white font-black text-sm cursor-pointer">
+            اكشط واربح 🎟️
+          </button>
           <button id="successTrackBtn" type="button" class="hidden px-6 py-3.5 rounded-2xl brand-gradient-bg text-white font-black text-sm cursor-pointer">
             تابع طلبك من حسابي 📦
           </button>
@@ -2817,6 +2835,12 @@
       bdayOffers: { active: false, offers: [] }, // birthdayOffers/main
       bdayList: [],       // admin: every saved birthday (preview mode: in memory)
       bdayGifts: [],      // admin: the BDAY codes (preview mode: in memory)
+      scratchCfg: null,   // scratchConfig/main
+      scratchPrizes: [],  // scratchPrizes
+      scratchCards: [],   // admin: every scratch card
+      scratchCodes: [],   // admin: the prize codes (promoCodes with srcOrder)
+      myCards: {},        // the customer's cards {orderId: card or null}
+      myPrizeCodes: {},   // the customer's prize codes {code: promo}
       adminUnlocked: false,
       adminActiveTab: 'orders',
       adminOrderFilter: 'الكل',
@@ -3219,7 +3243,8 @@
         code: str(code, 60), type: d.type === 'fixed' ? 'fixed' : 'percent', value: Math.max(0, num(d.value)),
         minOrder: Math.max(0, num(d.minOrder)), startMs: int(d.startMs), endMs: int(d.endMs), maxUses: int(d.maxUses),
         perCustomer: d.perCustomer === true, active: d.active === true, uses: int(d.uses),
-        lastOrderId: str(d.lastOrderId, 120), createdAtMs: int(d.createdAtMs)
+        lastOrderId: str(d.lastOrderId, 120), createdAtMs: int(d.createdAtMs),
+        ...(d.phone ? { phone: str(d.phone, 10) } : {}), ...(d.srcOrder ? { srcOrder: str(d.srcOrder, 40) } : {})
       };
     }
     // discount on the products' total (before delivery): a % of it, or a fixed amount (never more than the total)
@@ -3230,6 +3255,7 @@
     function promoLabel(p) { return p.type === 'fixed' ? `${num(p.value)} د.أ` : `${num(p.value)}%`; }
     // why the code can't be used now ('' = it can)
     function promoWhyNot(p, subtotal, nowMs) {
+      if (p && p.srcOrder && !p.active && !p.endMs) return 'جائزتك بتتفعّل لما يوصلك طلبك 📦';
       if (!p || !p.active) return 'هالكود موقّف حالياً';
       if (p.startMs && nowMs < p.startMs) return 'هالكود لسا ما بلّش';
       if (p.endMs && nowMs >= p.endMs) return 'هالكود خلصت مدته';
@@ -3734,6 +3760,12 @@
         appState.bdayOffers = sanitizeBdayOffers({ active: true, offers: [
           { type: 'percent', value: 15, minOrder: 0 }, { type: 'fixed', value: 3, minOrder: 10 }, { type: 'percent', value: 25, minOrder: 20 }
         ] });
+        appState.scratchCfg = sanitizeScratchCfg({ active: false, minOrder: 0, loseWeight: 40, validDays: 30, hours: 24 });
+        appState.scratchPrizes = [
+          sanitizePrize({ type: 'percent', value: 10, weight: 40, max: 0, active: true, createdAtMs: 1 }, 'p10'),
+          sanitizePrize({ type: 'fixed', value: 2, minOrder: 10, weight: 15, max: 20, active: true, createdAtMs: 2 }, 'p2jd'),
+          sanitizePrize({ type: 'percent', value: 30, label: 'خصم 30% 🔥', weight: 5, max: 3, active: true, createdAtMs: 3 }, 'p30')
+        ];
         appState.bdayList = [0, 4, 12].map((n, k) => {
           const x = new Date(Date.now() + BDAY_TZ_MS + n * BDAY_DAY_MS);
           const m = x.getUTCMonth() + 1, d = Math.min(x.getUTCDate(), BDAY_MAXDAY[m - 1]);
@@ -3849,6 +3881,7 @@
           appState._myOrdersLoaded = true;
           renderAccountUI();
           refreshQvRateBoxIfIdle();
+          scratchLoadMyCards();
         },
         (error) => console.error('My orders listener error:', error)
       ));
@@ -5703,6 +5736,7 @@
           appState.appliedPromo = fresh;
           const why = promoWhyNot(fresh, getCartFinancials().subtotal, Date.now());
           if (why) { updateCartUI(); recalculateCheckoutTotals(); showToast(why); return; }
+          if (fresh.phone && fresh.phone !== custPhone) { showToast(`هالجائزة لرقم الهاتف اللي ربحها (${fresh.phone}) بس`); return; }
           if (!(appState.firebaseReady && db) && fresh.perCustomer && appState.promoUsedLocal.includes(fresh.code + '|' + custPhone)) {
             showToast(`ما قدرنا نبعث الطلب. كود (${fresh.code}) بينستعمل مرة وحدة لكل رقم هاتف، وهالرقم استعمله قبل.`); return;
           }
@@ -5718,6 +5752,7 @@
         });
 
         const live = appState.firebaseReady && auth && auth.currentUser && db;
+        let placedOrderId = '';
         const orderPayload = {
           orderNumber,
           customerName: custName,
@@ -5744,11 +5779,12 @@
         };
 
         if (live) {
-          await submitOrderLive(orderPayload);
+          placedOrderId = await submitOrderLive(orderPayload);
           lastOrderSentAt = Date.now();
           if (promo && appState.bdayGift && appState.bdayGift.code === promo.code) appState.bdayGift = { ...appState.bdayGift, uses: appState.bdayGift.uses + 1 };
         } else {
-          appState.orders.unshift({ docId: 'ord_' + Date.now(), ...orderPayload });
+          placedOrderId = 'ord_' + Date.now();
+          appState.orders.unshift({ docId: placedOrderId, ...orderPayload });
           if (promo) {
             const pc = localPromo(promo.code);
             if (pc) pc.uses += 1;
@@ -5786,6 +5822,7 @@
         appState.cart = [];
         appState.appliedPromo = null;
         document.getElementById('promoCodeInput').value = '';
+        scratchAfterOrder({ docId: placedOrderId, ...orderPayload });
         updateCartUI();
         document.getElementById('checkoutForm').reset();
       } catch (err) {
@@ -5823,6 +5860,7 @@
       populateAdminPaymentsForm();
       renderPromoAdmin();
       renderBdayAdmin();
+      renderScratchAdmin();
     }
 
     // Tab Switching
@@ -5972,6 +6010,7 @@
             <div class="space-y-1">
               <div class="text-[11px] font-extrabold text-slate-400">القطع المطلوبة (شامل توصيل ${Number(ord.shippingFee || 0).toFixed(2)} د.أ):</div>
               ${orderPromoText(ord) ? `<div class="text-[11px] font-extrabold text-emerald-500">🎟️ كود الخصم: <span class="font-num" dir="ltr">${escapeHtml(orderPromoText(ord))}</span>${typeof ord.promoCode === 'string' ? ` — خصم <span class="font-num">${num(ord.discount).toFixed(2)}</span> د.أ` : ''}</div>` : ''}
+              ${scratchOrderLine(ord)}
               ${itemsHtml}
             </div>
 
@@ -6172,8 +6211,10 @@
           }
           await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId), orderUpdate);
           if (sign !== 0) promoUsesFollowOrder(ord, sign).catch((e) => console.error('Promo uses update error:', e));
+          scratchFollowOrder(ord, newStatus, oldStatus).catch((e) => console.error('Scratch prize update error:', e));
         } else {
           if (sign !== 0) promoUsesFollowOrder(ord, sign);
+          scratchFollowOrder(ord, newStatus, oldStatus);
           if (sign !== 0) touched.forEach((id) => {
             const idx = appState.products.findIndex((x) => x.docId === id);
             const { upd, moved } = stockMoveForOrder(appState.products[idx], linesByProduct[id], sign);
@@ -7296,6 +7337,9 @@
     let finLogUnsub = null;
     let promoUnsub = null;
     let bdayListUnsub = null;
+    let scrCfgUnsub = null;
+    let scrPrizesUnsub = null;
+    let scrCardsUnsub = null;
     let bdayOffersUnsub = null;
 
     function finCfgRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'finance'); }
@@ -7325,12 +7369,25 @@
       promoUnsub = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'promoCodes'), (snap) => {
         const all = snap.docs.map((d) => sanitizePromo(d.data(), d.id));
         // birthday gifts live with the codes but are listed in their own card
-        appState.promoCodes = all.filter((p) => !isBdayCode(p.code));
+        appState.promoCodes = all.filter((p) => !isBdayCode(p.code) && !p.srcOrder);
         appState.bdayGifts = all.filter((p) => isBdayCode(p.code));
+        appState.scratchCodes = all.filter((p) => p.srcOrder);
         appState._promoLoaded = true;
         migrateOldPromo();
-        if (appState.adminUnlocked) { renderPromoAdmin(); renderBdayAdmin(); renderAdminOrdersTab(); }
+        if (appState.adminUnlocked) { renderPromoAdmin(); renderBdayAdmin(); renderScratchAdmin(); renderAdminOrdersTab(); }
       }, (e) => console.error('Promo codes listener error:', e));
+      scrCfgUnsub = onSnapshot(scratchCfgRef(), (snap) => {
+        appState.scratchCfg = sanitizeScratchCfg(snap.exists() ? snap.data() : {});
+        if (appState.adminUnlocked) renderScratchAdmin();
+      }, (e) => console.error('Scratch settings listener error:', e));
+      scrPrizesUnsub = onSnapshot(scratchPrizesCol(), (snap) => {
+        appState.scratchPrizes = snap.docs.map((d) => sanitizePrize(d.data(), d.id));
+        if (appState.adminUnlocked) renderScratchAdmin();
+      }, (e) => console.error('Scratch prizes listener error:', e));
+      scrCardsUnsub = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'scratchCards'), (snap) => {
+        appState.scratchCards = snap.docs.map((d) => sanitizeCard(d.data(), d.id));
+        if (appState.adminUnlocked) { renderScratchAdmin(); renderAdminOrdersTab(); }
+      }, (e) => console.error('Scratch cards listener error:', e));
       bdayListUnsub = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'birthdays'), (snap) => {
         appState.bdayList = snap.docs.map((d) => sanitizeBirthday(d.data({ serverTimestamps: 'estimate' }), d.id)).filter(Boolean);
         if (appState.adminUnlocked) renderBdayAdmin();
@@ -7353,6 +7410,9 @@
       if (finLogUnsub) { finLogUnsub(); finLogUnsub = null; }
       if (promoUnsub) { promoUnsub(); promoUnsub = null; }
       if (bdayListUnsub) { bdayListUnsub(); bdayListUnsub = null; }
+      if (scrCfgUnsub) { scrCfgUnsub(); scrCfgUnsub = null; }
+      if (scrPrizesUnsub) { scrPrizesUnsub(); scrPrizesUnsub = null; }
+      if (scrCardsUnsub) { scrCardsUnsub(); scrCardsUnsub = null; }
       if (bdayOffersUnsub) { bdayOffersUnsub(); bdayOffersUnsub = null; }
       appState._promoLoaded = false;
       finCfgLoaded = false;
@@ -10333,7 +10393,8 @@
       return (w && gifts.find((g) => g.code === w.code)) || null;
     }
     function localPromo(code) {
-      return appState.promoCodes.find((x) => x.code === code) || (appState.bdayGifts || []).find((x) => x.code === code) || null;
+      return appState.promoCodes.find((x) => x.code === code) || (appState.bdayGifts || []).find((x) => x.code === code)
+        || (appState.scratchCodes || []).find((x) => x.code === code) || null;
     }
 
     // the signed-in customer's birthday, the owner's offers and this year's gift
@@ -10897,6 +10958,559 @@
       } catch (e) { console.error('Birthday offers error:', e); showToast('ما زبط الحفظ'); }
     }
 
+    // ---------------- SCRATCH CARD ("اكشط واربح") ----------------
+    // scratchConfig/main (settings), scratchPrizes/{id} (prizes: weight = chance, max = how many), and
+    // scratchCards/{orderId} (one card per order). A win writes, in one transaction: the card, prize won+1,
+    // and its code promoCodes/W<the order number's 10 characters> {phone, srcOrder}, stopped: the admin's
+    // "تم التسليم" turns it on for `validDays`. Same checks as scratchCardOk() in firestore.rules.
+    // var (not const): renderAccountUI may run before these lines during start-up
+    var SCR_DAY_MS = 86400000;
+    var scrState = null;    // the open card: {order, result, committing, cleared, revealed}
+    var scrCfgCache = null; // {cfg, prizes, at}
+    function scratchCfgRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'scratchConfig', 'main'); }
+    function scratchPrizesCol() { return collection(db, 'artifacts', appId, 'public', 'data', 'scratchPrizes'); }
+    function scratchPrizeRef(id) { return doc(db, 'artifacts', appId, 'public', 'data', 'scratchPrizes', id); }
+    function scratchCardRef(orderId) { return doc(db, 'artifacts', appId, 'public', 'data', 'scratchCards', orderId); }
+    function sanitizeScratchCfg(d) {
+      d = d || {};
+      const int = (v, def, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : def; };
+      return {
+        active: d.active === true, minOrder: round2(Math.min(5000, Math.max(0, num(d.minOrder)))),
+        loseWeight: int(d.loseWeight, 50, 0, 1000), validDays: int(d.validDays, 30, 1, 365), hours: int(d.hours, 24, 1, 168),
+        title: str(d.title, 80), loseText: str(d.loseText, 200), guests: d.guests !== false
+      };
+    }
+    function sanitizePrize(d, id) {
+      d = d || {};
+      const type = d.type === 'fixed' ? 'fixed' : 'percent';
+      const int = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(num(v))));
+      return {
+        id: str(id, 40), label: str(d.label, 60), type, value: round2(num(d.value)), minOrder: round2(Math.max(0, num(d.minOrder))),
+        weight: int(d.weight, 0, 1000), max: int(d.max, 0, 1e6), won: int(d.won, 0, 1e9), active: d.active === true,
+        lastOrderId: str(d.lastOrderId, 40), createdAtMs: int(d.createdAtMs, 0, 9e15)
+      };
+    }
+    function prizeData(p) { const { id, ...rest } = p; return rest; }
+    function sanitizeCard(d, orderId) {
+      d = d || {};
+      return { orderId: str(orderId, 40), uid: str(d.uid, 128), prizeId: str(d.prizeId, 40), code: str(d.code, 20), createdAtMs: Math.max(0, Math.floor(num(d.createdAtMs))) };
+    }
+    function prizeLeft(p) { return p.active && p.weight > 0 && (p.max === 0 || p.won < p.max); }
+    function prizeText(p, en) {
+      if (p.label) return p.label;
+      const t = p.type === 'fixed' ? `خصم ${num(p.value)} د.أ` : `خصم ${num(p.value)}%`;
+      return p.minOrder > 0 ? `${t} على طلب من ${num(p.minOrder)} د.أ وفوق` : t;
+    }
+    function scratchCodeFor(order) { return 'W' + String(order.orderNumber || '').split('-')[1]; }
+    // settings + prizes, fresh (the won counts change)
+    async function scratchFetch() {
+      if (appState.firebaseReady && db) {
+        const [cs, ps] = await Promise.all([getDoc(scratchCfgRef()), getDocs(scratchPrizesCol())]);
+        scrCfgCache = { cfg: sanitizeScratchCfg(cs.exists() ? cs.data() : {}), prizes: ps.docs.map((x) => sanitizePrize(x.data(), x.id)), at: Date.now() };
+      } else {
+        scrCfgCache = { cfg: appState.scratchCfg || sanitizeScratchCfg({}), prizes: appState.scratchPrizes || [], at: Date.now() };
+      }
+      return scrCfgCache;
+    }
+    function scratchEligible(order, cfg, nowMs) {
+      if (!order || !cfg || !cfg.active) return false;
+      const google = !!appState.customer || !appState.firebaseReady;
+      return order.status !== 'ملغي' && num(order.productsTotal) >= cfg.minOrder
+        && nowMs - num(order.createdAtMs) <= cfg.hours * 3600000 && (cfg.guests || google);
+    }
+    // after an order: offer the card on top of the "تم استلام طلبك" screen
+    async function scratchAfterOrder(order) {
+      const btn = $('successScratchBtn');
+      if (btn) btn.classList.add('hidden');
+      try {
+        const { cfg } = await scratchFetch();
+        if (!scratchEligible(order, cfg, Date.now())) return;
+        appState.myCards = appState.myCards || {};
+        appState.myCards[order.docId] = null;
+        if (btn) { btn.classList.remove('hidden'); btn.dataset.id = order.docId; }
+        appState._lastScratchOrder = order;
+        setTimeout(() => scratchOpen(order), 700);
+      } catch (e) { console.error('Scratch settings error:', e); }
+    }
+    function scratchOpen(order) {
+      if (!order) return;
+      const card = appState.myCards && appState.myCards[order.docId];
+      const cfg = (scrCfgCache && scrCfgCache.cfg) || sanitizeScratchCfg({});
+      scrState = { order, result: card || null, committing: false, cleared: false, revealed: !!card, moves: 0 };
+      const body = $('scratchModalBody');
+      body.innerHTML = `
+        <div class="space-y-3 pt-2">
+          <div class="text-4xl">🎟️</div>
+          <h3 class="text-2xl font-black">${cfg.title ? escapeHtml(cfg.title) : L('اكشط واربح!', 'Scratch & win!')}</h3>
+          <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${L('شكراً على طلبك 💚 اكشط الكرت بإصبعك وشوف شو طلعلك', 'Thanks for your order 💚 Scratch the card and see what you got')}</p>
+          <div id="scrBox" class="relative mx-auto w-full max-w-xs h-40 rounded-2xl overflow-hidden select-none border-2 border-amber-400/60">
+            <div id="scrResult" class="absolute inset-0 flex flex-col items-center justify-center gap-1 p-3 bg-gradient-to-br from-amber-400/20 to-pink-500/20 text-center"></div>
+            <canvas id="scrCanvas" class="absolute inset-0 w-full h-full touch-none cursor-pointer transition-opacity duration-500" aria-label="${L('كرت اكشط', 'Scratch card')}"></canvas>
+          </div>
+          <button type="button" data-action="scr-reveal" id="scrRevealBtn" class="text-xs font-black text-slate-500 dark:text-slate-400 underline cursor-pointer">${L('اكشف مرة وحدة', 'Reveal at once')}</button>
+          <div id="scrAfter" class="space-y-2"></div>
+          <button type="button" data-action="scr-close" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 font-black text-sm cursor-pointer">${L('إغلاق', 'Close')}</button>
+        </div>`;
+      const m = $('scratchModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (card) { scratchShowResult(true); return; }
+      scratchPaint();
+    }
+    function scratchClose() {
+      const m = $('scratchModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      scrState = null;
+      renderAccountOrders();
+    }
+    function scratchPaint() {
+      const cv = $('scrCanvas');
+      if (!cv) return;
+      const r = cv.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = Math.max(1, Math.round(r.width * dpr));
+      cv.height = Math.max(1, Math.round(r.height * dpr));
+      const ctx = cv.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, cv.width, cv.height);
+      g.addColorStop(0, '#9ca3af'); g.addColorStop(0.5, '#e5e7eb'); g.addColorStop(1, '#a1a1aa');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#374151';
+      ctx.font = `900 ${Math.round(20 * dpr)}px Cairo, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(L('اكشط هون 🪙', 'Scratch here 🪙'), cv.width / 2, cv.height / 2);
+      let down = false;
+      const at = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr]; };
+      const rub = (e) => {
+        const [x, y] = at(e);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath(); ctx.arc(x, y, 22 * dpr, 0, Math.PI * 2); ctx.fill();
+        if (scrState && ++scrState.moves % 8 === 0) scratchCheckCleared();
+      };
+      cv.addEventListener('pointerdown', (e) => { down = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } scratchCommit(); rub(e); });
+      cv.addEventListener('pointermove', (e) => { if (down) rub(e); });
+      cv.addEventListener('pointerup', () => { down = false; scratchCheckCleared(); });
+      cv.addEventListener('pointercancel', () => { down = false; });
+    }
+    function scratchCheckCleared() {
+      const cv = $('scrCanvas');
+      if (!cv || !scrState || scrState.cleared) return;
+      const ctx = cv.getContext('2d');
+      const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let clear = 0, n = 0;
+      for (let i = 3; i < d.length; i += 4 * 16) { n++; if (d[i] === 0) clear++; }
+      if (n && clear / n > 0.45) { scrState.cleared = true; scratchShowResult(); }
+    }
+    // pick and save the result (once): before the first scratch shows anything
+    async function scratchCommit() {
+      if (!scrState || scrState.result || scrState.committing) return;
+      scrState.committing = true;
+      const st = scrState;
+      const order = st.order;
+      $('scrResult').innerHTML = `<div class="text-sm font-black text-slate-500">${L('لحظة...', 'One moment...')}</div>`;
+      let result = null;
+      try {
+        const { cfg, prizes } = await scratchFetch();
+        const left = prizes.filter(prizeLeft);
+        const total = left.reduce((s, p) => s + p.weight, 0) + cfg.loseWeight;
+        let r = Math.random() * total;
+        let pick = null;
+        for (const p of left) { if (r < p.weight) { pick = p; break; } r -= p.weight; }
+        const uid = appState.firebaseReady && auth && auth.currentUser ? auth.currentUser.uid : 'preview';
+        const now = Date.now();
+        const lose = { uid, prizeId: '', code: '', createdAtMs: now };
+        if (appState.firebaseReady && db) {
+          if (pick) {
+            const code = scratchCodeFor(order);
+            try {
+              result = await runTransaction(db, async (tx) => {
+                const ps = await tx.get(scratchPrizeRef(pick.id));
+                const p = ps.exists() ? sanitizePrize(ps.data(), pick.id) : null;
+                if (!p || !prizeLeft(p)) { tx.set(scratchCardRef(order.docId), lose); return lose; }
+                const card = { uid, prizeId: p.id, code, createdAtMs: now };
+                tx.set(scratchCardRef(order.docId), card);
+                tx.update(scratchPrizeRef(p.id), { won: p.won + 1, lastOrderId: order.docId });
+                tx.set(promoRef(code), { type: p.type, value: p.value, minOrder: p.minOrder, startMs: 0, endMs: 0, maxUses: 1, perCustomer: false, active: false, uses: 0, lastOrderId: '', createdAtMs: now, phone: order.customerPhone, srcOrder: order.docId });
+                return card;
+              });
+            } catch (e) {
+              console.error('Scratch win error:', e);
+              pick = null;
+            }
+          }
+          if (!result) { await setDoc(scratchCardRef(order.docId), lose); result = lose; }
+        } else {
+          if (pick && prizeLeft(pick)) {
+            const code = scratchCodeFor(order);
+            pick.won += 1; pick.lastOrderId = order.docId;
+            result = { uid, prizeId: pick.id, code, createdAtMs: now };
+            appState.scratchCodes = (appState.scratchCodes || []).concat([sanitizePromo({ type: pick.type, value: pick.value, minOrder: pick.minOrder, startMs: 0, endMs: 0, maxUses: 1, perCustomer: false, active: false, uses: 0, lastOrderId: '', createdAtMs: now, phone: order.customerPhone, srcOrder: order.docId }, code)]);
+          } else result = lose;
+          appState.scratchCards = (appState.scratchCards || []).concat([sanitizeCard(result, order.docId)]);
+          renderScratchAdmin();
+        }
+      } catch (e) {
+        console.error('Scratch card error:', e);
+        st.committing = false;
+        if (scrState === st) $('scrResult').innerHTML = `<div class="text-sm font-black text-rose-500">${L('ما زبط، جرّب كمان شوي', 'Something went wrong, try again in a bit')}</div>`;
+        return;
+      }
+      st.committing = false;
+      st.result = sanitizeCard(result, order.docId);
+      appState.myCards = appState.myCards || {};
+      appState.myCards[order.docId] = st.result;
+      if (scrState === st) { scratchFillResult(); if (st.cleared) scratchShowResult(); }
+    }
+    function scratchPrizeOf(card) {
+      const prizes = (scrCfgCache && scrCfgCache.prizes) || appState.scratchPrizes || [];
+      return prizes.find((p) => p.id === card.prizeId) || null;
+    }
+    function scratchFillResult() {
+      const st = scrState;
+      if (!st || !st.result) return;
+      const cfg = (scrCfgCache && scrCfgCache.cfg) || sanitizeScratchCfg({});
+      const card = st.result;
+      const p = card.prizeId ? scratchPrizeOf(card) : null;
+      $('scrResult').innerHTML = card.prizeId
+        ? `<div class="text-3xl">🎉</div><div class="text-xs font-black text-slate-600 dark:text-slate-300">${L('مبروك! ربحت', 'You won!')}</div><div class="text-lg font-black leading-snug">${escapeHtml(p ? prizeText(p) : L('جائزة', 'A prize'))}</div>`
+        : `<div class="text-3xl">💚</div><div class="text-base font-black leading-snug">${escapeHtml(cfg.loseText || L('حظ أوفر المرة الجاية', 'Better luck next time'))}</div>`;
+    }
+    function scratchShowResult(instant) {
+      const st = scrState;
+      if (!st) return;
+      if (!st.result) { st.cleared = true; scratchCommit(); return; }
+      scratchFillResult();
+      const cv = $('scrCanvas');
+      if (cv) { if (instant) cv.remove(); else { cv.classList.add('opacity-0', 'pointer-events-none'); setTimeout(() => cv.remove(), 600); } }
+      const rb = $('scrRevealBtn'); if (rb) rb.remove();
+      st.revealed = true;
+      const card = st.result;
+      const cfg = (scrCfgCache && scrCfgCache.cfg) || sanitizeScratchCfg({});
+      if (card.prizeId) {
+        $('scrAfter').innerHTML = `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-amber-400/40 space-y-2">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">${L('كود جائزتك للطلب الجاي', 'Your prize code for the next order')}</div>
+            <div class="flex items-center justify-center gap-2">
+              <span class="font-num text-xl font-black tracking-widest" dir="ltr">${escapeHtml(card.code)}</span>
+              <button type="button" data-action="scr-copy" data-id="${escapeHtml(card.code)}" class="px-2.5 py-1.5 rounded-lg bg-brand/15 text-brand dark:text-brandBright text-xs font-black cursor-pointer">${L('نسخ', 'Copy')}</button>
+            </div>
+            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${L(`بيتفعّل لما يوصلك هالطلب، وبتقدر تستعمله ${cfg.validDays} يوم بعدها، على نفس رقم الهاتف. صوّره أو انسخه 📸`, `It turns on when this order is delivered, then lasts ${cfg.validDays} days, on the same phone number. Save it 📸`)}</p>
+          </div>`;
+      } else $('scrAfter').innerHTML = '';
+    }
+
+    // the account: cards of the customer's recent orders
+    async function scratchLoadMyCards() {
+      const c = appState.customer;
+      if (!c || !(appState.firebaseReady && db)) return;
+      appState.myCards = appState.myCards || {};
+      const recent = getMyOrders().filter((o) => Date.now() - num(o.createdAtMs) < 60 * SCR_DAY_MS).slice(0, 10)
+        .filter((o) => !(o.docId in appState.myCards));
+      if (!recent.length) return;
+      try {
+        if (!scrCfgCache || Date.now() - scrCfgCache.at > 60000) await scratchFetch();
+        const snaps = await Promise.all(recent.map((o) => getDoc(scratchCardRef(o.docId)).catch(() => null)));
+        const codes = [];
+        snaps.forEach((s, i) => {
+          if (!s) return;
+          const card = s.exists() ? sanitizeCard(s.data(), recent[i].docId) : null;
+          appState.myCards[recent[i].docId] = card;
+          if (card && card.code) codes.push(card.code);
+        });
+        appState.myPrizeCodes = appState.myPrizeCodes || {};
+        const ps = await Promise.all(codes.map((code) => fetchPromo(code).catch(() => null)));
+        codes.forEach((code, i) => { appState.myPrizeCodes[code] = ps[i]; });
+        renderAccountOrders();
+      } catch (e) { console.error('Scratch cards load error:', e); }
+    }
+    function scratchAccountHtml(o) {
+      const cards = appState.myCards || {};
+      const cfg = scrCfgCache && scrCfgCache.cfg;
+      const card = cards[o.docId];
+      if (card && card.prizeId) {
+        const pc = (appState.myPrizeCodes || {})[card.code];
+        const p = scratchPrizeOf(card);
+        const state = !pc ? '' : pc.uses >= 1 ? L('انستعمل ✓', 'used ✓') : pc.active && (!pc.endMs || Date.now() < pc.endMs)
+          ? L(`فعّال لآخر يوم ${pc.endMs ? fmtDateL(pc.endMs - 1) : ''}`, `active until ${pc.endMs ? fmtDateL(pc.endMs - 1) : ''}`)
+          : !pc.endMs ? L('بيتفعّل لما يوصلك الطلب', 'turns on when the order arrives') : L('خلصت مدته', 'expired');
+        return `<div class="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-xs font-bold">🎟️ ${L('ربحت', 'You won')}: ${escapeHtml(p ? prizeText(p) : '')} — <span class="font-num font-black" dir="ltr">${escapeHtml(card.code)}</span>${state ? ` <span class="text-slate-500 dark:text-slate-400">(${escapeHtml(state)})</span>` : ''}</div>`;
+      }
+      if (card === null && cfg && scratchEligible(o, cfg, Date.now())) {
+        return `<button type="button" data-action="scr-open" data-id="${escapeHtml(o.docId)}" class="w-full py-2.5 rounded-xl bg-gradient-to-br from-amber-400/20 to-pink-500/20 border border-amber-400/40 text-xs font-black cursor-pointer">🎟️ ${L('عندك كرت اكشط واربح!', 'You have a scratch card!')}</button>`;
+      }
+      return '';
+    }
+
+    // the admin: "تم التسليم" turns the order's prize code on, leaving it (or cancelling) turns it off
+    async function scratchFollowOrder(ord, newStatus, oldStatus) {
+      const card = (appState.scratchCards || []).find((c) => c.orderId === ord.docId && c.code);
+      if (!card) return;
+      const code = (appState.scratchCodes || []).find((p) => p.code === card.code);
+      if (!code || code.uses >= 1) return;
+      let patch = null;
+      if (newStatus === 'تم التسليم') patch = { active: true, endMs: Date.now() + scratchAdminCfg().validDays * SCR_DAY_MS };
+      else if (oldStatus === 'تم التسليم' || newStatus === 'ملغي') patch = { active: false };
+      if (!patch) return;
+      await scratchCodeWrite(code.code, patch);
+    }
+    function scratchAdminCfg() { return appState.scratchCfg || sanitizeScratchCfg({}); }
+    async function scratchCodeWrite(code, patch, del) {
+      if (appState.firebaseReady && db) {
+        if (del) await deleteDoc(promoRef(code));
+        else await updateDoc(promoRef(code), patch);
+      } else {
+        if (del) appState.scratchCodes = appState.scratchCodes.filter((x) => x.code !== code);
+        else { const g = appState.scratchCodes.find((x) => x.code === code); if (g) Object.assign(g, patch); }
+        renderScratchAdmin();
+      }
+    }
+    function scratchOrderLine(ord) {
+      const card = (appState.scratchCards || []).find((c) => c.orderId === ord.docId);
+      if (!card) return '';
+      if (!card.prizeId) return '<div class="text-[11px] font-extrabold text-slate-400">🎟️ اكشط واربح: حظ أوفر</div>';
+      const p = (appState.scratchPrizes || []).find((x) => x.id === card.prizeId);
+      const code = (appState.scratchCodes || []).find((x) => x.code === card.code);
+      const st = !code ? 'الكود انحذف' : code.uses >= 1 ? 'انستعمل ✓' : code.active ? 'فعّال' : code.endMs ? 'موقّف' : 'بيتفعّل عند التسليم';
+      return `<div class="text-[11px] font-extrabold text-amber-600 dark:text-amber-300">🎟️ ربح: ${escapeHtml(p ? prizeText(p) : 'جائزة')} — <span class="font-num" dir="ltr">${escapeHtml(card.code)}</span> (${st})</div>`;
+    }
+
+    var scrPrizeEdit = '';   // the prize being edited ('' = adding)
+    function scratchPrizeState(card, code, ord, now) {
+      if (!code) return ['انحذف', 'bg-slate-200 dark:bg-white/10 text-slate-500'];
+      if (code.uses >= 1) return ['انستعمل ✓', 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'];
+      if (ord && ord.status === 'ملغي') return ['الطلب انلغى', 'bg-rose-500/10 text-rose-500'];
+      if (!code.active && !code.endMs) return ['بيستنى التسليم', 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'];
+      if (!code.active) return ['موقّف', 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'];
+      if (code.endMs && now >= code.endMs) return ['خلصت مدته', 'bg-rose-500/10 text-rose-500'];
+      return ['فعّال', 'bg-amber-500/15 text-amber-600 dark:text-amber-300'];
+    }
+    function renderScratchAdmin() {
+      const box = $('scratchAdminBody');
+      if (!box) return;
+      const ae = document.activeElement;
+      if (box.dataset.ready === '1' && box.contains(ae) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return;
+      box.dataset.ready = '1';
+      const openSecs = new Set([...box.querySelectorAll('details[data-scr-sec]')].filter((d) => d.open).map((d) => d.dataset.scrSec));
+      const op = (k) => (openSecs.has(k) ? 'open' : '');
+      const cfg = scratchAdminCfg();
+      const prizes = (appState.scratchPrizes || []).slice().sort((a, b) => a.createdAtMs - b.createdAtMs);
+      const cards = appState.scratchCards || [];
+      const codes = appState.scratchCodes || [];
+      const now = Date.now();
+      const left = prizes.filter(prizeLeft);
+      const total = left.reduce((s, p) => s + p.weight, 0) + cfg.loseWeight;
+      const pct = (w) => (total > 0 ? (w * 100) / total : 0);
+      const wins = cards.filter((c) => c.prizeId);
+      const usedCodes = new Set(codes.filter((c) => c.uses >= 1).map((c) => c.code));
+      let disc = 0;
+      appState.orders.forEach((o) => { if (o.status !== 'ملغي' && o.promoCode && codes.some((c) => c.code === o.promoCode)) disc += num(o.discount); });
+      const inp = 'w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-sm font-bold focus:outline-none focus:border-brand';
+      const ed = scrPrizeEdit ? prizes.find((p) => p.id === scrPrizeEdit) : null;
+      const winRows = wins.slice().sort((a, b) => b.createdAtMs - a.createdAtMs).map((c) => {
+        const ord = appState.orders.find((o) => o.docId === c.orderId);
+        const code = codes.find((x) => x.code === c.code);
+        const p = prizes.find((x) => x.id === c.prizeId);
+        const [st, cls] = scratchPrizeState(c, code, ord, now);
+        const phone = (code && code.phone) || (ord && ord.customerPhone) || '';
+        const waText = `مرحباً ${ord ? ord.customerName : ''} 👋\nمبروك! ربحت من "اكشط واربح" 🎟️: ${p ? prizeText(p) : 'جائزة'}\nكود الخصم: ${c.code}\nاكتبه بالسلة بطلبك الجاي (لنفس الرقم)${code && code.endMs ? `، صالح لآخر يوم ${fmtDateL(code.endMs - 1)}` : ''} 💚`;
+        const k = escapeHtml(c.code);
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-black truncate">${escapeHtml(ord ? ord.customerName : 'طلب محذوف')} <span class="px-2 py-0.5 rounded-lg text-[11px] font-black ${cls}">${st}</span></div>
+                <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(p ? prizeText(p) : 'جائزة محذوفة')} — <span class="font-num" dir="ltr">${k}</span>${ord ? ` — طلب <span class="font-num">#${escapeHtml(ord.orderNumber)}</span>` : ''}${phone ? ` — <span class="font-num" dir="ltr">${escapeHtml(phone)}</span>` : ''}${code && code.endMs ? ` — لآخر ${escapeHtml(fmtDateL(code.endMs - 1))}` : ''}</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${code && code.uses < 1 ? `
+                <button type="button" data-action="scr-code-toggle" data-id="${k}" class="px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-white/10 hover:bg-brand hover:text-white text-xs font-black cursor-pointer">${code.active ? 'إيقاف ⏸' : 'تفعيل ▶'}</button>
+                <button type="button" data-action="scr-code-extend" data-id="${k}" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black cursor-pointer">+<span class="font-num">7</span> أيام</button>` : ''}
+                ${phone ? `<a href="${escapeHtml(waLink(phone, waText))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-300 hover:text-white text-xs font-black whitespace-nowrap">ابعثله الكود 💬</a>` : ''}
+                ${code ? `<button type="button" data-action="scr-code-del" data-id="${k}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">حذف الكود</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl ${cfg.active ? 'bg-emerald-500/10 border border-emerald-500/30' : 'bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10'}">
+          <div class="text-sm font-black">${cfg.active ? '✅ اكشط واربح شغّال' : '⏸ اكشط واربح موقّف'}</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="scr-demo" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-white text-xs font-black cursor-pointer">جرّب الكرت 👀</button>
+            <button type="button" data-action="scr-toggle" class="px-3 py-2 rounded-xl ${cfg.active ? 'bg-slate-200/70 dark:bg-white/10' : 'brand-gradient-bg text-white'} text-xs font-black cursor-pointer">${cfg.active ? 'إيقاف ⏸' : 'تشغيل ▶'}</button>
+          </div>
+        </div>
+
+        <details data-scr-sec="cfg" ${op('cfg')} class="rounded-2xl border border-slate-200 dark:border-white/10 p-4 group">
+          <summary class="font-black text-sm cursor-pointer list-none flex items-center justify-between"><span>⚙️ الإعدادات والنصوص</span><span class="text-brand text-lg group-open:rotate-45 transition-transform">+</span></summary>
+          <div class="space-y-3 pt-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><label for="scrCfgMin" class="block text-xs font-extrabold mb-1">أقل طلب للكرت (د.أ)</label><input id="scrCfgMin" type="number" min="0" step="0.5" value="${cfg.minOrder}" class="font-num ${inp}" /></div>
+              <div><label for="scrCfgHours" class="block text-xs font-extrabold mb-1">بيقدر يكشط خلال (ساعة)</label><input id="scrCfgHours" type="number" min="1" max="168" step="1" value="${cfg.hours}" class="font-num ${inp}" /></div>
+              <div><label for="scrCfgDays" class="block text-xs font-extrabold mb-1">الجائزة صالحة (يوم)</label><input id="scrCfgDays" type="number" min="1" max="365" step="1" value="${cfg.validDays}" class="font-num ${inp}" /></div>
+              <div><label for="scrCfgLose" class="block text-xs font-extrabold mb-1">وزن "حظ أوفر"</label><input id="scrCfgLose" type="number" min="0" max="1000" step="1" value="${cfg.loseWeight}" class="font-num ${inp}" /></div>
+            </div>
+            <div><label for="scrCfgTitle" class="block text-xs font-extrabold mb-1">عنوان الكرت (فاضي = "اكشط واربح!")</label><input id="scrCfgTitle" type="text" maxlength="80" value="${escapeHtml(cfg.title)}" class="${inp}" /></div>
+            <div><label for="scrCfgLoseText" class="block text-xs font-extrabold mb-1">نص "حظ أوفر" (فاضي = "حظ أوفر المرة الجاية")</label><input id="scrCfgLoseText" type="text" maxlength="200" value="${escapeHtml(cfg.loseText)}" class="${inp}" /></div>
+            <label class="flex items-center gap-2 text-sm font-bold cursor-pointer"><input id="scrCfgGuests" type="checkbox" ${cfg.guests ? 'checked' : ''} class="w-4 h-4" /> الضيوف (بدون حساب) كمان بيلعبوا</label>
+            <button type="button" data-action="scr-cfg-save" class="w-full py-2.5 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer">حفظ الإعدادات ✓</button>
+          </div>
+        </details>
+
+        <div class="space-y-2">
+          <h4 class="text-sm font-black">الجوائز</h4>
+          ${prizes.length ? prizes.map((p) => {
+            const k = escapeHtml(p.id);
+            const done = p.max > 0 && p.won >= p.max;
+            return `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border ${p.id === scrPrizeEdit ? 'border-brand' : 'border-slate-200 dark:border-white/10'} space-y-2 ${p.active ? '' : 'opacity-60'}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-black">${escapeHtml(prizeText(p))}${p.active ? '' : ' <span class="text-[11px] text-slate-400">(موقّفة)</span>'}${done ? ' <span class="text-[11px] text-rose-500">(خلصت)</span>' : ''}</div>
+                  <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الوزن <span class="font-num">${p.weight}</span> = فرصة <span class="font-num">${prizeLeft(p) ? pct(p.weight).toFixed(1) : '0'}%</span> — انربحت <span class="font-num">${p.won}</span>${p.max ? ` من <span class="font-num">${p.max}</span>` : ' (بلا حد)'}</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-action="scr-prize-toggle" data-id="${k}" class="px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-white/10 hover:bg-brand hover:text-white text-xs font-black cursor-pointer">${p.active ? 'إيقاف ⏸' : 'تشغيل ▶'}</button>
+                  <button type="button" data-action="scr-prize-edit" data-id="${k}" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white text-xs font-black cursor-pointer">تعديل ✏️</button>
+                  <button type="button" data-action="scr-prize-reset" data-id="${k}" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-white text-xs font-black cursor-pointer">تصفير العداد</button>
+                  <button type="button" data-action="scr-prize-del" data-id="${k}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-black cursor-pointer">حذف</button>
+                </div>
+              </div>
+              ${p.max ? `<div class="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden"><div class="h-full brand-gradient-bg" style="width:${Math.min(100, Math.round((p.won / p.max) * 100))}%"></div></div>` : ''}
+            </div>`;
+          }).join('') : '<div class="p-4 text-center text-xs font-bold text-slate-400">ما في جوائز لسا. بدونها كل الكروت "حظ أوفر".</div>'}
+          <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-white/15 text-xs font-bold">💚 حظ أوفر: الوزن <span class="font-num">${cfg.loseWeight}</span> = فرصة <span class="font-num">${pct(cfg.loseWeight).toFixed(1)}%</span></div>
+        </div>
+        <div class="space-y-2 p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+          <div class="text-xs font-black">${ed ? 'تعديل الجائزة ✏️' : '➕ جائزة جديدة'}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+            <div><label for="scrPType" class="block text-[11px] font-extrabold mb-1">النوع</label><select id="scrPType" class="${inp}"><option value="percent" ${ed && ed.type === 'percent' ? 'selected' : ''}>نسبة %</option><option value="fixed" ${ed && ed.type === 'fixed' ? 'selected' : ''}>مبلغ د.أ</option></select></div>
+            <div><label for="scrPValue" class="block text-[11px] font-extrabold mb-1">الخصم</label><input id="scrPValue" type="number" min="0" step="0.5" value="${ed ? ed.value : ''}" placeholder="10" class="font-num ${inp}" /></div>
+            <div><label for="scrPMin" class="block text-[11px] font-extrabold mb-1">أقل طلب لاستعماله</label><input id="scrPMin" type="number" min="0" step="0.5" value="${ed && ed.minOrder ? ed.minOrder : ''}" placeholder="0" class="font-num ${inp}" /></div>
+            <div><label for="scrPWeight" class="block text-[11px] font-extrabold mb-1">الوزن (الفرصة)</label><input id="scrPWeight" type="number" min="0" max="1000" step="1" value="${ed ? ed.weight : ''}" placeholder="10" class="font-num ${inp}" /></div>
+            <div><label for="scrPMax" class="block text-[11px] font-extrabold mb-1">كم مرة (0 = بلا حد)</label><input id="scrPMax" type="number" min="0" step="1" value="${ed ? ed.max : ''}" placeholder="5" class="font-num ${inp}" /></div>
+          </div>
+          <div><label for="scrPLabel" class="block text-[11px] font-extrabold mb-1">اسم الجائزة (اختياري، مثلاً "خصم الأبطال 🔥")</label><input id="scrPLabel" type="text" maxlength="60" value="${ed ? escapeHtml(ed.label) : ''}" class="${inp}" /></div>
+          <div class="flex gap-2">
+            <button type="button" data-action="scr-prize-save" class="flex-1 py-2.5 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer">${ed ? 'حفظ التعديل ✓' : '+ إضافة الجائزة'}</button>
+            ${ed ? '<button type="button" data-action="scr-prize-cancel" class="px-4 py-2.5 rounded-xl bg-slate-200/70 dark:bg-white/10 font-black text-sm cursor-pointer">إلغاء</button>' : ''}
+          </div>
+          <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الفرصة = وزن الجائزة ÷ مجموع الأوزان (مع "حظ أوفر"). مثلاً جائزة وزنها 10 و"حظ أوفر" 90 = 10%. لما توصل الجائزة لعددها بتوقف لحالها.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><div class="font-num text-lg font-black">${cards.length}</div><div class="text-[11px] font-bold text-slate-500">كرت انكشط</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><div class="font-num text-lg font-black">${wins.length}</div><div class="text-[11px] font-bold text-slate-500">ربحوا</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><div class="font-num text-lg font-black">${usedCodes.size}</div><div class="text-[11px] font-bold text-slate-500">جائزة انستعملت</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10"><div class="font-num text-lg font-black">${disc.toFixed(2)}</div><div class="text-[11px] font-bold text-slate-500">خصم أعطيته (د.أ)</div></div>
+        </div>
+
+        <details data-scr-sec="wins" ${op('wins')} class="rounded-2xl border border-slate-200 dark:border-white/10 p-4 group">
+          <summary class="font-black text-sm cursor-pointer list-none flex items-center justify-between"><span>🏆 الرابحين (<span class="font-num">${wins.length}</span>)</span><span class="text-brand text-lg group-open:rotate-45 transition-transform">+</span></summary>
+          <div class="space-y-2 pt-3">
+            ${winRows || '<div class="p-4 text-center text-xs font-bold text-slate-400">ما في رابحين لسا.</div>'}
+            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الكود بيتفعّل لحاله لما تحط الطلب "تم التسليم"، وبيوقف إذا لغيت الطلب.</p>
+          </div>
+        </details>`;
+    }
+    async function scratchSaveCfg(patch) {
+      const clean = sanitizeScratchCfg({ ...scratchAdminCfg(), ...patch });
+      if (appState.firebaseReady && db) await setDoc(scratchCfgRef(), clean);
+      else { appState.scratchCfg = clean; renderScratchAdmin(); }
+    }
+    async function scratchSavePrize(p) {
+      if (appState.firebaseReady && db) await setDoc(scratchPrizeRef(p.id), prizeData(p));
+      else {
+        const i = appState.scratchPrizes.findIndex((x) => x.id === p.id);
+        if (i > -1) appState.scratchPrizes[i] = p; else appState.scratchPrizes.push(p);
+        renderScratchAdmin();
+      }
+    }
+    async function scratchAdminAction(action, el) {
+      if (!appState.adminUnlocked) return;
+      const cfg = scratchAdminCfg();
+      const id = el.dataset.id;
+      const prize = (appState.scratchPrizes || []).find((x) => x.id === id);
+      try {
+        if (action === 'scr-toggle') {
+          await scratchSaveCfg({ active: !cfg.active });
+          showToast(cfg.active ? 'وقّفنا اكشط واربح' : 'شغّلنا اكشط واربح 🎟️');
+        } else if (action === 'scr-cfg-save') {
+          const hours = Math.floor(Number($('scrCfgHours').value)), days = Math.floor(Number($('scrCfgDays').value)), lose = Math.floor(Number($('scrCfgLose').value));
+          const min = Number($('scrCfgMin').value || 0);
+          if (!(hours >= 1 && hours <= 168)) { showToast('الساعات من 1 لـ 168'); return; }
+          if (!(days >= 1 && days <= 365)) { showToast('مدة الجائزة من 1 لـ 365 يوم'); return; }
+          if (!(lose >= 0 && lose <= 1000)) { showToast('وزن "حظ أوفر" من 0 لـ 1000'); return; }
+          if (!(min >= 0 && min <= 5000)) { showToast('أقل طلب من 0 لـ 5000'); return; }
+          await scratchSaveCfg({ hours, validDays: days, loseWeight: lose, minOrder: round2(min), title: $('scrCfgTitle').value.trim(), loseText: $('scrCfgLoseText').value.trim(), guests: $('scrCfgGuests').checked });
+          showToast('انحفظت الإعدادات ✓');
+        } else if (action === 'scr-prize-save') {
+          const type = $('scrPType').value === 'fixed' ? 'fixed' : 'percent';
+          const value = round2(Number($('scrPValue').value)), minOrder = round2(Number($('scrPMin').value || 0));
+          const weight = Math.floor(Number($('scrPWeight').value)), max = Math.floor(Number($('scrPMax').value || 0));
+          if (!(value > 0 && value <= (type === 'percent' ? 90 : 500))) { showToast('الخصم لازم يكون أكبر من 0، والنسبة لغاية 90% والمبلغ لغاية 500 د.أ'); return; }
+          if (!(weight >= 0 && weight <= 1000)) { showToast('الوزن من 0 لـ 1000'); return; }
+          if (!(max >= 0) || !(minOrder >= 0)) { showToast('تأكد من الأرقام'); return; }
+          const old = scrPrizeEdit ? (appState.scratchPrizes || []).find((x) => x.id === scrPrizeEdit) : null;
+          const p = sanitizePrize({ label: $('scrPLabel').value.trim(), type, value, minOrder, weight, max, won: old ? old.won : 0, active: old ? old.active : true, lastOrderId: old ? old.lastOrderId : '', createdAtMs: old ? old.createdAtMs : Date.now() }, old ? old.id : 'z' + Date.now().toString(36));
+          await scratchSavePrize(p);
+          scrPrizeEdit = '';
+          renderScratchAdmin();
+          showToast(old ? 'انعدّلت الجائزة ✓' : 'انضافت الجائزة ✓');
+        } else if (action === 'scr-prize-edit') {
+          scrPrizeEdit = id; renderScratchAdmin();
+          const v = $('scrPValue'); if (v) v.focus();
+        } else if (action === 'scr-prize-cancel') {
+          scrPrizeEdit = ''; renderScratchAdmin();
+        } else if (action === 'scr-prize-toggle' && prize) {
+          await scratchSavePrize({ ...prize, active: !prize.active });
+        } else if (action === 'scr-prize-reset' && prize) {
+          openConfirmModal('تصفير العداد', `نرجّع عداد "${prizeText(prize)}" لـ 0؟ (بيرجع يقدر ينربح ${prize.max || 'بلا حد'} مرة)`, async () => {
+            try { await scratchSavePrize({ ...prize, won: 0 }); showToast('تصفّر العداد ✓'); } catch (e) { console.error(e); showToast('ما زبط'); }
+          });
+        } else if (action === 'scr-prize-del' && prize) {
+          openConfirmModal('حذف الجائزة', `متأكد بدك تحذف "${prizeText(prize)}"؟ الأكواد اللي انربحت منها بتضل.`, async () => {
+            try {
+              if (appState.firebaseReady && db) await deleteDoc(scratchPrizeRef(prize.id));
+              else { appState.scratchPrizes = appState.scratchPrizes.filter((x) => x.id !== prize.id); renderScratchAdmin(); }
+              if (scrPrizeEdit === prize.id) scrPrizeEdit = '';
+              showToast('انحذفت الجائزة');
+            } catch (e) { console.error(e); showToast('ما زبط الحذف'); }
+          });
+        } else if (action === 'scr-code-toggle') {
+          const c = (appState.scratchCodes || []).find((x) => x.code === id);
+          if (!c) return;
+          const patch = c.active ? { active: false } : { active: true, endMs: c.endMs && c.endMs > Date.now() ? c.endMs : Date.now() + cfg.validDays * SCR_DAY_MS };
+          await scratchCodeWrite(c.code, patch);
+          showToast(c.active ? 'وقّفنا الكود' : 'فعّلنا الكود ✓');
+        } else if (action === 'scr-code-extend') {
+          const c = (appState.scratchCodes || []).find((x) => x.code === id);
+          if (!c) return;
+          await scratchCodeWrite(c.code, { endMs: Math.max(c.endMs || 0, Date.now()) + 7 * SCR_DAY_MS });
+          showToast('مدّدنا الكود 7 أيام ✓');
+        } else if (action === 'scr-code-del') {
+          openConfirmModal('حذف الكود', `متأكد بدك تحذف الكود ${id}؟ الزبون ما رح يقدر يستعمله.`, async () => {
+            try { await scratchCodeWrite(id, null, true); showToast('انحذف الكود'); } catch (e) { console.error(e); showToast('ما زبط الحذف'); }
+          });
+        }
+      } catch (e) { console.error('Scratch admin error:', e); showToast('ما زبط الحفظ'); }
+    }
+    // admin: try the card without saving anything
+    function scratchDemo() {
+      const prizes = (appState.scratchPrizes || []).filter(prizeLeft);
+      scrCfgCache = { cfg: scratchAdminCfg(), prizes: appState.scratchPrizes || [], at: Date.now() };
+      const cfg = scratchAdminCfg();
+      const total = prizes.reduce((s, p) => s + p.weight, 0) + cfg.loseWeight;
+      let r = Math.random() * total, pick = null;
+      for (const p of prizes) { if (r < p.weight) { pick = p; break; } r -= p.weight; }
+      scratchOpen({ docId: '__demo', orderNumber: 'WSL-DEMO000000', customerPhone: '', productsTotal: 0, createdAtMs: Date.now() });
+      scrState.result = { orderId: '__demo', uid: '', prizeId: pick ? pick.id : '', code: pick ? 'WDEMO000000' : '', createdAtMs: Date.now() };
+      scratchFillResult();
+      const t = $('scratchModalBody').querySelector('h3');
+      if (t) t.insertAdjacentHTML('afterend', '<p class="text-[11px] font-black text-amber-500">معاينة للإدارة: ما رح ينحفظ إشي</p>');
+    }
+
     // ---------------- CUSTOMER ACCOUNT DRAWER ----------------
     const USER_SVG = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`;
     const GOOGLE_SVG = `<svg class="w-5 h-5" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
@@ -10972,6 +11586,7 @@
             ${orderTrackerHtml(o)}
             <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">${items}</div>
             ${OPEN_STATUSES.includes(o.status) ? `<a href="${wa}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 py-2 text-xs font-black text-emerald-500 hover:underline">بدك تسأل عن الطلب؟ واتساب 💬</a>` : ''}
+            ${scratchAccountHtml(o)}
             ${appState.customer && o.status === 'تم التسليم' && rpUnrated(o).length ? `<button type="button" data-action="rp-open" data-id="${escapeHtml(o.docId)}" class="w-full py-2.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-600 dark:text-amber-300 text-xs font-black cursor-pointer">${L('قيّم المنتجات ⭐', 'Rate the products ⭐')}</button>` : ''}
           </div>`;
       }).join('');
@@ -11527,6 +12142,25 @@
         case 'bday-toggle': case 'bday-add': case 'bday-del': case 'bday-reset': case 'bday-cfg-save': case 'bday-edit': case 'bday-edit-cancel':
         case 'bday-row': case 'bday-date-save': case 'bday-add-cust': case 'bday-give': case 'bday-gift-toggle': case 'bday-gift-extend': case 'bday-gift-del':
           bdayAdminAction(el.dataset.action, el); break;
+        case 'scr-open': {
+          const o = getMyOrders().find((x) => x.docId === id)
+            || (appState._lastScratchOrder && appState._lastScratchOrder.docId === id ? appState._lastScratchOrder : null);
+          if (o) { if (scrCfgCache) scratchOpen(o); else scratchFetch().then(() => scratchOpen(o)).catch(() => scratchOpen(o)); }
+          break;
+        }
+        case 'scr-close': scratchClose(); break;
+        case 'scr-reveal': scratchShowResult(); break;
+        case 'scr-copy': {
+          const code = id || '';
+          if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => showToast(L('انسخ الكود ✓', 'Code copied ✓')), () => showToast(code));
+          else showToast(code);
+          break;
+        }
+        case 'scr-demo': if (appState.adminUnlocked) scratchDemo(); break;
+        case 'scr-toggle': case 'scr-cfg-save': case 'scr-prize-save': case 'scr-prize-edit': case 'scr-prize-cancel': case 'scr-prize-toggle':
+        case 'scr-prize-reset': case 'scr-prize-del': case 'scr-code-toggle': case 'scr-code-extend': case 'scr-code-del':
+          if (appState.adminUnlocked) scratchAdminAction(el.dataset.action, el);
+          break;
         case 'rp-open': {
           const o = getMyOrders().find((x) => x.docId === id);
           if (o && appState.customer) { closeAccountDrawer(); rpOpen({ kind: 'rate', order: o }); }
