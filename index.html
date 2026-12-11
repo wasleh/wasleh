@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-IGuWttigTW0Yk0yhq/PkAEzaUezi1soj1h0BWbTggLU=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-lxLvQVF60aoUTUyJVIQj7CAVJsIs1oPiagBmLyqEU3Q=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -2083,6 +2083,14 @@
     </aside>
   </div>
 
+  <!-- RATE PROMPT: after an order is delivered (rating rules: Google sign-in + delivered order) -->
+  <div id="ratePromptModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/10 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 relative shadow-2xl">
+      <button type="button" data-action="rp-later" class="absolute top-4 left-4 w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-obsidian hover:text-rose-500 cursor-pointer" aria-label="إغلاق">✕</button>
+      <div id="ratePromptBody"></div>
+    </div>
+  </div>
+
   <!-- ACCOUNT DRAWER (Buyer: sign-in, order history & tracking) -->
   <div id="accountDrawer" class="fixed inset-0 z-50 hidden">
     <div id="accountBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
@@ -2943,7 +2951,7 @@
       'صُنع بكل شغف لدعم طلاب الجامعات في الأردن ⚡': 'Made with passion to support university students in Jordan ⚡',
       'بوابة أصحاب المتجر': 'Store owners', 'دخول الإدارة 🔒': 'Admin sign-in 🔒', 'تواصل واتساب': 'Chat on WhatsApp', 'استفسار سريع': 'Quick question',
       // product cards & details
-      'إغلاق': 'Close', 'أضف للمفضلة': 'Add to wishlist', 'نظرة سريعة 👁️': 'Quick view 👁️', 'التفاصيل': 'Details', 'اختار اللون 🎨': 'Choose colour 🎨', 'منتجات مقترحة': 'Suggested products', 'أضف للسلة +': 'Add to cart +', 'أضف للسلة ⚡': 'Add to cart ⚡',
+      'إغلاق': 'Close', 'أضف للمفضلة': 'Add to wishlist', 'نظرة سريعة 👁️': 'Quick view 👁️', 'التفاصيل': 'Details', 'اختار اللون 🎨': 'Choose colour 🎨', 'منتجات مقترحة': 'Suggested products', 'اختار النجوم لمنتج واحد على الأقل ⭐': 'Pick the stars for at least one product ⭐', 'انحفظ جزء من التقييم، جرّب الباقي من صفحة المنتج': 'Part of your rating was saved, try the rest from the product page', 'أضف للسلة +': 'Add to cart +', 'أضف للسلة ⚡': 'Add to cart ⚡',
       'نفدت الكمية ❌': 'Sold out ❌', 'نفد': 'Sold out', 'متوفر ✓': 'In stock ✓', 'متبقي قطعة واحدة فقط 🔥': 'Only 1 left 🔥', 'متبقي قطعتين فقط 🔥': 'Only 2 left 🔥',
       'اختار اللون:': 'Choose colour:', 'الخيار / اللون:': 'Option / colour:', 'الكمية:': 'Quantity:', 'قياسي': 'Standard',
       'شاحن جداري GaN Pro بقوة 65W': '65W GaN Pro wall charger', 'باوربانك MagSafe لاسلكي 10,000mAh': 'Wireless MagSafe power bank 10,000mAh',
@@ -3433,6 +3441,21 @@
       }
       return out.join('\n');
     }
+    // thank-you + rating request. Ratings need the Google account that placed the order,
+    // so a guest order is asked to reply with stars on WhatsApp instead.
+    function rateRequestText(ord) {
+      const store = appState.config.storeName || 'متجر وصلة';
+      const url = window.location.origin + window.location.pathname + '#rate';
+      return [
+        `مرحباً ${ord.customerName} 👋`,
+        `شكراً إنك اشتريت من ${store} 💚`,
+        `وصلك طلبك رقم #${ord.orderNumber}، وبتهمنا تجربتك.`,
+        '',
+        ...(ord.isGuest === false
+          ? ['قيّم المنتجات بكبسة من هون ⭐', url, '(افتح الرابط وإنت داخل بحساب Google اللي طلبت فيه)']
+          : ['قيّم تجربتك معنا من 1 لـ 5 ⭐ بالرد على هالرسالة، وإذا في أي ملاحظة احكيلنا 🙏'])
+      ].join('\n');
+    }
     function waLink(phone, text) {
       let d = digitsOnly(phone);
       if (d.startsWith('0')) d = '962' + d.slice(1);
@@ -3713,6 +3736,8 @@
       };
       appState.profile = null;
       appState.myOrders = [];
+      appState._myOrdersLoaded = false;
+      appState._myRatingsLoaded = false;
       if (!appState.isAdmin) { appState.orders = []; appState.customers = []; }
 
       privateUnsubs.forEach((u) => { try { u(); } catch (e) { /* ignore */ } });
@@ -3773,7 +3798,9 @@
           query(ratingsColRef(), where('uid', '==', user.uid)),
           (snapshot) => {
             appState.myRatings = snapshot.docs.map((d) => sanitizeRating(d.data({ serverTimestamps: 'estimate' }), d.id));
+            appState._myRatingsLoaded = true;
             refreshQvRateBoxIfIdle();
+            renderAccountUI();
           },
           (error) => console.error('My ratings listener error:', error)
         ));
@@ -3786,6 +3813,7 @@
           appState.myOrders = snapshot.docs
             .map((d) => sanitizeOrder(d.data(), d.id))
             .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          appState._myOrdersLoaded = true;
           renderAccountUI();
           refreshQvRateBoxIfIdle();
         },
@@ -4882,10 +4910,16 @@
       if (!elig.ok) { showToast('التقييم للزبائن اللي استلموا المنتج'); return; }
       if (!(qvRateStars >= 1 && qvRateStars <= 5)) { showToast('اختار عدد النجوم ⭐'); return; }
       const comment = String(document.getElementById('qvRateComment').value || '').trim().slice(0, 300);
+      await saveRating(pid, qvRateStars, comment, elig.orderId);
+      if (!(appState.firebaseReady && db)) refreshQvReviews(true);
+      showToast('شكراً على تقييمك ⭐');
+    }
+    // one product's rating (new or edited); the rules check the delivered order of this customer
+    async function saveRating(pid, stars, comment, orderId) {
       const fullName = (appState.profile && appState.profile.name) || appState.customer.name || '';
       const firstName = (fullName.trim().split(/\s+/)[0] || 'زبون').slice(0, 30);
       const uid = appState.customer.uid;
-      const base = { productId: pid, uid, stars: qvRateStars, comment, firstName, orderId: elig.orderId };
+      const base = { productId: pid, uid, stars, comment, firstName, orderId };
 
       if (appState.firebaseReady && db) {
         const ref = doc(ratingsColRef(), `${pid}_${uid}`);
@@ -4901,11 +4935,179 @@
         const next = sanitizeRating({ ...base, hidden: false, createdAtMs: old ? old.createdAtMs : Date.now(), updatedAtMs: Date.now() }, id);
         appState.ratings = appState.ratings.filter((r) => r.docId !== id).concat(next);
         appState.adminRatings = appState.ratings.slice();
-        appState.myRatings = [next];
+        appState.myRatings = appState.myRatings.filter((r) => r.docId !== id).concat(next);
         onRatingsChanged();
-        refreshQvReviews(true);
       }
-      showToast('شكراً على تقييمك ⭐');
+    }
+
+    // ---------------- RATE PROMPT (after delivery) ----------------
+    // A Google customer with a delivered order (last 45 days) that has products not rated yet gets this
+    // window once per visit; closing it twice for the same order stops it. A link ending in #rate
+    // (the admin's "اطلب تقييم ⭐" WhatsApp message) always opens it.
+    const RP_KEY = 'wasleh-rate-prompt';
+    // var (not let): renderAccountUI may run before this line during start-up
+    var rpForce = window.location.hash === '#rate';
+    if (rpForce) history.replaceState(null, '', window.location.pathname + window.location.search);
+    var rpShownThisLoad = false;
+    var rpTimer = null;
+    var rpState = null;
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash !== '#rate') return;
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      rpForce = true;
+      maybeShowRatePrompt();
+    });
+    function rpSeen() { try { return JSON.parse(localStorage.getItem(RP_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function rpSeenAdd(key) {
+      const seen = rpSeen();
+      seen[key] = (seen[key] || 0) + 1;
+      const keys = Object.keys(seen);
+      keys.slice(0, Math.max(0, keys.length - 200)).forEach((k) => delete seen[k]);
+      try { localStorage.setItem(RP_KEY, JSON.stringify(seen)); } catch (e) { /* private mode */ }
+    }
+    // products of the order that are still in the store and not rated by this customer
+    function rpUnrated(o) {
+      const seen = new Set();
+      return (o.items || []).map((i) => i.docId).filter((pid) => {
+        if (!pid || seen.has(pid)) return false;
+        seen.add(pid);
+        return appState.products.some((p) => p.docId === pid) && !myRatingFor(pid);
+      });
+    }
+    function rpCandidate(force) {
+      const uid = appState.customer.uid;
+      const seen = rpSeen();
+      const now = Date.now();
+      return getMyOrders()
+        .filter((o) => o.status === 'تم التسليم'
+          && (force || (o.deliveredAtMs > 0 && now - o.deliveredAtMs < 45 * 86400000 && (seen[uid + '|' + o.docId] || 0) < 2)))
+        .sort((a, b) => (b.deliveredAtMs || b.createdAtMs || 0) - (a.deliveredAtMs || a.createdAtMs || 0))
+        .find((o) => rpUnrated(o).length > 0) || null;
+    }
+    function rpBusy() {
+      return ['quickViewModal', 'checkoutModal', 'ratePromptModal', 'accountDrawer', 'cartDrawer', 'wishlistDrawer']
+        .some((id) => { const m = document.getElementById(id); return m && !m.classList.contains('hidden'); });
+    }
+    function maybeShowRatePrompt() { clearTimeout(rpTimer); rpTimer = setTimeout(rpCheck, 700); }
+    function rpCheck() {
+      if (document.getElementById('buyerInterface').classList.contains('hidden')) return;
+      const live = appState.firebaseReady;
+      if (!appState.customer) {
+        // from a #rate link without a Google sign-in: ask to sign in
+        if (rpForce && appState.authMode && (!live || appState.currentUser)) { rpForce = false; rpOpen({ kind: 'signin' }); }
+        return;
+      }
+      if (live && !(appState._myOrdersLoaded && appState._myRatingsLoaded)) return;
+      if (rpForce) {
+        rpForce = false;
+        const o = rpCandidate(true);
+        rpOpen(o ? { kind: 'rate', order: o } : { kind: 'none' });
+        return;
+      }
+      if (rpShownThisLoad || rpBusy()) return;
+      const o = rpCandidate(false);
+      if (o) rpOpen({ kind: 'rate', order: o });
+    }
+    function rpStoreWa() {
+      const cfg = appState.config;
+      return `https://wa.me/${digitsOnly(cfg.whatsappNumber)}?text=${encodeURIComponent(`مرحباً ${cfg.storeName || 'وصلة'}، بدي أحكيلكم رأيي بطلبي: `)}`;
+    }
+    function rpOpen(view) {
+      rpShownThisLoad = true;
+      const body = document.getElementById('ratePromptBody');
+      const guestLine = `<p class="text-xs font-bold text-slate-500 dark:text-slate-400">${L('طلبت كضيف بدون حساب؟', 'Ordered as a guest?')} <a href="${escapeHtml(rpStoreWa())}" target="_blank" rel="noopener noreferrer" class="text-emerald-500 font-black hover:underline">${L('ابعثلنا رأيك على واتساب 💬', 'Send us your feedback on WhatsApp 💬')}</a></p>`;
+      if (view.kind === 'signin') {
+        rpState = null;
+        body.innerHTML = `
+          <div class="text-center space-y-4 pt-4">
+            <div class="text-5xl">⭐</div>
+            <h3 class="text-xl font-black">${L('قيّم طلبك', 'Rate your order')}</h3>
+            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${L('عشان تقيّم المنتجات، ادخل بحساب Google اللي طلبت فيه 👇', 'To rate the products, sign in with the Google account you ordered with 👇')}</p>
+            <button type="button" data-action="rp-signin" class="w-full py-3.5 rounded-2xl brand-gradient-bg text-white font-black text-sm cursor-pointer">${L('الدخول بحساب Google', 'Sign in with Google')}</button>
+            ${guestLine}
+          </div>`;
+      } else if (view.kind === 'none') {
+        rpState = null;
+        body.innerHTML = `
+          <div class="text-center space-y-4 pt-4">
+            <div class="text-5xl">💚</div>
+            <h3 class="text-xl font-black">${L('شكراً إلك', 'Thank you')}</h3>
+            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${L('ما في منتجات بتستنى تقييمك هلأ.', 'No products are waiting for your rating right now.')}</p>
+            ${guestLine}
+            <button type="button" data-action="rp-later" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 font-black text-sm cursor-pointer">${L('تمام', 'OK')}</button>
+          </div>`;
+      } else {
+        const o = view.order;
+        rpState = { orderId: o.docId, uid: appState.customer.uid, stars: {} };
+        const rows = rpUnrated(o).map((pid) => {
+          const p = appState.products.find((x) => x.docId === pid);
+          return `
+          <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10">
+            <div class="w-14 h-14 shrink-0 rounded-xl overflow-hidden bg-gradient-to-br from-slate-900 via-obsidian to-indigo-950">${renderProductMedia(p, 'w-8 h-8', 'w-full h-full object-cover')}</div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="text-sm font-black leading-snug">${escapeHtml(pName(p))}</div>
+              <div class="flex gap-0.5" role="group" aria-label="${L('عدد النجوم', 'Stars')}">
+                ${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-action="rp-star" data-id="${escapeHtml(pid)}" data-idx="${i}" aria-label="${i} ⭐" aria-pressed="false" class="text-3xl leading-none w-9 h-9 cursor-pointer text-slate-300">★</button>`).join('')}
+              </div>
+              <textarea data-rp-comment="${escapeHtml(pid)}" rows="1" maxlength="300" placeholder="${L('رأيك (اختياري)', 'Your opinion (optional)')}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-xs font-semibold focus:outline-none focus:border-brand"></textarea>
+            </div>
+          </div>`;
+        }).join('');
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="pt-2 pl-10">
+              <h3 class="text-xl font-black">${L('وصلك طلبك؟ 🎉', 'Got your order? 🎉')}</h3>
+              <p class="text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">${L('طلب', 'Order')} <span class="font-num">#${escapeHtml(o.orderNumber)}</span>. ${L('قيّم المنتجات بكبسة، رأيك بيساعد الطلاب الثانيين 💚', 'Rate the products in a tap, it helps other students 💚')}</p>
+            </div>
+            <div class="space-y-2.5">${rows}</div>
+            <div class="flex gap-2.5">
+              <button id="rpSubmitBtn" type="button" data-action="rp-submit" class="flex-1 py-3.5 rounded-2xl brand-gradient-bg text-white font-black text-sm cursor-pointer">${L('إرسال التقييم ⭐', 'Send rating ⭐')}</button>
+              <button type="button" data-action="rp-later" class="px-5 py-3.5 rounded-2xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 font-black text-sm cursor-pointer">${L('مش هلأ', 'Not now')}</button>
+            </div>
+          </div>`;
+      }
+      const m = document.getElementById('ratePromptModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function rpClose(dismissed) {
+      const m = document.getElementById('ratePromptModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      if (dismissed && rpState) rpSeenAdd(rpState.uid + '|' + rpState.orderId);
+      rpState = null;
+    }
+    function rpStar(pid, n) {
+      if (!rpState) return;
+      rpState.stars[pid] = Math.min(5, Math.max(1, Math.floor(Number(n) || 0)));
+      document.querySelectorAll('#ratePromptBody [data-action="rp-star"]').forEach((b) => {
+        if (b.dataset.id !== pid) return;
+        const on = Number(b.dataset.idx) <= rpState.stars[pid];
+        b.classList.toggle('text-amber-400', on);
+        b.classList.toggle('text-slate-300', !on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    async function rpSubmit() {
+      if (!rpState) return;
+      const pids = Object.keys(rpState.stars);
+      if (!pids.length) { showToast('اختار النجوم لمنتج واحد على الأقل ⭐'); return; }
+      const btn = document.getElementById('rpSubmitBtn');
+      btn.disabled = true;
+      const orderId = rpState.orderId;
+      let saved = 0;
+      for (const pid of pids) {
+        const ta = [...document.querySelectorAll('#ratePromptBody [data-rp-comment]')].find((t) => t.dataset.rpComment === pid);
+        try {
+          await saveRating(pid, rpState.stars[pid], String(ta ? ta.value : '').trim().slice(0, 300), orderId);
+          saved += 1;
+        } catch (e) { console.error('Rating error:', e); }
+      }
+      btn.disabled = false;
+      if (!saved) { showToast('ما زبط حفظ التقييم، جرّب مرة ثانية'); return; }
+      rpClose(false);
+      showToast(saved < pids.length ? 'انحفظ جزء من التقييم، جرّب الباقي من صفحة المنتج' : 'شكراً على تقييمك ⭐');
+      renderAccountUI();
     }
 
     // Sample ratings for the offline preview only
@@ -5712,10 +5914,11 @@
                   <div class="font-black text-sm">${escapeHtml(ord.customerName)}</div>
                   <div class="font-num text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(ord.customerPhone)}</div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <a href="tel:${escapeHtml(cleanPhone)}" class="px-3 py-2.5 rounded-xl bg-slate-900 dark:bg-white/10 text-white text-xs font-bold">اتصال 📞</a>
-                  <a href="https://wa.me/${escapeHtml(waPhone)}?text=${waReplyText}" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl bg-[#25D366] text-obsidian text-xs font-black">واتساب 💬</a>
-                  <a href="${escapeHtml(waLink(ord.customerPhone, orderWhatsappText(ord, true)))}" target="_blank" rel="noopener noreferrer" title="ابعث للزبون كل تفاصيل الطلب" class="px-3 py-2.5 rounded-xl bg-[#25D366]/15 text-emerald-600 dark:text-emerald-300 border border-[#25D366]/40 text-xs font-black">تفاصيل الطلب 🧾</a>
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href="tel:${escapeHtml(cleanPhone)}" class="whitespace-nowrap px-3 py-2.5 rounded-xl bg-slate-900 dark:bg-white/10 text-white text-xs font-bold">اتصال 📞</a>
+                  <a href="https://wa.me/${escapeHtml(waPhone)}?text=${waReplyText}" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap px-3 py-2.5 rounded-xl bg-[#25D366] text-obsidian text-xs font-black">واتساب 💬</a>
+                  <a href="${escapeHtml(waLink(ord.customerPhone, orderWhatsappText(ord, true)))}" target="_blank" rel="noopener noreferrer" title="ابعث للزبون كل تفاصيل الطلب" class="whitespace-nowrap px-3 py-2.5 rounded-xl bg-[#25D366]/15 text-emerald-600 dark:text-emerald-300 border border-[#25D366]/40 text-xs font-black">تفاصيل الطلب 🧾</a>
+                  ${ord.status === 'تم التسليم' ? `<a href="${escapeHtml(waLink(ord.customerPhone, rateRequestText(ord)))}" target="_blank" rel="noopener noreferrer" title="${ord.isGuest === false ? 'رسالة شكر ورابط التقييم' : 'طلب ضيف: رسالة شكر وبيرد بتقييمه على واتساب'}" class="whitespace-nowrap px-3 py-2.5 rounded-xl bg-amber-400/15 text-amber-600 dark:text-amber-300 border border-amber-400/40 text-xs font-black">اطلب تقييم ⭐</a>` : ''}
                 </div>
               </div>
               <div class="text-xs font-bold text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200 dark:border-white/10">
@@ -10055,11 +10258,13 @@
             ${orderTrackerHtml(o)}
             <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">${items}</div>
             ${OPEN_STATUSES.includes(o.status) ? `<a href="${wa}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 py-2 text-xs font-black text-emerald-500 hover:underline">بدك تسأل عن الطلب؟ واتساب 💬</a>` : ''}
+            ${appState.customer && o.status === 'تم التسليم' && rpUnrated(o).length ? `<button type="button" data-action="rp-open" data-id="${escapeHtml(o.docId)}" class="w-full py-2.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-600 dark:text-amber-300 text-xs font-black cursor-pointer">${L('قيّم المنتجات ⭐', 'Rate the products ⭐')}</button>` : ''}
           </div>`;
       }).join('');
     }
 
     function renderAccountUI() {
+      maybeShowRatePrompt();
       const c = appState.customer;
       const inner = document.getElementById('accountBtnInner');
       if (inner) {
@@ -10578,6 +10783,15 @@
         case 'stock-cancel': if (appState.adminUnlocked) stockEditCancel(id); break;
         case 'stock-save': if (appState.adminUnlocked) stockEditSave(id).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
         case 'edit-product': if (appState.adminUnlocked) openEditProductModal(id); break;
+        case 'rp-star': rpStar(id, idx); break;
+        case 'rp-submit': rpSubmit().catch((err) => { console.error(err); showToast('ما زبط حفظ التقييم، جرّب مرة ثانية'); }); break;
+        case 'rp-later': rpClose(true); break;
+        case 'rp-signin': rpClose(false); rpForce = true; signInWithGoogle(); break;
+        case 'rp-open': {
+          const o = getMyOrders().find((x) => x.docId === id);
+          if (o && appState.customer) { closeAccountDrawer(); rpOpen({ kind: 'rate', order: o }); }
+          break;
+        }
         case 'target-edit': if (appState.adminUnlocked && !finNotReady()) { targetEditing = true; renderTargetCard(); } break;
         case 'target-cancel': targetEditing = false; renderTargetCard(); break;
         case 'target-save': if (appState.adminUnlocked) targetSave(); break;
