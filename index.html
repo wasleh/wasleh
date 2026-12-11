@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-EK+kYFV0dAQNfFPBw+HjFQseHJsfl9KsL3xZkorEvUQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-IGuWttigTW0Yk0yhq/PkAEzaUezi1soj1h0BWbTggLU=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -915,6 +915,9 @@
               <div id="kpiTotalProducts" class="font-num text-2xl sm:text-3xl font-black text-emerald-500 mt-1">0</div>
             </div>
           </div>
+
+          <!-- the month's target (adminPrivate/finance.targets) -->
+          <div id="targetCard" class="glass-card rounded-2xl p-4 sm:p-5"></div>
 
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="adminOrderFilterPills">
             <button type="button" data-order-filter="الكل" class="order-filter-btn px-4 py-2 rounded-xl text-xs font-black bg-brand text-obsidian cursor-pointer shrink-0">الكل</button>
@@ -5629,6 +5632,7 @@
       document.getElementById('kpiActiveOrders').textContent = activeCount;
       document.getElementById('kpiTotalProducts').textContent = appState.products.length;
       document.getElementById('adminNewOrdersBadge').textContent = newCount;
+      renderTargetCard();
 
       // The month's orders, plus any older order that is still open (so nothing pending gets lost)
       const openStatuses = ['جديد', 'قيد التجهيز', 'مع المندوب'];
@@ -6502,6 +6506,145 @@
       return s;
     }
 
+    // ---------------- MONTHLY TARGET ----------------
+    // adminPrivate/finance.targets { 'YYYY-MM': { type, amount } }. A month without its own target
+    // uses the last one set before it. Sales = products after discount (no delivery), non-cancelled
+    // orders of the month; profit = the same orders' profit before expenses (like the monthly report).
+    function targetFor(key) {
+      const t = (appState.fin && appState.fin.cfg && appState.fin.cfg.targets) || {};
+      if (t[key]) return { ...t[key], own: true };
+      const prev = Object.keys(t).filter((k) => k < key).sort().pop();
+      return prev ? { ...t[prev], own: false } : null;
+    }
+    function daysInMonth(key) { const [y, m] = key.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+    function targetProgress(key) {
+      const t = targetFor(key);
+      if (!t || !(t.amount > 0)) return null;
+      const today = todayISO();
+      const cur = currentMonthKey();
+      let done = 0, todayDone = 0, missing = 0;
+      ordersInMonth(key).filter((o) => o.status !== 'ملغي').forEach((o) => {
+        const r = computeOrderProfit(o);
+        const v = t.type === 'profit' ? (r.complete ? r.profit : 0) : r.sales;
+        if (t.type === 'profit' && !r.complete) missing += 1;
+        done += v;
+        if (finMsISO(o.createdAtMs) === today) todayDone += v;
+      });
+      const out = { key, type: t.type, amount: t.amount, own: t.own, done, missing, pct: (done / t.amount) * 100, left: Math.max(0, t.amount - done), total: daysInMonth(key), state: key < cur ? 'past' : key > cur ? 'future' : 'now' };
+      if (out.state === 'now') {
+        out.day = Number(today.slice(8, 10));
+        out.daysLeft = out.total - out.day + 1; // today included
+        // today's goal: what was left this morning, spread over the days left (stays the same all day)
+        out.perDay = Math.max(0, t.amount - (done - todayDone)) / out.daysLeft;
+        out.todayDone = todayDone;
+        out.avg = done / out.day;
+        out.forecast = out.avg * out.total;
+      }
+      return out;
+    }
+    let targetEditing = false;
+    function renderTargetCard() {
+      const box = document.getElementById('targetCard');
+      if (!box) return;
+      const key = appState.adminMonth;
+      if (!key || key === 'all') { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      if (!finReady()) { box.innerHTML = '<div class="text-xs font-bold text-slate-500 dark:text-slate-400">🎯 التارجت بيحمّل…</div>'; return; }
+      const t = targetFor(key);
+      const typeLbl = (ty) => (ty === 'profit' ? 'الربح (قبل المصاريف)' : 'المبيعات (بدون التوصيل)');
+      const head = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-black text-base">🎯 تارجت ${escapeHtml(monthLabel(key))}</h3>
+          ${targetEditing ? '' : `<button type="button" data-action="target-edit" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-xs font-black cursor-pointer">${t && t.amount > 0 ? 'تعديل التارجت ✏️' : 'حط تارجت ➕'}</button>`}
+        </div>`;
+      if (targetEditing) {
+        box.innerHTML = head + `
+          <div class="grid sm:grid-cols-3 gap-2.5 items-end">
+            <label class="block">
+              <span class="block text-xs font-extrabold mb-1.5">التارجت على</span>
+              <select id="targetType" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand">
+                <option value="sales" ${t && t.type === 'profit' ? '' : 'selected'}>المبيعات (بدون التوصيل)</option>
+                <option value="profit" ${t && t.type === 'profit' ? 'selected' : ''}>الربح (قبل المصاريف)</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="block text-xs font-extrabold mb-1.5">المبلغ بالشهر (د.أ)</span>
+              <input id="targetAmount" type="number" min="0" max="1000000" step="1" inputmode="decimal" value="${t ? escapeHtml(String(t.amount)) : ''}" placeholder="مثلاً 1000" class="font-num w-full px-3 py-2.5 rounded-xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+            </label>
+            <div class="flex gap-2">
+              <button type="button" data-action="target-save" class="flex-1 py-2.5 rounded-xl brand-gradient-bg text-white text-sm font-black cursor-pointer">حفظ ✓</button>
+              <button type="button" data-action="target-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-black cursor-pointer">إلغاء</button>
+            </div>
+          </div>
+          <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-2">بينحفظ لـ${escapeHtml(monthLabel(key))}، والشهور اللي بعده بتاخذه لحالها لحد ما تغيّره. اكتب 0 لتشيل التارجت.</p>`;
+        return;
+      }
+      const g = targetProgress(key);
+      if (!g) {
+        box.innerHTML = head + `<p class="text-sm font-bold text-slate-500 dark:text-slate-400">ما في تارجت لهالشهر. حط رقم بدك توصله، وبحسبلك قديش لازم تبيع كل يوم 💪</p>`;
+        return;
+      }
+      const reached = g.done >= g.amount;
+      const pctTxt = `${Math.floor(g.pct)}%`;
+      const stat = (label, value, cls = '') => `
+        <div class="rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/10 p-3">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${label}</div>
+          <div class="font-num text-base sm:text-lg font-black mt-0.5 ${cls}">${value}</div>
+        </div>`;
+      let body = `
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+          <div class="text-sm font-bold"><span class="font-num text-2xl font-black ${reached ? 'text-emerald-500' : 'text-brand dark:text-brandBright'}">${fmtJD(g.done)}</span> <span class="text-slate-500 dark:text-slate-400">من <span class="font-num">${fmtJD(g.amount)}</span></span></div>
+          <div class="font-num text-lg font-black ${reached ? 'text-emerald-500' : ''}">${pctTxt}</div>
+        </div>
+        <div class="h-3 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden mb-1.5">
+          <div class="h-full rounded-full ${reached ? 'bg-emerald-500' : 'brand-gradient-bg'}" style="width:${Math.min(100, Math.max(0, g.pct)).toFixed(1)}%"></div>
+        </div>
+        <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-3">على ${typeLbl(g.type)}${g.own ? '' : ' · نفس تارجت الشهر اللي قبله'}</div>`;
+      if (g.state === 'now') {
+        const todayReached = g.todayDone >= g.perDay;
+        body += `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
+          ${stat('الباقي', reached ? '✓ ولا إشي' : fmtJD(g.left))}
+          ${stat('الأيام الباقية (مع اليوم)', `${g.daysLeft} يوم`)}
+          ${stat('لازم تبيع باليوم', reached ? '—' : fmtJD(g.perDay), 'text-amber-500')}
+          ${stat('بعت اليوم', `${fmtJD(g.todayDone)}${!reached && g.perDay > 0 ? ` ${todayReached ? '✅' : ''}` : ''}`, todayReached || reached ? 'text-emerald-500' : '')}
+        </div>`;
+        let verdict;
+        if (reached) verdict = `<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-sm font-black">🎉 حققت التارجت! ${g.done > g.amount ? `وزيادة <span class="font-num">${fmtJD(g.done - g.amount)}</span>` : ''}</div>`;
+        else if (g.forecast >= g.amount) verdict = `<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-sm font-black">✅ ماشي صح: معدّلك <span class="font-num">${fmtJD(g.avg)}</span> باليوم، وإذا ضليت هيك رح تختم الشهر على <span class="font-num">${fmtJD(g.forecast)}</span></div>`;
+        else verdict = `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-sm font-black">⚠️ متأخر شوي: معدّلك <span class="font-num">${fmtJD(g.avg)}</span> باليوم، وعلى هالمعدّل رح تختم على <span class="font-num">${fmtJD(g.forecast)}</span>. لازم تبيع <span class="font-num">${fmtJD(g.perDay)}</span> باليوم من اليوم لآخر الشهر.</div>`;
+        body += verdict;
+      } else if (g.state === 'past') {
+        body += reached
+          ? `<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-sm font-black">✅ حققت تارجت هالشهر (${pctTxt})</div>`
+          : `<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-sm font-black">❌ ما وصلت التارجت: ناقص <span class="font-num">${fmtJD(g.left)}</span> (${pctTxt})</div>`;
+      }
+      if (g.missing) body += `<p class="text-[11px] font-bold text-amber-600 dark:text-amber-300 mt-2">⚠️ ${g.missing} طلب منتجاته بدون سعر تكلفة، ربحهم مش محسوب بالتارجت.</p>`;
+      // the last months that had a target
+      const hist = [];
+      for (let k = shiftMonth(key, -1), n = 0; n < 12 && hist.length < 6; k = shiftMonth(k, -1), n++) {
+        const h = targetProgress(k);
+        if (h) hist.push(`<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/10 text-[11px] font-bold">${escapeHtml(monthLabel(k, { month: 'short' }))} ${h.done >= h.amount ? '✅' : '❌'} <span class="font-num">${Math.floor(h.pct)}%</span></span>`);
+      }
+      if (hist.length) body += `<div class="flex flex-wrap items-center gap-1.5 mt-3"><span class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">الشهور اللي قبل:</span>${hist.join('')}</div>`;
+      box.innerHTML = head + body;
+    }
+    async function targetSave() {
+      if (finNotReady()) return;
+      const key = appState.adminMonth;
+      if (!key || key === 'all') return;
+      const type = $('targetType').value === 'profit' ? 'profit' : 'sales';
+      const raw = $('targetAmount').value.trim();
+      const amount = Number(raw);
+      if (raw === '' || !Number.isFinite(amount) || amount < 0 || amount > 1000000) { showToast('اكتب مبلغ التارجت (رقم من 0 لمليون)'); return; }
+      try {
+        await finSaveCfg({ targets: { ...appState.fin.cfg.targets, [key]: { type, amount: round2(amount) } } });
+        targetEditing = false;
+        renderTargetCard();
+        showToast(amount > 0 ? 'انحفظ التارجت 🎯' : 'انشال التارجت');
+      } catch (e) { console.error(e); showToast('ما زبط الحفظ'); }
+    }
+
     function renderMonthSelects() {
       const months = listMonths();
       const cur = months[0];
@@ -6825,6 +6968,16 @@
           });
           return out;
         })(),
+        // monthly targets: { 'YYYY-MM': { type: 'sales' | 'profit', amount } } (0 = no target that month)
+        targets: (() => {
+          const out = {};
+          const src = c.targets && typeof c.targets === 'object' ? c.targets : {};
+          Object.keys(src).filter((k) => /^\d{4}-\d{2}$/.test(k)).sort().slice(-120).forEach((k) => {
+            const x = src[k] && typeof src[k] === 'object' ? src[k] : {};
+            out[k] = { type: x.type === 'profit' ? 'profit' : 'sales', amount: Math.min(1000000, Math.max(0, round2(x.amount))) };
+          });
+          return out;
+        })(),
         tax: { on: Boolean(c.tax && c.tax.on === true), rate: Math.min(50, Math.max(0, round2(num(c.tax && c.tax.rate, 16)))), fromMs: num(c.tax && c.tax.fromMs) },
         slowDays: Math.min(365, Math.max(7, Math.floor(num(c.slowDays, 60)))),
         coverDays: Math.min(90, Math.max(3, Math.floor(num(c.coverDays, 14)))),
@@ -6950,6 +7103,7 @@
       if (appState.firebaseReady) appState.fin = { ...appState.fin, cfg: sanitizeFinCfg({}), entries: [], assign: {}, logs: [] };
     }
     function renderFinanceAndReports() {
+      renderTargetCard();
       renderAdminFinanceTab();
       renderAdminReportsTab();
       renderAdminProfitsTab();
@@ -6982,7 +7136,7 @@
     }
 
     // ---- change log (finLog): append only ----
-    const FIN_CFG_LABELS = { accounts: 'الحسابات', salesAccountId: 'حساب المبيعات', expenseTypes: 'أنواع المصاريف', suppliers: 'الموردين', couriers: 'المندوبين', partners: 'الشركاء', recurring: 'المصاريف المتكررة', slowDays: 'أيام البضاعة الراكدة', coverDays: 'أيام تنبيه المخزون', tax: 'ضريبة المبيعات' };
+    const FIN_CFG_LABELS = { accounts: 'الحسابات', salesAccountId: 'حساب المبيعات', expenseTypes: 'أنواع المصاريف', suppliers: 'الموردين', couriers: 'المندوبين', partners: 'الشركاء', recurring: 'المصاريف المتكررة', targets: 'التارجت الشهري', slowDays: 'أيام البضاعة الراكدة', coverDays: 'أيام تنبيه المخزون', tax: 'ضريبة المبيعات' };
     function finLogCol() { return collection(db, 'artifacts', appId, 'public', 'data', 'finLog'); }
     function sanitizeLog(l) { l = l && typeof l === 'object' ? l : {}; return { atMs: num(l.atMs), by: str(l.by, 120), action: str(l.action, 60), detail: str(l.detail, 500) }; }
     function finLog(action, detail) {
@@ -10424,6 +10578,9 @@
         case 'stock-cancel': if (appState.adminUnlocked) stockEditCancel(id); break;
         case 'stock-save': if (appState.adminUnlocked) stockEditSave(id).catch((err) => { console.error(err); showToast('ما زبط التعديل'); }); break;
         case 'edit-product': if (appState.adminUnlocked) openEditProductModal(id); break;
+        case 'target-edit': if (appState.adminUnlocked && !finNotReady()) { targetEditing = true; renderTargetCard(); } break;
+        case 'target-cancel': targetEditing = false; renderTargetCard(); break;
+        case 'target-save': if (appState.adminUnlocked) targetSave(); break;
         case 'promo-edit': case 'promo-toggle': case 'promo-star': case 'promo-del':
           if (appState.adminUnlocked) promoAction(el.dataset.action, el.dataset.code || '');
           break;
