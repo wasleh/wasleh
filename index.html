@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-6yltV1ApzshfxAwIBEBuyA3A+sTquu4oC3NFu+Pu+Q8=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-hjBC4AuNBH+g0IpoewLxfFLYRPPxcCOWHZdEcmUdpa8=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -1994,7 +1994,7 @@
           <div id="bdayAdminCard" class="glass-card rounded-3xl p-5 sm:p-8 max-w-3xl mx-auto space-y-5 mt-5">
             <div class="border-b border-slate-200 dark:border-white/10 pb-4">
               <h3 class="text-xl font-black">عروض عيد الميلاد 🎂</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">الزبون اللي داخل بحساب Google بيحط عيد ميلاده من "حسابي". بيوم ميلاده بيطلعله واحد من عروضك بشكل عشوائي، بيستعمله مرة وحدة خلال 7 أيام. التاريخ لازم يكون محفوظ قبلها بـ30 يوم (عشان ما حدا يغيّر تاريخه ليصير اليوم).</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">الزبون اللي داخل بحساب Google بيحط عيد ميلاده من "حسابي". بيوم ميلاده بيطلعله واحد من عروضك بشكل عشوائي، بيستعمله مرة وحدة خلال 7 أيام. التاريخ بينحفظ مرة وحدة، وبس إنت بتقدر تغيّره.</p>
             </div>
             <div id="bdayAdminBody" class="space-y-5"></div>
           </div>
@@ -6829,8 +6829,8 @@
     function renderTargetCard() {
       const box = document.getElementById('targetCard');
       if (!box) return;
-      const key = appState.adminMonth;
-      if (!key || key === 'all') { box.classList.add('hidden'); return; }
+      // "كل الشهور" shows this month's target
+      const key = appState.adminMonth && appState.adminMonth !== 'all' ? appState.adminMonth : currentMonthKey();
       box.classList.remove('hidden');
       if (!finReady()) { box.innerHTML = '<div class="text-xs font-bold text-slate-500 dark:text-slate-400">🎯 التارجت بيحمّل…</div>'; return; }
       const t = targetFor(key);
@@ -6914,8 +6914,7 @@
     }
     async function targetSave() {
       if (finNotReady()) return;
-      const key = appState.adminMonth;
-      if (!key || key === 'all') return;
+      const key = appState.adminMonth && appState.adminMonth !== 'all' ? appState.adminMonth : currentMonthKey();
       const type = $('targetType').value === 'profit' ? 'profit' : 'sales';
       const raw = $('targetAmount').value.trim();
       const amount = Number(raw);
@@ -10305,7 +10304,7 @@
     // promoCodes/BDAY<year>_<uid>, a one-use code only they can use. Same window and checks as
     // bdayGiftOk() in firestore.rules (and a birthday saved less than 30 days before gets nothing that year).
     // var (not const): renderAccountUI may run before these lines during start-up
-    var BDAY_DAY_MS = 86400000, BDAY_DAYS = 7, BDAY_WAIT_DAYS = 30, BDAY_TZ_MS = 3 * 3600000;
+    var BDAY_DAY_MS = 86400000, BDAY_DAYS = 7, BDAY_TZ_MS = 3 * 3600000;
     var BDAY_MAXDAY = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     var BDAY_MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
     var BDAY_MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -10337,7 +10336,7 @@
       const int = (v, def, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : def; };
       return {
         active: d.active === true, offers,
-        days: int(d.days, BDAY_DAYS, 1, 30), waitDays: int(d.waitDays, BDAY_WAIT_DAYS, 0, 365),
+        days: int(d.days, BDAY_DAYS, 1, 30),
         title: str(d.title, 80), message: str(d.message, 300),
         collect: d.collect !== false, remind: d.remind !== false
       };
@@ -10372,7 +10371,7 @@
     function bdayCanClaim(nowMs) {
       const b = appState.birthday, c = appState.customer, o = appState.bdayOffers;
       return !!(c && b && o && o.active && o.offers.length && !appState.bdayGift
-        && bdayWindow(b, c.uid, nowMs) && b.setAtMs > 0 && b.setAtMs <= nowMs - o.waitDays * BDAY_DAY_MS);
+        && bdayWindow(b, c.uid, nowMs) && b.setAtMs > 0);
     }
     function bdayGiftOpen(nowMs) {
       const g = appState.bdayGift;
@@ -10474,9 +10473,6 @@
         }
       } else if (w && bdayCanClaim(now)) {
         status = `<button type="button" data-action="bday-open" class="w-full py-3 rounded-xl brand-gradient-bg text-white font-black text-sm cursor-pointer animate-pulse">${L('كل سنة وإنت سالم! افتح هديتك 🎁', 'Happy birthday! Open your gift 🎁')}</button>`;
-      } else if (w && b.setAtMs > now - bdayCfg().waitDays * BDAY_DAY_MS) {
-        const wd = bdayCfg().waitDays;
-        status = `<p class="text-xs font-bold text-slate-600 dark:text-slate-300">${L(`كل سنة وإنت سالم 🎉 الهدية بتبلّش من عيد ميلادك الجاي (لازم يكون التاريخ محفوظ قبلها بـ${wd} يوم).`, `Happy birthday 🎉 The gift starts from your next birthday (the date must be saved ${wd} days before).`)}</p>`;
       } else if (!w) {
         const n = bdayDaysUntil(b, now);
         status = `<p class="text-xs font-bold text-slate-600 dark:text-slate-300">${n === 0 ? '🎉' : `🎈 ${L(`باقي <span class="font-num">${n}</span> يوم`, `<span class="font-num">${n}</span> days to go`)}`}${appState.bdayOffers && appState.bdayOffers.active ? L('، وبيومها بتطلعلك هدية هون 🎁', ', and on the day your gift appears here 🎁') : ''}</p>`;
@@ -10682,12 +10678,8 @@
         <details data-bday-sec="cfg" ${op('cfg')} class="rounded-2xl border border-slate-200 dark:border-white/10 p-4 group">
           <summary class="font-black text-sm cursor-pointer list-none flex items-center justify-between"><span>⚙️ الإعدادات والنصوص</span><span class="text-brand text-lg group-open:rotate-45 transition-transform">+</span></summary>
           <div class="space-y-3 pt-3">
-            <div class="grid grid-cols-2 gap-3">
-              <div><label for="bdayCfgDays" class="block text-xs font-extrabold mb-1">الهدية صالحة كم يوم من عيد الميلاد</label>
-                <input id="bdayCfgDays" type="number" min="1" max="30" step="1" value="${o.days}" class="font-num ${inp}" /></div>
-              <div><label for="bdayCfgWait" class="block text-xs font-extrabold mb-1">لازم ينحفظ التاريخ قبلها بكم يوم</label>
-                <input id="bdayCfgWait" type="number" min="0" max="365" step="1" value="${o.waitDays}" class="font-num ${inp}" /></div>
-            </div>
+            <div><label for="bdayCfgDays" class="block text-xs font-extrabold mb-1">الهدية صالحة كم يوم من عيد الميلاد</label>
+              <input id="bdayCfgDays" type="number" min="1" max="30" step="1" value="${o.days}" class="font-num ${inp}" /></div>
             <div><label for="bdayCfgTitle" class="block text-xs font-extrabold mb-1">عنوان الشاشة (فاضي = النص الافتراضي)</label>
               <input id="bdayCfgTitle" type="text" maxlength="80" value="${escapeHtml(o.title)}" placeholder="كل سنة وإنت سالم يا {name}!" class="${inp}" /></div>
             <div><label for="bdayCfgMsg" class="block text-xs font-extrabold mb-1">الرسالة تحت العنوان (فاضي = النص الافتراضي)</label>
@@ -10863,10 +10855,9 @@
           await bdaySaveOffers({ ...o, active: !o.active });
           showToast(o.active ? 'وقّفنا عروض الميلاد' : 'شغّلنا عروض الميلاد 🎂');
         } else if (action === 'bday-cfg-save') {
-          const days = Math.floor(Number($('bdayCfgDays').value)), waitDays = Math.floor(Number($('bdayCfgWait').value));
+          const days = Math.floor(Number($('bdayCfgDays').value));
           if (!(days >= 1 && days <= 30)) { showToast('مدة الهدية من 1 لـ 30 يوم'); return; }
-          if (!(waitDays >= 0 && waitDays <= 365)) { showToast('الانتظار من 0 لـ 365 يوم'); return; }
-          await bdaySaveOffers({ ...o, days, waitDays, title: $('bdayCfgTitle').value.trim(), message: $('bdayCfgMsg').value.trim(), collect: $('bdayCfgCollect').checked, remind: $('bdayCfgRemind').checked });
+          await bdaySaveOffers({ ...o, days, title: $('bdayCfgTitle').value.trim(), message: $('bdayCfgMsg').value.trim(), collect: $('bdayCfgCollect').checked, remind: $('bdayCfgRemind').checked });
           showToast('انحفظت الإعدادات ✓');
         } else if (action === 'bday-edit') {
           bdayEditIdx = Number(el.dataset.idx); renderBdayAdmin();

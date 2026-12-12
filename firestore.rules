@@ -184,7 +184,7 @@ service cloud.firestore {
       }
       // ---------- birthday gift: promoCodes/BDAY<year>_<uid>, created by that customer (Google) once a
       // year, during the `days` (default 7) that start on their birthday (Amman midnight = 21:00 UTC the day before),
-      // only if the birthday was saved `waitDays` (default 30) before, with one of the owner's offers (birthdayOffers/main).
+      // with one of the owner's offers (birthdayOffers/main). (No waiting period: the owner removed it.)
       // It has a promo code's shape: used once (maxUses 1) with an order, like any code (promoUseOk).
       function bdayGiftOk(appId, code) {
         let ay = (request.time + duration.value(3, 'h')).year();
@@ -198,7 +198,6 @@ service cloud.firestore {
         let start = timestamp.date(y, b.month, b.day) - duration.value(3, 'h');
         let end = start + duration.value(c.get('days', 7), 'd');
         return code == 'BDAY' + string(y) + '_' + request.auth.uid
-          && b.setAt <= request.time - duration.value(c.get('waitDays', 30), 'd')
           && request.time >= start && request.time < end
           && validPromo(d)
           && d.startMs == start.toMillis() && d.endMs == end.toMillis()
@@ -247,7 +246,7 @@ service cloud.firestore {
           && validBdayCfg(request.resource.data);
         allow delete: if validApp(appId) && isAdmin();
       }
-      // days = how long a gift lasts (default 7), waitDays = how long before the birthday it must be saved
+      // days = how long a gift lasts (default 7); waitDays is old and ignored (kept so an old doc still saves)
       // (default 30), title/message = the popup's texts, collect = ask for it in the account, remind = daily reminder
       function validBdayCfg(c) {
         return c.keys().hasOnly(['offers', 'active', 'days', 'waitDays', 'title', 'message', 'collect', 'remind'])
