@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-0EITi66Vdc+x2eZxFp+T7aZYOFFk+m7xE7rGms4p9yI=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-+Uz4SzMfn0CG9K2ANUfnzbzWB22LWxa2TLQAU+3DvPY=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <!-- install on the phone (PWA): manifest + icons; sw.js keeps the store working without internet -->
   <link rel="manifest" href="manifest.webmanifest" />
@@ -117,12 +117,35 @@
     @media print {
       @page { size: A5 portrait; margin: 10mm; }
       body { background: #fff !important; }
-      body > *:not(#invoiceModal) { display: none !important; }
+      body:not(.print-count) > *:not(#invoiceModal) { display: none !important; }
+      body.print-count > *:not(#countPrint) { display: none !important; }
+      body.print-count #countPrint { display: block !important; page: countpg; }
       #invoiceModal { position: static !important; display: block !important; background: none !important; padding: 0 !important; backdrop-filter: none !important; }
       #invoiceModal .no-print { display: none !important; }
       #invoiceSheet { box-shadow: none !important; border: 0 !important; max-height: none !important; overflow: visible !important; padding: 0 !important; max-width: none !important; border-radius: 0 !important; }
       #invoiceSheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
+    /* Stock-count report (PDF via the print window) */
+    @page countpg { size: A4 portrait; margin: 12mm; }
+    #countPrint { background: #fff; color: #0f172a; font-family: 'Cairo', sans-serif; }
+    #countPrint .cp-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+    #countPrint .cp-brand { font-size: 22px; font-weight: 900; }
+    #countPrint .cp-sub { font-size: 14px; font-weight: 800; color: #475569; }
+    #countPrint .cp-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    #countPrint .cp-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; }
+    #countPrint .cp-total { margin-bottom: 12px; }
+    #countPrint .cp-box b { display: block; font-size: 16px; font-weight: 900; }
+    #countPrint .cp-note { border: 1px solid #f59e0b; background: #fffbeb; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+    #countPrint table { width: 100%; border-collapse: collapse; }
+    #countPrint th, #countPrint td { padding: 6px 5px; border-bottom: 1px solid #e2e8f0; text-align: right; font-size: 12px; }
+    #countPrint th { background: #0f172a; color: #fff; font-weight: 800; }
+    #countPrint tr { break-inside: avoid; }
+    #countPrint .num { font-family: 'Space Grotesk', 'Cairo', sans-serif; white-space: nowrap; }
+    #countPrint .st-less { background: #fee2e2; color: #be123c; font-weight: 900; }
+    #countPrint .st-more { background: #fef3c7; color: #b45309; font-weight: 900; }
+    #countPrint .st-same { background: #d1fae5; color: #047857; font-weight: 900; }
+    #countPrint .cp-foot { margin-top: 10px; font-size: 10px; color: #94a3b8; }
+    #countPrint * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   </style>
   <!-- Tailwind: styles.css is built from this file by tools/build-css.mjs (no CDN) -->
   <link rel="stylesheet" href="styles.css" />
@@ -1423,6 +1446,7 @@
                   <button type="button" data-action="fin-count-cancel" class="px-5 py-2.5 rounded-xl glass-card font-black text-sm cursor-pointer">إلغاء</button>
                 </div>
               </div>
+              <div id="finStkCountDone"></div>
             </form>
 
             <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
@@ -2466,6 +2490,9 @@
       <button type="button" data-action="cancel-who-close" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 font-bold text-sm cursor-pointer">رجوع (ما تلغي)</button>
     </div>
   </div>
+
+  <!-- stock-count report: filled and printed by countPrint() (the browser's "Save as PDF") -->
+  <div id="countPrint" dir="rtl" lang="ar" class="hidden"></div>
 
   <!-- 7. PRINTABLE CUSTOMER INVOICE MODAL (Admin) -->
   <div id="invoiceModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
@@ -6600,6 +6627,7 @@
     });
 
     document.getElementById('printInvoiceBtn').addEventListener('click', () => {
+      document.body.classList.remove('print-count');
       try { window.print(); } catch (e) { showToast('الطباعة غير متاحة هون، جرّبها من موقعك'); }
     });
     document.getElementById('closeInvoiceBtn').addEventListener('click', () => {
@@ -7461,6 +7489,7 @@
       if (e.kind === 'stockAdjust') {
         out.reason = FIN_STOCK_REASONS[e.reason] ? e.reason : 'damaged';
         out.partnerId = str(e.partnerId, 40);
+        out.countAll = e.countAll === true; // a count that keeps every counted item (matching ones with qty 0)
         out.lines = (Array.isArray(e.lines) ? e.lines.slice(0, 600) : []).filter((l) => l && typeof l === 'object').map((l) => ({
           docId: str(l.docId, 120), colorId: str(l.colorId, 60), variant: str(l.variant, 60), name: str(l.name, 150),
           qty: Math.trunc(num(l.qty)), unitCost: round2(l.unitCost),
@@ -8046,7 +8075,9 @@
     function finDaysAgo(ms) { return Math.floor((Date.now() - ms) / 864e5); }
     function finAgoText(ms) { const d = finDaysAgo(ms); return d <= 0 ? 'اليوم' : d === 1 ? 'مبارح' : `قبل <span class="font-num">${d}</span> يوم`; }
     function finStockLinesText(e) {
-      return e.lines.map((l) => `${escapeHtml(l.name)}${l.variant ? ' (' + escapeHtml(l.variant) + ')' : ''} <span class="font-num" dir="ltr">${l.qty > 0 ? '+' : ''}${l.qty}</span>`).join('، ') || 'ما في فروقات';
+      const same = e.lines.filter((l) => !l.qty).length;
+      return (e.lines.filter((l) => l.qty).map((l) => `${escapeHtml(l.name)}${l.variant ? ' (' + escapeHtml(l.variant) + ')' : ''} <span class="font-num" dir="ltr">${l.qty > 0 ? '+' : ''}${l.qty}</span>`).join('، ') || 'ما في فروقات')
+        + (same ? ` · <span class="font-num">${same}</span> صنف مطابق` : '');
     }
     function renderFinStock() {
       const cfg = appState.fin.cfg;
@@ -8095,7 +8126,7 @@
       renderFinItemCard();
       document.getElementById('finStockMoves').innerHTML = finEntriesOfMonth(['stockAdjust']).map((e) => finRowHtml(
         `<div class="font-black">${FIN_STOCK_REASONS[e.reason]}${e.reason === 'personal' ? ' · ' + escapeHtml(finPartnerName(e.partnerId)) : ''}</div><div class="text-slate-400 font-bold"><span class="font-num">${escapeHtml(e.date)}</span> · ${finStockLinesText(e)}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>`,
-        `<span class="font-num font-black ${e.amount < 0 ? 'text-rose-500' : 'text-emerald-500'}" dir="ltr">${e.amount > 0 ? '+' : ''}${e.amount.toFixed(2)}</span>`, e.id)).join('') || finEmpty('ما في حركات مخزون بهالفترة');
+        `${e.reason === 'count' ? finCountBtns(e.id) : ''}<span class="font-num font-black ${e.amount < 0 ? 'text-rose-500' : 'text-emerald-500'}" dir="ltr">${e.amount > 0 ? '+' : ''}${e.amount.toFixed(2)}</span>`, e.id)).join('') || finEmpty('ما في حركات مخزون بهالفترة');
     }
     function renderFinStockTable(rows) {
       rows = rows || finStockRows();
@@ -8235,6 +8266,7 @@
           </div>`;
       }).join('') || finEmpty('ما في منتجات');
       document.getElementById('finStkCountFoot').classList.remove('hidden');
+      document.getElementById('finStkCountDone').innerHTML = '';
       finCountUpdate();
     }
     function finCountClose() {
@@ -8270,20 +8302,181 @@
       rows.forEach((r) => {
         const now = finQtyOf(r.p, r.colorId);
         if (now !== r.shown) changed += 1;
-        const d = r.counted - now;
-        if (d) lines.push({ docId: r.docId, colorId: r.colorId, variant: r.variant, name: str(r.p.name, 150), qty: d, unitCost: round2(r.cost), systemQty: now, countedQty: r.counted });
+        // every counted item is kept (qty 0 = matching) so the report can list them all; only qty ≠ 0 moves stock
+        lines.push({ docId: r.docId, colorId: r.colorId, variant: r.variant, name: str(r.p.name, 150), qty: r.counted - now, unitCost: round2(r.cost), systemQty: now, countedQty: r.counted });
       });
       const amount = round2(lines.reduce((a, l) => a + l.qty * l.unitCost, 0));
+      const diffs = lines.filter((l) => l.qty).length;
       const less = lines.filter((l) => l.qty < 0).reduce((a, l) => a - l.qty, 0), more = lines.filter((l) => l.qty > 0).reduce((a, l) => a + l.qty, 0);
-      const msg = (lines.length ? `${lines.length} صنف فيه فرق: ناقص ${less} قطعة، زايد ${more} قطعة. الفرق بالتكلفة ${amount.toFixed(2)} د.أ بنسجّل ${amount < 0 ? 'خسارة' : 'زيادة'}.` : `كل الأصناف اللي عدّيتها (${rows.length}) مطابقة ✓. بنسجّل الجرد بتاريخ اليوم.`)
+      const msg = (diffs ? `${diffs} صنف فيه فرق: ناقص ${less} قطعة، زايد ${more} قطعة. الفرق بالتكلفة ${amount.toFixed(2)} د.أ بنسجّل ${amount < 0 ? 'خسارة' : 'زيادة'}.` : `كل الأصناف اللي عدّيتها (${rows.length}) مطابقة ✓. بنسجّل الجرد بتاريخ اليوم.`)
         + (changed ? ` ⚠️ ${changed} صنف تغيّرت كميته من وقت ما بلشت الجرد (طلب جديد أو تعديل)، والفرق محسوب على الكمية الحالية.` : '');
       openConfirmModal('اعتماد الجرد', msg, async () => {
         try {
-          await finSaveStockEntry({ kind: 'stockAdjust', reason: 'count', date: todayISO(), partnerId: '', lines, amount, accountId: '', note: `جرد ${rows.length} صنف`, createdAtMs: Date.now() }, finId('k'));
+          const id = finId('k');
+          await finSaveStockEntry({ kind: 'stockAdjust', reason: 'count', countAll: true, date: todayISO(), partnerId: '', lines, amount, accountId: '', note: `جرد ${rows.length} صنف`, createdAtMs: Date.now() }, id);
           finCountClose();
+          document.getElementById('finStkCountDone').innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-black text-emerald-600 dark:text-emerald-300">
+              <span>✓ انعتمد الجرد. نزّل التقرير عشان تشوف كل صنف (ناقص، زايد، مطابق) بدون ما ترجع للموقع:</span>
+              <span class="flex items-center gap-2">${finCountBtns(id)}</span>
+            </div>`;
           showToast('انعتمد الجرد ✓');
         } catch (err) { finErr(err); }
       });
+    }
+
+    // ---- stock-count report: Excel (.xlsx, written here: no library) and PDF (print window → "Save as PDF") ----
+    var COUNT_ST = { less: 'ناقص', more: 'زايد', same: 'مطابق' };
+    function finCountBtns(id) {
+      return `<button type="button" data-action="fin-count-xls" data-id="${escapeHtml(id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer">📊 Excel</button>`
+        + `<button type="button" data-action="fin-count-pdf" data-id="${escapeHtml(id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black cursor-pointer">📄 PDF</button>`;
+    }
+    function countReport(e) {
+      const order = { less: 0, more: 1, same: 2 };
+      const rows = e.lines.map((l) => {
+        const d = Math.trunc(num(l.qty));
+        const st = d < 0 ? 'less' : d > 0 ? 'more' : 'same';
+        return { name: l.name, variant: l.variant, sys: l.systemQty, counted: l.countedQty, d, st, cost: round2(l.unitCost), value: round2(d * l.unitCost) };
+      }).sort((a, b) => order[a.st] - order[b.st] || a.name.localeCompare(b.name, 'ar') || (a.variant || '').localeCompare(b.variant || '', 'ar'));
+      const of = (st) => rows.filter((r) => r.st === st);
+      return {
+        rows, less: of('less'), more: of('more'), same: of('same'),
+        lessPcs: of('less').reduce((a, r) => a - r.d, 0), morePcs: of('more').reduce((a, r) => a + r.d, 0),
+        value: round2(rows.reduce((a, r) => a + r.value, 0)), partial: !e.countAll
+      };
+    }
+    var CRC_TABLE = null;
+    function crc32(u8) {
+      if (!CRC_TABLE) {
+        CRC_TABLE = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_TABLE[n] = c >>> 0; }
+      }
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    // a .zip with no compression ("stored"): enough for an .xlsx
+    function zipStored(files) {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let off = 0;
+      files.forEach((f) => {
+        const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+        const h = new DataView(new ArrayBuffer(30));
+        h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true);
+        h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+        parts.push(new Uint8Array(h.buffer), name, data);
+        const c = new DataView(new ArrayBuffer(46));
+        c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+        c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+        central.push(new Uint8Array(c.buffer), name);
+        off += 30 + name.length + data.length;
+      });
+      const cdSize = central.reduce((a, x) => a + x.length, 0);
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+      const all = parts.concat(central, [new Uint8Array(end.buffer)]);
+      const out = new Uint8Array(all.reduce((a, x) => a + x.length, 0));
+      let p = 0; all.forEach((x) => { out.set(x, p); p += x.length; });
+      return out;
+    }
+    function xmlEsc(v) {
+      return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+    // rows: arrays of cells (string | number | {v, s}); s = style: 1 header, 2 title, 3 red, 4 amber, 5 green, 6 money 0.00, 7 bold
+    // text cells are inline strings, so nothing in them is ever run as a formula
+    function xlsxBytes(sheetName, rows, widths) {
+      const col = (i) => { let t = ''; i += 1; while (i) { const m = (i - 1) % 26; t = String.fromCharCode(65 + m) + t; i = Math.floor((i - 1) / 26); } return t; };
+      const body = rows.map((r, ri) => `<row r="${ri + 1}">${r.map((cell, ci) => {
+        if (cell === null || cell === undefined || cell === '') return '';
+        const o = typeof cell === 'object' ? cell : { v: cell };
+        const ref = col(ci) + (ri + 1), st = o.s ? ` s="${o.s}"` : '';
+        return typeof o.v === 'number' && isFinite(o.v)
+          ? `<c r="${ref}"${st}><v>${o.v}</v></c>`
+          : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(o.v)}</t></is></c>`;
+      }).join('')}</row>`).join('');
+      const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+      const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const fill = (rgb) => `<fill><patternFill patternType="solid"><fgColor rgb="${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
+      const styles = `${X}<styleSheet xmlns="${NS}">`
+        + '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>'
+        + `<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('FF0F172A')}${fill('FFFEE2E2')}${fill('FFFEF3C7')}${fill('FFD1FAE5')}</fills>`
+        + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+        + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+        + '<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+        + '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
+        + '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+        + '<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
+        + '<xf numFmtId="0" fontId="1" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
+        + '<xf numFmtId="0" fontId="1" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
+        + '<xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+        + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
+        + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      const cols = widths ? `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+      return zipStored([
+        { name: '[Content_Types].xml', text: `${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+        { name: '_rels/.rels', text: `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RNS}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+        { name: 'xl/workbook.xml', text: `${X}<workbook xmlns="${NS}" xmlns:r="${RNS}"><sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+        { name: 'xl/_rels/workbook.xml.rels', text: `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RNS}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RNS}/styles" Target="styles.xml"/></Relationships>` },
+        { name: 'xl/styles.xml', text: styles },
+        { name: 'xl/worksheets/sheet1.xml', text: `${X}<worksheet xmlns="${NS}" xmlns:r="${RNS}"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews>${cols}<sheetData>${body}</sheetData></worksheet>` }
+      ]);
+    }
+    function saveBinFile(name, bytes, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: mime }));
+      a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    function countXlsx(e) {
+      const R = countReport(e);
+      const S = { less: 3, more: 4, same: 5 };
+      const rows = [
+        [{ v: 'وصلة: تقرير جرد المخزون', s: 2 }],
+        [{ v: 'تاريخ الجرد', s: 7 }, e.date],
+        [{ v: 'عدد الأصناف اللي انعدّت', s: 7 }, R.rows.length],
+        [{ v: 'مطابق', s: 5 }, `${R.same.length} صنف`],
+        [{ v: 'ناقص', s: 3 }, `${R.less.length} صنف (${R.lessPcs} قطعة)`],
+        [{ v: 'زايد', s: 4 }, `${R.more.length} صنف (${R.morePcs} قطعة)`],
+        [{ v: 'الفرق بالتكلفة (د.أ)', s: 7 }, { v: R.value, s: 6 }]
+      ];
+      if (R.partial) rows.push([{ v: 'ملاحظة', s: 7 }, 'هالجرد انعمل قبل هالميزة: فيه بس الأصناف اللي كان فيها فرق']);
+      rows.push([]);
+      rows.push(['#', 'المنتج', 'اللون', 'بالنظام', 'العدد الفعلي', 'الفرق', 'الحالة', 'سعر التكلفة (د.أ)', 'قيمة الفرق (د.أ)'].map((v) => ({ v, s: 1 })));
+      R.rows.forEach((r, i) => rows.push([i + 1, r.name, r.variant || '—', r.sys, r.counted, r.d, { v: COUNT_ST[r.st], s: S[r.st] }, { v: r.cost, s: 6 }, { v: r.value, s: 6 }]));
+      saveBinFile(`wasleh-stock-count-${e.date}.xlsx`, xlsxBytes('الجرد', rows, [6, 34, 16, 11, 13, 9, 11, 17, 17]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      showToast('نزل ملف الإكسل ✓');
+    }
+    function countPrintHtml(e) {
+      const R = countReport(e);
+      const box = (label, value, cls) => `<div class="cp-box ${cls || ''}">${label}<b class="num">${value}</b></div>`;
+      const rows = R.rows.map((r, i) => `
+        <tr><td class="num">${i + 1}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.variant || '—')}</td>
+        <td class="num">${r.sys}</td><td class="num">${r.counted}</td><td class="num" dir="ltr">&lrm;${r.d > 0 ? '+' : ''}${r.d}</td>
+        <td class="st-${r.st}">${COUNT_ST[r.st]}</td><td class="num" dir="ltr">&lrm;${r.value > 0 ? '+' : ''}${r.value.toFixed(2)}</td></tr>`).join('');
+      return `
+        <div class="cp-head"><div><div class="cp-brand">وصلة</div><div class="cp-sub">تقرير جرد المخزون</div></div><div class="num">${escapeHtml(e.date)}</div></div>
+        <div class="cp-sum">
+          ${box('أصناف انعدّت', R.rows.length)}
+          ${box('✓ مطابق', R.same.length, 'st-same')}
+          ${box(`ناقص (${R.lessPcs} قطعة)`, R.less.length, 'st-less')}
+          ${box(`زايد (${R.morePcs} قطعة)`, R.more.length, 'st-more')}
+        </div>
+        <div class="cp-box cp-total">الفرق بالتكلفة: <span class="num" dir="ltr">&lrm;${R.value > 0 ? '+' : ''}${R.value.toFixed(2)}</span> د.أ</div>
+        ${R.partial ? '<div class="cp-note">⚠️ هالجرد انعمل قبل هالميزة: فيه بس الأصناف اللي كان فيها فرق.</div>' : ''}
+        <table><thead><tr><th>#</th><th>المنتج</th><th>اللون</th><th>بالنظام</th><th>العدد الفعلي</th><th>الفرق</th><th>الحالة</th><th>قيمة الفرق (د.أ)</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="8">ما في أصناف</td></tr>'}</tbody></table>
+        <div class="cp-foot">من لوحة تحكم وصلة · <span class="num">${escapeHtml(fmtDateL(Date.now()))}</span></div>`;
+    }
+    function countPrint(e) {
+      document.getElementById('countPrint').innerHTML = countPrintHtml(e);
+      document.body.classList.add('print-count');
+      const done = () => { document.body.classList.remove('print-count'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      showToast('من نافذة الطباعة اختار «حفظ كـ PDF» 📄');
+      try { window.print(); } catch (err) { done(); showToast('الطباعة غير متاحة هون، جرّبها من موقعك'); }
     }
 
     // ---- item card: every movement of one product ----
@@ -9210,6 +9403,12 @@
       if (action === 'fin-del') { finRequestDelete(el.dataset.id); return; }
       if (action === 'fin-count-cancel') { finCountClose(); return; }
       if (action === 'fin-count-start') { finCountStart(); return; }
+      if (action === 'fin-count-xls' || action === 'fin-count-pdf') {
+        const e = appState.fin.entries.find((x) => x.id === el.dataset.id && x.kind === 'stockAdjust');
+        if (!e) { showToast('لحظة، الجرد لسا عم ينحفظ… جرّب كمان شوي'); return; }
+        try { if (action === 'fin-count-xls') countXlsx(e); else countPrint(e); } catch (err) { console.error(err); showToast('ما زبط التنزيل'); }
+        return;
+      }
       if (action === 'fin-return-open') { finOpenReturn(el.dataset.id); return; }
       if (action === 'fin-backup') { finBackup().catch((err) => { console.error(err); showToast('ما زبط التنزيل'); }); return; }
       if (action === 'fin-csv') { finCsv(el.dataset.kind).catch((err) => { console.error(err); showToast('ما زبط التنزيل'); }); return; }
