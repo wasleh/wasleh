@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-hjBC4AuNBH+g0IpoewLxfFLYRPPxcCOWHZdEcmUdpa8=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-ukR/iJa8mJrxFAEpCa6MOSXKBKV2XDnZ4XDMc0CdVoA=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
@@ -2045,16 +2045,18 @@
           <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">
             <div class="border-b border-slate-200 dark:border-white/10 pb-3">
               <h3 class="text-lg font-black">النسخ الاحتياطي واستعادة البيانات 💾</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">احفظ نسخة كاملة من منتجاتك وإعداداتك كملف JSON على جوالك أو استرجعها بأي وقت.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">بينزّل كل الداتا بملف واحد على جهازك: المنتجات، الطلبات، الزباين، المالية، الأكواد، أعياد الميلاد، اكشط واربح، التقييمات والإعدادات. اعملها مرة بالأسبوع على الأقل، وخبّي الملف بمكان آمن (فيه أسماء الزباين وأرقامهم وعناوينهم، فلا تبعثه لحدا).</p>
+              <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">الاستيراد بيرجّع بس الإشي اللي انمسح من بعد النسخة، والموجود ما بيتغيّر.</p>
             </div>
+            <div id="backupLastText" class="text-xs font-black"></div>
 
             <div class="flex flex-wrap gap-3">
               <button id="exportBackupBtn" type="button" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm cursor-pointer">
-                ⬇️ تصدير نسخة احتياطية (JSON)
+                ⬇️ نزّل نسخة احتياطية كاملة
               </button>
 
               <label class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm cursor-pointer">
-                <span>⬆️ استيراد نسخة احتياطية</span>
+                <span>⬆️ رجّع من نسخة احتياطية</span>
                 <input id="importBackupFile" type="file" accept=".json,application/json" class="hidden" />
               </label>
 
@@ -3780,6 +3782,7 @@
         renderAccountUI();
         renderAllBuyerUI();
         renderAllAdminUI();
+        openSharedProduct(true);
       }
     }
 
@@ -3972,6 +3975,7 @@
           appState.products = (items.length === 0 && !appState._seeded) ? SEED_PRODUCTS.map((p, i) => sanitizeProduct(p, 'local_' + i)) : items;
           renderAllBuyerUI();
           renderAllAdminUI();
+          openSharedProduct(true);
         },
         (error) => console.error('Products listener error:', error)
       );
@@ -4758,7 +4762,11 @@
               <span class="font-num text-3xl font-black text-brand dark:text-brandBright">${Number(p.price).toFixed(2)} <span class="font-cairo text-lg">د.أ</span></span>
               ${oldPriceHtml(p, 'text-sm')}
             </div>
-            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">${escapeHtml(pDesc(p))}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${escapeHtml(pDesc(p))}</p>
+            <div class="flex flex-wrap items-center gap-2 mb-5">
+              <button type="button" data-action="qv-share" data-id="${escapeHtml(p.docId)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-white/15 hover:border-brand text-xs font-black cursor-pointer">🔗 ${L('شارك المنتج', 'Share')}</button>
+              <a href="${escapeHtml(productWaShare(p))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366]/15 border border-[#25D366]/40 text-emerald-600 dark:text-emerald-300 text-xs font-black">💬 ${L('ابعته على واتساب', 'Send on WhatsApp')}</a>
+            </div>
 
             <div class="mb-4">
               <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">${mustPick ? 'اختار اللون: <span class="text-rose-500">*</span>' : 'الخيار / اللون:'}</div>
@@ -4825,6 +4833,40 @@
       const modal = document.getElementById('quickViewModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    // ---------------- PRODUCT SHARE LINKS: <site>/?p=<product id> opens that product ----------------
+    var shareLinkPending = (() => { try { return new URLSearchParams(location.search).get('p') || ''; } catch (e) { return ''; } })();
+    function productLink(docId) {
+      const u = new URL(location.href);
+      u.hash = ''; u.search = '';
+      u.searchParams.set('p', docId);
+      return u.toString();
+    }
+    function productShareText(p) { return `${pName(p)} — ${Number(p.price).toFixed(2)} ${L('د.أ', 'JD')}`; }
+    function productWaShare(p) { return `https://wa.me/?text=${encodeURIComponent(`${productShareText(p)}\n${productLink(p.docId)}`)}`; }
+    async function shareProduct(docId) {
+      const p = appState.products.find((x) => x.docId === docId);
+      if (!p) return;
+      const url = productLink(docId);
+      if (navigator.share) {
+        try { await navigator.share({ title: pName(p), text: productShareText(p), url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(url); showToast(L('انسخ رابط المنتج ✓ ابعته لصاحبك', 'Link copied ✓')); }
+      catch (e) { showToast(url); }
+    }
+    // final = the real product list has arrived (live snapshot or preview data)
+    function openSharedProduct(final) {
+      if (!shareLinkPending) return;
+      const id = shareLinkPending;
+      const p = appState.products.find((x) => x.docId === id);
+      if (!p && !final) return;
+      shareLinkPending = '';
+      try { const u = new URL(location.href); u.searchParams.delete('p'); history.replaceState(null, '', u.toString()); } catch (e) { /* ignore */ }
+      if (!document.getElementById('adminInterface').classList.contains('hidden')) return;
+      if (!p || p.visible === false) { showToast(L('هالمنتج مش متوفر حالياً، شوف باقي المنتجات 👇', 'This product is not available now')); return; }
+      openQuickView(id);
     }
 
     // ---------------- RATINGS (stars + comments) ----------------
@@ -5861,6 +5903,7 @@
       renderPromoAdmin();
       renderBdayAdmin();
       renderScratchAdmin();
+      renderBackupCard();
     }
 
     // Tab Switching
@@ -10224,10 +10267,192 @@
       a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       a.download = name; a.click();
     }
-    $('exportBackupBtn').addEventListener('click', () => {
-      const products = appState.products.map(({ docId, ...p }) => p);
-      const { adminPin, ...config } = appState.config;
-      saveBackupFile('wasleh-backup.json', JSON.stringify({ config, products }, null, 2));
+    // ---------------- FULL BACKUP ----------------
+    // One JSON file with every collection the admin can read, by doc id ({format: 'wasleh-backup', version 2, data}).
+    // Restoring only CREATES what is missing now (deleted since the backup): nothing that exists is changed,
+    // and every write still goes through the rules (closed finance months, birthday checks...).
+    var BACKUP_LIST = ['storeConfig', 'products', 'orders', 'promoCodes', 'birthdays', 'scratchPrizes', 'scratchCards', 'customers', 'ratings', 'adminPrivate', 'finance', 'finLog'];
+    var BACKUP_SINGLE = { birthdayOffers: ['main'], scratchConfig: ['main'] }; // get only, no list
+    // what restore may write back (the others are only kept in the file: the rules let only the buyer create them)
+    var BACKUP_RESTORE = ['adminPrivate', 'storeConfig', 'products', 'customers', 'orders', 'promoCodes', 'birthdays', 'birthdayOffers', 'scratchConfig', 'scratchPrizes', 'finance'];
+    var BACKUP_LABELS = { storeConfig: 'الإعدادات', products: 'المنتجات', orders: 'الطلبات', promoCodes: 'أكواد الخصم', birthdays: 'أعياد الميلاد', birthdayOffers: 'عروض الميلاد', scratchConfig: 'إعدادات اكشط واربح', scratchPrizes: 'جوائز اكشط واربح', scratchCards: 'كروت اكشط واربح', customers: 'الزباين', ratings: 'التقييمات', adminPrivate: 'التكاليف والمالية الخاصة', finance: 'حركات المالية', finLog: 'سجل التغييرات', promoUses: 'استعمالات الأكواد' };
+    var BACKUP_KEY = 'wasleh_last_backup_ms';
+    var backupReminded = false;
+    function bkEncode(v) {
+      if (v && typeof v.toMillis === 'function') return { __ts: v.toMillis() };
+      if (Array.isArray(v)) return v.map(bkEncode);
+      if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach((k) => { o[k] = bkEncode(v[k]); }); return o; }
+      return v;
+    }
+    function bkDecode(v) {
+      if (Array.isArray(v)) return v.map(bkDecode);
+      if (v && typeof v === 'object') {
+        const ks = Object.keys(v);
+        if (ks.length === 1 && ks[0] === '__ts' && Number.isFinite(v.__ts)) return new Date(v.__ts);
+        const o = {};
+        ks.forEach((k) => { if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') o[k] = bkDecode(v[k]); });
+        return o;
+      }
+      return v;
+    }
+    function bkPath(...p) { return ['artifacts', appId, 'public', 'data', ...p]; }
+    async function backupCollect() {
+      const data = {};
+      if (!(appState.firebaseReady && db)) {
+        // preview: what is in memory
+        const byId = (list) => { const o = {}; (list || []).forEach((x) => { const { docId, ...rest } = x; o[docId] = rest; }); return o; };
+        const { adminPin, ...config } = appState.config;
+        data.storeConfig = { main: config };
+        data.products = byId(appState.products);
+        data.orders = byId(appState.orders);
+        data.promoCodes = {}; (appState.promoCodes || []).concat(appState.bdayGifts || [], appState.scratchCodes || []).forEach((x) => { const { code, ...rest } = x; data.promoCodes[code] = rest; });
+        data.finance = {}; ((appState.fin && appState.fin.entries) || []).forEach((x) => { const { id, ...rest } = x; data.finance[id] = rest; });
+        return data;
+      }
+      for (const c of BACKUP_LIST) {
+        const snap = await getDocs(collection(db, ...bkPath(c)));
+        data[c] = {};
+        snap.docs.forEach((d) => { data[c][d.id] = bkEncode(d.data()); });
+      }
+      for (const c of Object.keys(BACKUP_SINGLE)) {
+        data[c] = {};
+        for (const id of BACKUP_SINGLE[c]) {
+          const d = await getDoc(doc(db, ...bkPath(c, id)));
+          if (d.exists()) data[c][id] = bkEncode(d.data());
+        }
+      }
+      // once-per-customer records (only codes with perCustomer have them)
+      data.promoUses = {};
+      for (const code of Object.keys(data.promoCodes).filter((k) => data.promoCodes[k].perCustomer === true)) {
+        const u = await getDocs(collection(db, ...bkPath('promoCodes', code, 'uses')));
+        if (u.size) { data.promoUses[code] = {}; u.docs.forEach((d) => { data.promoUses[code][d.id] = bkEncode(d.data()); }); }
+      }
+      return data;
+    }
+    function backupCounts(data) {
+      const c = {};
+      Object.keys(data).forEach((k) => { c[k] = Object.keys(data[k] || {}).length; });
+      return c;
+    }
+    function renderBackupCard() {
+      const el = $('backupLastText');
+      if (!el) return;
+      const last = Number(localStorage.getItem(BACKUP_KEY) || 0);
+      const days = last ? Math.floor((Date.now() - last) / 86400000) : -1;
+      el.className = 'text-xs font-black ' + (days < 0 || days >= 7 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400');
+      el.textContent = days < 0 ? '⚠️ ما نزّلت نسخة احتياطية من هالجهاز لسا'
+        : days === 0 ? `✓ آخر نسخة من هالجهاز: اليوم (${fmtDateL(last)})`
+        : `${days >= 7 ? '⚠️' : '✓'} آخر نسخة من هالجهاز: قبل ${days} يوم (${fmtDateL(last)})`;
+      if (!backupReminded && appState.adminUnlocked && appState.firebaseReady && (days < 0 || days >= 7)) {
+        backupReminded = true;
+        setTimeout(() => showToast(days < 0 ? 'نصيحة: نزّل نسخة احتياطية من تبويب الأمان 💾' : `صارلك ${days} يوم بدون نسخة احتياطية، نزّل وحدة من تبويب الأمان 💾`), 3500);
+      }
+    }
+    var backupBusy = false;
+    $('exportBackupBtn').addEventListener('click', async () => {
+      if (!appState.adminUnlocked || backupBusy) return;
+      backupBusy = true;
+      const btn = $('exportBackupBtn'); const label = btn.textContent;
+      btn.textContent = '⏳ لحظة، عم نجمع الداتا...'; btn.disabled = true;
+      try {
+        const data = await backupCollect();
+        const counts = backupCounts(data);
+        const file = { format: 'wasleh-backup', version: 2, appId, createdAtMs: Date.now(), counts, data };
+        await saveBackupFile(`wasleh-backup-${todayISO()}.json`, JSON.stringify(file));
+        localStorage.setItem(BACKUP_KEY, String(Date.now()));
+        renderBackupCard();
+        const n = Object.values(counts).reduce((a, b) => a + b, 0);
+        showToast(`نزلت النسخة الاحتياطية ✓ (${n} عنصر: ${counts.orders || 0} طلب، ${counts.products || 0} منتج)`);
+        if (appState.firebaseReady) finLog('تنزيل نسخة احتياطية', `${n} عنصر`);
+      } catch (err) {
+        console.error('Backup error:', err);
+        showToast('ما زبط تنزيل النسخة، جرّب كمان شوي');
+      } finally {
+        backupBusy = false; btn.textContent = label; btn.disabled = false;
+      }
+    });
+    async function backupRestore(file) {
+      const data = file.data || {};
+      const live = appState.firebaseReady && db;
+      const ID_RE = /^[A-Za-z0-9_-]{1,150}$/;
+      let made = 0, failed = 0;
+      const per = {};
+      for (const c of BACKUP_RESTORE) {
+        const docs = data[c];
+        if (!docs || typeof docs !== 'object' || Array.isArray(docs)) continue;
+        const ids = Object.keys(docs).filter((id) => ID_RE.test(id) && docs[id] && typeof docs[id] === 'object' && !Array.isArray(docs[id]));
+        if (!ids.length) continue;
+        let have;
+        if (!live) {
+          const mem = { products: appState.products, orders: appState.orders };
+          if (!mem[c]) continue; // preview: only products and orders
+          have = new Set(mem[c].map((x) => x.docId));
+        } else if (BACKUP_SINGLE[c]) {
+          have = new Set();
+          for (const id of BACKUP_SINGLE[c]) if ((await getDoc(doc(db, ...bkPath(c, id)))).exists()) have.add(id);
+        } else {
+          have = new Set((await getDocs(collection(db, ...bkPath(c)))).docs.map((d) => d.id));
+        }
+        for (const id of ids.filter((x) => !have.has(x)).slice(0, 5000)) {
+          let val = bkDecode(docs[id]);
+          if (c === 'storeConfig') { const { adminPin, ...rest } = val; val = rest; }
+          try {
+            if (live) await setDoc(doc(db, ...bkPath(c, id)), val);
+            else if (c === 'products') appState.products.push(sanitizeProduct(val, id));
+            else appState.orders.unshift(sanitizeOrder(val, id));
+            made += 1; per[c] = (per[c] || 0) + 1;
+          } catch (e) { failed += 1; console.error('Restore', c, id, e); }
+        }
+      }
+      if (!live) { renderAllBuyerUI(); renderAllAdminUI(); }
+      const txt = Object.keys(per).map((c) => `${per[c]} ${BACKUP_LABELS[c] || c}`).join('، ');
+      if (live) finLog('استرجاع من نسخة احتياطية', `${made} رجع${failed ? `، ${failed} ما زبط` : ''}${txt ? ': ' + txt : ''}`.slice(0, 500));
+      return { made, failed, txt };
+    }
+    $('importBackupFile').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      e.target.value = '';
+      if (!appState.adminUnlocked) return;
+      let file;
+      try {
+        if (f.size > 50 * 1024 * 1024) { showToast('الملف كبير كثير'); return; }
+        file = JSON.parse(await f.text());
+      } catch (err) { showToast('ملف غير صالح'); return; }
+      if (!file || typeof file !== 'object') { showToast('ملف غير صالح'); return; }
+      if (file.format === 'wasleh-backup') {
+        if (file.appId && file.appId !== appId) { showToast('هاي النسخة لمتجر ثاني'); return; }
+        const c = backupCounts(file.data || {});
+        const when = Number(file.createdAtMs) ? fmtDateL(Number(file.createdAtMs)) : '؟';
+        openConfirmModal('رجّع من نسخة احتياطية',
+          `نسخة يوم ${when}: ${c.orders || 0} طلب، ${c.products || 0} منتج، ${c.customers || 0} زبون، ${c.finance || 0} حركة مالية. رح نرجّع بس الإشي اللي انمسح من بعدها، والموجود هلأ ما رح يتغيّر. نكمّل؟`,
+          async () => {
+            showToast('⏳ عم نرجّع الداتا...');
+            try {
+              const r = await backupRestore(file);
+              showToast(r.made ? `رجع ${r.made} عنصر ✓ (${r.txt})${r.failed ? ` · ${r.failed} ما زبط` : ''}` : 'ما في إشي ناقص، كل اللي بالنسخة موجود ✓');
+            } catch (err) { console.error('Restore error:', err); showToast('صار خطأ أثناء الاسترجاع'); }
+          });
+        return;
+      }
+      // an old file (before version 2): settings + products without ids
+      if (!Array.isArray(file.products) && !(file.config && typeof file.config === 'object')) { showToast('ملف غير صالح'); return; }
+      openConfirmModal('ملف نسخة قديم', 'هاد ملف قديم فيه الإعدادات والمنتجات بس. رح يرجّع الإعدادات، ويضيف المنتجات اللي اسمها مش موجود هلأ (الموجودة ما بتتغيّر). نكمّل؟', async () => {
+        try {
+          if (file.config && typeof file.config === 'object' && !Array.isArray(file.config)) {
+            const { adminPin, ...cfgFromFile } = file.config;
+            const known = {};
+            Object.keys(DEFAULT_CONFIG).forEach((k) => { if (k in cfgFromFile) known[k] = cfgFromFile[k]; });
+            await persistConfigUpdates(known);
+          }
+          const names = new Set(appState.products.map((p) => p.name));
+          const add = (Array.isArray(file.products) ? file.products : []).slice(0, 500)
+            .map((p) => { const { docId, ...clean } = sanitizeProduct(p || {}, ''); return clean; })
+            .filter((p) => p.name && !names.has(p.name));
+          if (appState.firebaseReady && db) { for (const p of add) await addDoc(getProductsColRef(), p); }
+          else { add.forEach((p, i) => appState.products.push(sanitizeProduct(p, 'local_' + Date.now() + '_' + i))); renderAllBuyerUI(); renderAllAdminUI(); }
+          showToast(`تم ✓ رجعت الإعدادات، وانضاف ${add.length} منتج`);
+        } catch (err) { console.error(err); showToast('ما زبط الاسترجاع'); }
+      });
     });
     async function replaceProducts(list) {
       const live = appState.firebaseReady && appState.currentUser && db;
@@ -10244,22 +10469,6 @@
         renderAllBuyerUI(); renderAllAdminUI();
       }
     }
-    $('importBackupFile').addEventListener('change', async (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      try {
-        if (f.size > 5 * 1024 * 1024) { showToast('الملف كبير كثير'); e.target.value = ''; return; }
-        const data = JSON.parse(await f.text());
-        if (data.config && typeof data.config === 'object' && !Array.isArray(data.config)) {
-          const { adminPin, ...cfgFromFile } = data.config;
-          const known = {};
-          Object.keys(DEFAULT_CONFIG).forEach((k) => { if (k in cfgFromFile) known[k] = cfgFromFile[k]; });
-          await persistConfigUpdates(known);
-        }
-        if (Array.isArray(data.products)) await replaceProducts(data.products);
-        showToast('تم استيراد النسخة الاحتياطية ✓');
-      } catch (err) { showToast('ملف غير صالح'); }
-      e.target.value = '';
-    });
     $('resetStoreDemoBtn').addEventListener('click', () => {
       openConfirmModal('إعادة ضبط المتجر', 'سيتم حذف كل التعديلات والرجوع للبيانات الأصلية. متأكد؟', async () => {
         await persistConfigUpdates(JSON.parse(JSON.stringify(DEFAULT_CONFIG)));
@@ -12085,6 +12294,7 @@
         case 'select-category': selectBuyerCategoryByIndex(idx); break;
         case 'wishlist-toggle': toggleWishlist(id); break;
         case 'quick-view': openQuickView(id); break;
+        case 'qv-share': shareProduct(id); break;
         case 'add-to-cart': addProductToCart(id, undefined, 1); break;
         case 'qv-variant': selectQvVariant(el, idx); break;
         case 'qv-qty': changeQvQty(delta); break;

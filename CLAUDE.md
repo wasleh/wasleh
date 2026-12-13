@@ -48,6 +48,8 @@ Everything lives under `artifacts/wasleh-jo-default/public/data/`:
 - Orders placed in a closed month can't change status, price or courier, and can't be deleted (UI only; the order rules are unchanged).
 - Profit = sales − cost of goods (before expenses). Net profit = profit + delivery fees − expenses − courier pay ± cash-count differences − stock losses − goods given as gifts/samples − refunds + cost of returned pieces back in stock − return delivery paid − sales tax (when on: (sales + delivery − refunds) × rate/(100+rate)). Buying stock, capital and drawings are not expenses.
 - The monthly reports are computed from the orders.
+- Backup (security tab): one JSON file `{format: 'wasleh-backup', version: 2, appId, createdAtMs, counts, data: {collection: {docId: data}}}` (timestamps as `{__ts: ms}`, `promoUses` = `{code: {phone: data}}`). Restore only creates missing docs (`BACKUP_RESTORE`), never overwrites. A new collection must be added to `BACKUP_LIST` (or `BACKUP_SINGLE` for get-only docs) and, if the admin may create it, `BACKUP_RESTORE`.
+- Product share link: `?p=<product docId>` opens that product's quick view (`openSharedProduct`), then the param is removed.
 
 ## Hard rules: don't break these
 1. **Any change to how data is written** (new order fields, new collection, new customer field) needs a matching change in `firestore.rules`.
