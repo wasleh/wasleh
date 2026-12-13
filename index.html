@@ -9,8 +9,16 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-ukR/iJa8mJrxFAEpCa6MOSXKBKV2XDnZ4XDMc0CdVoA=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-MTuAea9U/UpsTDo3Iu+nKeyzS3/pq7Vgr4ylAsFFUCM=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <!-- install on the phone (PWA): manifest + icons; sw.js keeps the store working without internet -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#090D16" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="وصلة" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>وصلة | Wasleh.jo — إكسسوارات الهواتف الذكية في الأردن</title>
 
   <!-- Google Fonts: Cairo (Arabic) & Space Grotesk (Numbers/Tech) -->
@@ -126,6 +134,9 @@
   <!-- INTERFACE 1: CLEAN CUSTOMER STOREFRONT (واجهة المشتري النظيفة تماماً) -->
   <!-- ===================================================================== -->
   <div id="buyerInterface" class="block">
+
+    <!-- no internet: the store shows the last copy (sw.js + Firestore's local cache) -->
+    <div id="offlineBar" class="hidden sticky top-0 z-50 bg-amber-500 text-obsidian text-xs sm:text-sm font-black text-center py-2 px-4">📴 إنت أوفلاين: عم نعرضلك آخر نسخة من المتجر. الطلب بده إنترنت.</div>
 
     <!-- 1. TOP ANNOUNCEMENT BAR (Toggleable & Editable from Admin) -->
     <div id="buyerAnnouncementBar" class="brand-gradient-bg text-white text-xs sm:text-sm py-2.5 px-4">
@@ -273,6 +284,7 @@
           <a href="#faq" class="block px-3.5 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-surface">الأسئلة الشائعة</a>
           <button type="button" data-open-account="1" class="block w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-surface font-bold cursor-pointer">حسابي وطلبياتي 👤</button>
           <button id="mobileThemeBtn" type="button" class="sm:hidden block w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-surface font-bold cursor-pointer">تبديل المظهر 🌓</button>
+          <button type="button" data-action="pwa-install" class="pwa-install-btn hidden w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-surface font-bold text-brand dark:text-brandBright cursor-pointer">📲 نزّل وصلة كتطبيق على جوالك</button>
         </div>
       </div>
     </header>
@@ -2560,14 +2572,14 @@
   <script type="module">
     // Real Firebase SDK v10.12.2 Integration (Connected to wasleh-37af8)
     let initializeApp, getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut;
-    let getFirestore, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit;
+    let getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit;
     const FIREBASE_SDK_BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
     async function loadFirebaseSdk() {
       const base = FIREBASE_SDK_BASE;
       const [a, au, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
       ({ initializeApp } = a);
       ({ getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } = au);
-      ({ getFirestore, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit } = fs);
+      ({ getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit } = fs);
     }
 
     // ---- Firebase App Check (reCAPTCHA). Proves requests come from YOUR site, not a script.
@@ -3729,7 +3741,9 @@
         const app = initializeApp(firebaseConfig);
         await initAppCheck(app);
         auth = getAuth(app);
-        db = getFirestore(app);
+        // keep a copy of what was read on this device, so the store opens without internet (offline)
+        try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+        catch (e) { console.warn('Offline cache off:', e && e.message); db = getFirestore(app); }
         appState.firebaseReady = true;
         appState.authMode = 'live';
         refreshAdminGate();
@@ -5763,6 +5777,7 @@
         else if (!GOVERNORATES.includes(custGov)) problem = 'اختار المحافظة من القائمة';
         else if (custAddress.length < 3 || custAddress.length > 150) problem = 'اكتب العنوان (من 3 لـ 150 حرف)';
         else if (Date.now() - lastOrderSentAt < ORDER_GAP_MS) problem = 'استنى دقيقة قبل ما تبعث طلب ثاني 🙏';
+        else if (appState.firebaseReady && navigator.onLine === false) problem = 'إنت أوفلاين 📴 الطلب بده إنترنت، سلتك محفوظة، جرّب لما يرجع النت';
         if (problem) {
           showToast(problem);
           return;
@@ -12295,6 +12310,7 @@
         case 'wishlist-toggle': toggleWishlist(id); break;
         case 'quick-view': openQuickView(id); break;
         case 'qv-share': shareProduct(id); break;
+        case 'pwa-install': pwaInstall(); break;
         case 'add-to-cart': addProductToCart(id, undefined, 1); break;
         case 'qv-variant': selectQvVariant(el, idx); break;
         case 'qv-qty': changeQvQty(delta); break;
@@ -12412,6 +12428,38 @@
       $('cdSeconds').textContent = p(d % 60);
     }
     tickCountdown(); setInterval(tickCountdown, 1000);
+
+    // ---------------- OFFLINE + INSTALL (PWA): sw.js caches the page, styles, icons and the Firebase SDK ----------------
+    function renderOfflineBar() {
+      const bar = document.getElementById('offlineBar');
+      if (bar) bar.classList.toggle('hidden', navigator.onLine !== false);
+    }
+    window.addEventListener('online', () => { renderOfflineBar(); showToast(L('رجع النت ✓', 'Back online ✓')); });
+    window.addEventListener('offline', renderOfflineBar);
+    renderOfflineBar();
+    try {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline mode off:', e && e.message)); });
+      }
+    } catch (e) { /* sandboxed: no offline mode */ }
+    var pwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      pwaPrompt = e;
+      document.querySelectorAll('.pwa-install-btn').forEach((b) => b.classList.remove('hidden'));
+    });
+    window.addEventListener('appinstalled', () => {
+      pwaPrompt = null;
+      document.querySelectorAll('.pwa-install-btn').forEach((b) => b.classList.add('hidden'));
+      showToast(L('تم ✓ صارت وصلة على شاشة جوالك', 'Installed ✓'));
+    });
+    async function pwaInstall() {
+      if (!pwaPrompt) { showToast(L('من قائمة المتصفح اختار "إضافة إلى الشاشة الرئيسية"', 'Use your browser menu: "Add to Home screen"')); return; }
+      const p = pwaPrompt; pwaPrompt = null;
+      p.prompt();
+      try { await p.userChoice; } catch (e) { /* ignore */ }
+      document.querySelectorAll('.pwa-install-btn').forEach((b) => b.classList.add('hidden'));
+    }
 
     // Boot
     window.addEventListener('DOMContentLoaded', () => {});

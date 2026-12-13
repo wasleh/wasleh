@@ -12,6 +12,7 @@ The owner speaks **Jordanian Arabic**. Reply to them in Jordanian Arabic and kee
 - `tools/package.json` + `tools/tailwind.config.cjs` + `tools/tailwind.css` rebuild `styles.css`: `cd tools && npm ci && npm run build:css`.
 - `.github/workflows/csp-hash.yml` runs on every push to `main` that touches `index.html`: it rebuilds `styles.css` and updates the CSP hashes, and commits them.
 - `SECURITY.md` explains the protections and the manual steps.
+- Offline / install (PWA): `sw.js` (service worker, scope = the site folder), `manifest.webmanifest`, `icons/`. Firestore uses `persistentLocalCache` (a copy on the device). Change `VERSION` in `sw.js` to drop old saved copies; a new Firebase SDK version needs its URL updated there too. Ordering offline is blocked in the checkout (`navigator.onLine`).
 
 ## Hosting
 - GitHub Pages serves branch `main`, root folder: https://wasleh.github.io/wasleh/
