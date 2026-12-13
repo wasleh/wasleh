@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-fEmZWu1+Mz1Mqao78fVLg2BAuMuCGYQ6hU//AbzJ08Q=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-T1zfgmNbz/SzdYwYXvkDslhCMZ/DVqGIRNtM4vn/zM0=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <!-- install on the phone (PWA): manifest + icons; sw.js keeps the store working without internet -->
   <link rel="manifest" href="manifest.webmanifest" />
@@ -819,7 +819,11 @@
 
         <!-- 6 Comprehensive Mobile-Friendly Navigation Tabs -->
         <div class="bg-slate-950/90 border-t border-white/10">
-          <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+          <div class="relative max-w-7xl mx-auto">
+          <!-- arrows: show when more tabs are hidden on that side (adminTabsArrows) -->
+          <button type="button" id="adminTabsPrev" data-dir="1" aria-label="التبويبات اللي قبل" class="admin-tabs-arrow hidden absolute right-0 top-0 bottom-0 z-10 w-11 items-center justify-center bg-gradient-to-l from-slate-950 via-slate-950/95 to-transparent cursor-pointer"><span class="w-8 h-8 rounded-full bg-brand text-obsidian text-xl font-black leading-none flex items-center justify-center shadow-lg">›</span></button>
+          <button type="button" id="adminTabsNext" data-dir="-1" aria-label="باقي التبويبات" class="admin-tabs-arrow hidden absolute left-0 top-0 bottom-0 z-10 w-11 items-center justify-center bg-gradient-to-r from-slate-950 via-slate-950/95 to-transparent cursor-pointer"><span class="w-8 h-8 rounded-full bg-brand text-obsidian text-xl font-black leading-none flex items-center justify-center shadow-lg">‹</span></button>
+          <div id="adminTabsBar" class="px-2 sm:px-6 lg:px-8 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 scroll-smooth">
             <button
               type="button"
               data-admin-tab="orders"
@@ -924,6 +928,7 @@
             >
               <span>🔐 الأمان والنسخ الاحتياطي</span>
             </button>
+          </div>
           </div>
         </div>
       </header>
@@ -6333,6 +6338,35 @@
         if (target === 'promoters') { renderMonthSelects(); renderPromotersAdmin(); promoterCountVisits(); }
       });
     });
+
+    // Tabs bar: ‹ › arrows when some tabs don't fit (RTL: scrollLeft goes 0 → negative toward the left end)
+    (function adminTabsArrows() {
+      const bar = document.getElementById('adminTabsBar');
+      const prev = document.getElementById('adminTabsPrev'), next = document.getElementById('adminTabsNext');
+      if (!bar || !prev || !next) return;
+      const show = (el, on) => { el.classList.toggle('hidden', !on); el.classList.toggle('flex', on); };
+      const update = () => {
+        const max = bar.scrollWidth - bar.clientWidth;
+        const pos = Math.abs(bar.scrollLeft);
+        show(prev, max > 2 && pos > 2);
+        show(next, max > 2 && pos < max - 2);
+      };
+      [prev, next].forEach((b) => b.addEventListener('click', () => {
+        bar.scrollBy({ left: Number(b.dataset.dir) * Math.max(160, bar.clientWidth * 0.6), behavior: 'smooth' });
+      }));
+      bar.addEventListener('scroll', update, { passive: true });
+      // mouse wheel on a computer scrolls the bar sideways
+      bar.addEventListener('wheel', (e) => {
+        if (bar.scrollWidth <= bar.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        e.preventDefault();
+        bar.scrollBy({ left: -e.deltaY });
+      }, { passive: false });
+      window.addEventListener('resize', update);
+      bar.querySelectorAll('.admin-tab-btn').forEach((b) => b.addEventListener('click', () => setTimeout(update, 350)));
+      setTimeout(update, 0);
+      // the bar is 0 wide while the panel is hidden: measure again whenever its size changes
+      if (window.ResizeObserver) new ResizeObserver(update).observe(bar);
+    })();
 
     // ---------------- TAB 1: ORDERS ----------------
     document.querySelectorAll('.order-filter-btn').forEach((btn) => {
