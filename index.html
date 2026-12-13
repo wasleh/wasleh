@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-MTuAea9U/UpsTDo3Iu+nKeyzS3/pq7Vgr4ylAsFFUCM=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-0EITi66Vdc+x2eZxFp+T7aZYOFFk+m7xE7rGms4p9yI=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <!-- install on the phone (PWA): manifest + icons; sw.js keeps the store working without internet -->
   <link rel="manifest" href="manifest.webmanifest" />
@@ -2452,6 +2452,21 @@
     </div>
   </div>
 
+  <!-- who cancelled an order (adminPrivate/orderCancels) -->
+  <div id="cancelWhoModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-white dark:bg-surface border border-slate-200 dark:border-white/15 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-xl">❌</div>
+      <h4 class="text-lg font-black">مين لغى الطلب <span id="cancelWhoNum" class="font-num" dir="ltr"></span>؟</h4>
+      <p class="text-xs text-slate-500 dark:text-slate-400">بنحفظها عشان لما نفس الزبون يطلب مرة ثانية، يطلعلك تنبيه.</p>
+      <input id="cancelWhoReason" type="text" maxlength="120" placeholder="السبب (اختياري): مثلاً ما رد على التلفون" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" data-action="cancel-who" data-by="customer" class="py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-black text-sm cursor-pointer">🙋 الزبون لغاه</button>
+        <button type="button" data-action="cancel-who" data-by="admin" class="py-3 rounded-xl bg-slate-900 dark:bg-white/15 text-white font-black text-sm cursor-pointer">🏪 الإدارة لغته</button>
+      </div>
+      <button type="button" data-action="cancel-who-close" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 font-bold text-sm cursor-pointer">رجوع (ما تلغي)</button>
+    </div>
+  </div>
+
   <!-- 7. PRINTABLE CUSTOMER INVOICE MODAL (Admin) -->
   <div id="invoiceModal" dir="rtl" lang="ar" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="w-full max-w-lg">
@@ -2853,6 +2868,7 @@
       scratchPrizes: [],  // scratchPrizes
       scratchCards: [],   // admin: every scratch card
       scratchCodes: [],   // admin: the prize codes (promoCodes with srcOrder)
+      orderCancels: {},   // admin: who cancelled each order {orderId: {by, atMs, reason}} (adminPrivate/orderCancels)
       myCards: {},        // the customer's cards {orderId: card or null}
       myPrizeCodes: {},   // the customer's prize codes {code: promo}
       adminUnlocked: false,
@@ -3839,6 +3855,8 @@
             const orders = [];
             snapshot.forEach((d) => orders.push(sanitizeOrder(d.data(), d.id)));
             orders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            if (ordersLoaded) cancelWarnNewOrders(orders);
+            knownOrderIds = new Set(orders.map((o) => o.docId));
             appState.orders = orders;
             ordersLoaded = true;
             migrateOrderCosts();
@@ -4847,6 +4865,84 @@
       const modal = document.getElementById('quickViewModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    // ---------------- CANCELLED ORDERS: who cancelled + a warning when the same customer orders again ----------------
+    // adminPrivate/orderCancels = {orders: {orderId: {by: 'customer' | 'admin', atMs, reason}}} (admin only, never on the order).
+    // "Same customer" = same phone number, or same account (uid).
+    var CANCEL_BY = { customer: '🙋 الزبون لغاه', admin: '🏪 الإدارة لغته' };
+    var knownOrderIds = new Set();
+    var cancelWhoOrder = null;
+    function cancelsRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'orderCancels'); }
+    function sanitizeCancels(o) {
+      const out = {};
+      if (!o || typeof o !== 'object') return out;
+      Object.keys(o).slice(0, 20000).forEach((id) => {
+        const c = o[id] || {};
+        out[str(id, 128)] = { by: c.by === 'customer' || c.by === 'admin' ? c.by : '', atMs: Math.max(0, Math.floor(num(c.atMs))), reason: str(c.reason, 120) };
+      });
+      return out;
+    }
+    function custPhoneKey(o) { return normalizeJoPhone((o && o.customerPhone) || '') || ''; }
+    function cancelHistoryOf(ord, list) {
+      const ph = custPhoneKey(ord);
+      return (list || appState.orders).filter((o) => o.docId !== ord.docId && o.status === 'ملغي'
+        && ((ph && custPhoneKey(o) === ph) || (ord.uid && ord.uid !== 'guest' && o.uid === ord.uid)))
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    }
+    function cancelWhoText(o) {
+      const c = (appState.orderCancels || {})[o.docId];
+      if (!c || !c.by) return 'ما في معلومة مين لغاه';
+      return `${CANCEL_BY[c.by]}${c.atMs ? ` بتاريخ ${fmtDateL(c.atMs)}` : ''}${c.reason ? ` — السبب: ${c.reason}` : ''}`;
+    }
+    function cancelHistoryHtml(ord) {
+      const own = ord.status === 'ملغي' && (appState.orderCancels || {})[ord.docId]
+        ? `<div class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-white/5 text-[11px] font-bold text-slate-600 dark:text-slate-300">❌ ${escapeHtml(cancelWhoText(ord))}</div>` : '';
+      if (ord.status === 'ملغي') return own;
+      const list = cancelHistoryOf(ord);
+      if (!list.length) return '';
+      const rows = list.slice(0, 5).map((o) => `
+          <li>• <span class="font-num" dir="ltr">#${escapeHtml(o.orderNumber)}</span> (طلبه ${escapeHtml(o.createdAtMs ? fmtDateL(o.createdAtMs) : (o.createdAtText || ''))}): ${escapeHtml(cancelWhoText(o))}</li>`).join('');
+      return `
+        <div class="px-3.5 py-3 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-rose-600 dark:text-rose-300 text-xs font-bold space-y-1">
+          <div class="font-black">⚠️ انتبه: هالزبون إله ${list.length === 1 ? 'طلب ملغي' : `<span class="font-num">${list.length}</span> طلبات ملغية`} قبل</div>
+          <ul class="space-y-0.5">${rows}</ul>
+          ${list.length > 5 ? `<div>و<span class="font-num">${list.length - 5}</span> غيرهم</div>` : ''}
+        </div>`;
+    }
+    function cancelWarnNewOrders(orders) {
+      orders.filter((o) => !knownOrderIds.has(o.docId) && o.status !== 'ملغي').forEach((o) => {
+        const n = cancelHistoryOf(o, orders).length;
+        if (n) showToast(`⚠️ طلب جديد #${o.orderNumber} من زبون إله ${n === 1 ? 'طلب ملغي' : n + ' طلبات ملغية'} قبل`);
+      });
+    }
+    function cancelWhoOpen(o) {
+      cancelWhoOrder = o.docId;
+      $('cancelWhoNum').textContent = '#' + o.orderNumber;
+      $('cancelWhoReason').value = '';
+      const m = $('cancelWhoModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function cancelWhoClose() {
+      cancelWhoOrder = null;
+      const m = $('cancelWhoModal'); m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function cancelWhoPick(by) {
+      const id = cancelWhoOrder;
+      const reason = $('cancelWhoReason').value.trim().replace(/\s+/g, ' ').slice(0, 120);
+      cancelWhoClose();
+      if (!id || (by !== 'customer' && by !== 'admin')) return;
+      updateOrderStatus(id, 'ملغي', { by, reason });
+    }
+    async function cancelSave(orderId, info) {
+      const rec = info ? { by: info.by, atMs: Date.now(), reason: info.reason || '' } : null;
+      if (appState.firebaseReady && db) {
+        if (rec) await setDoc(cancelsRef(), { orders: { [orderId]: rec } }, { merge: true });
+        else await setDoc(cancelsRef(), { orders: { [orderId]: deleteField() } }, { merge: true });
+      } else {
+        appState.orderCancels = { ...(appState.orderCancels || {}) };
+        if (rec) appState.orderCancels[orderId] = rec; else delete appState.orderCancels[orderId];
+        renderAdminOrdersTab();
+      }
     }
 
     // ---------------- PRODUCT SHARE LINKS: <site>/?p=<product id> opens that product ----------------
@@ -6029,6 +6125,7 @@
           <div class="glass-card rounded-3xl p-5 space-y-4 border ${check.mismatch || promoProblem ? 'border-rose-500 ring-2 ring-rose-500/60' : 'border-slate-200 dark:border-white/10'}">
             ${priceCheckBannerHtml(check)}
             ${promoCheckBannerHtml(promoProblem)}
+            ${cancelHistoryHtml(ord)}
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2">
@@ -6223,7 +6320,7 @@
     const statusChangeInFlight = new Set();
 
     const ORDER_STATUSES = ['جديد', 'قيد التجهيز', 'مع المندوب', 'تم التسليم', 'ملغي'];
-    async function updateOrderStatus(docId, newStatus) {
+    async function updateOrderStatus(docId, newStatus, cancelInfo) {
       if (!ORDER_STATUSES.includes(newStatus)) return;
       const ord = appState.orders.find((o) => o.docId === docId);
       if (!ord || statusChangeInFlight.has(docId)) return;
@@ -6289,7 +6386,9 @@
         if (sign === 1 && pieces > 0) showToast(`تم إلغاء الطلب ورجّعنا ${pieces} قطعة للمخزون ↩️`);
         else if (sign === -1 && pieces > 0) showToast(`تم تحديث الحالة إلى: ${newStatus} وانخصمت ${pieces} قطعة من المخزون مرة ثانية`);
         else showToast(`تم تحديث حالة الطلب إلى: ${newStatus} ✓`);
-        finLog('تغيير حالة طلب', `${ord.orderNumber}: ${oldStatus} ← ${newStatus}`);
+        finLog('تغيير حالة طلب', `${ord.orderNumber}: ${oldStatus} ← ${newStatus}${cancelInfo ? ` (${CANCEL_BY[cancelInfo.by] || ''}${cancelInfo.reason ? ': ' + cancelInfo.reason : ''})` : ''}`.slice(0, 500));
+        if (newStatus === 'ملغي' && cancelInfo) cancelSave(docId, cancelInfo).catch((e) => console.error('Cancel record error:', e));
+        else if (oldStatus === 'ملغي' && newStatus !== 'ملغي') cancelSave(docId, null).catch((e) => console.error('Cancel record error:', e));
       } catch (err) {
         console.error('Status change error:', err);
         showToast('صار خطأ أثناء تحديث الطلب، جرّب مرة ثانية');
@@ -7391,6 +7490,7 @@
     }
     function finAssignRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'adminPrivate', 'orderCouriers'); }
     let finAssignUnsub = null;
+    let cancelsUnsub = null;
     let finLogUnsub = null;
     let promoUnsub = null;
     let bdayListUnsub = null;
@@ -7419,6 +7519,10 @@
         appState.fin.assign = sanitizeAssign(snap.exists() ? snap.data().orders : {});
         if (appState.adminUnlocked) renderFinanceAndReports();
       }, (e) => console.error('Order couriers listener error:', e));
+      cancelsUnsub = onSnapshot(cancelsRef(), (snap) => {
+        appState.orderCancels = sanitizeCancels(snap.exists() ? snap.data().orders : {});
+        if (appState.adminUnlocked) renderAdminOrdersTab();
+      }, (e) => console.error('Cancelled orders listener error:', e));
       finLogUnsub = onSnapshot(query(finLogCol(), orderBy('atMs', 'desc'), limit(300)), (snap) => {
         appState.fin.logs = snap.docs.map((d) => sanitizeLog(d.data()));
         if (appState.adminUnlocked) renderFinLog();
@@ -7464,6 +7568,7 @@
       if (finCfgUnsub) { finCfgUnsub(); finCfgUnsub = null; }
       if (finEntriesUnsub) { finEntriesUnsub(); finEntriesUnsub = null; }
       if (finAssignUnsub) { finAssignUnsub(); finAssignUnsub = null; }
+      if (cancelsUnsub) { cancelsUnsub(); cancelsUnsub = null; }
       if (finLogUnsub) { finLogUnsub(); finLogUnsub = null; }
       if (promoUnsub) { promoUnsub(); promoUnsub = null; }
       if (bdayListUnsub) { bdayListUnsub(); bdayListUnsub = null; }
@@ -12310,6 +12415,8 @@
         case 'wishlist-toggle': toggleWishlist(id); break;
         case 'quick-view': openQuickView(id); break;
         case 'qv-share': shareProduct(id); break;
+        case 'cancel-who': if (appState.adminUnlocked) cancelWhoPick(el.dataset.by); break;
+        case 'cancel-who-close': cancelWhoClose(); break;
         case 'pwa-install': pwaInstall(); break;
         case 'add-to-cart': addProductToCart(id, undefined, 1); break;
         case 'qv-variant': selectQvVariant(el, idx); break;
@@ -12407,7 +12514,11 @@
     document.addEventListener('change', (e) => {
       const el = e.target.closest('[data-change]');
       if (!el || !appState.adminUnlocked) return;
-      if (el.dataset.change === 'order-status') updateOrderStatus(el.dataset.id, el.value);
+      if (el.dataset.change === 'order-status') {
+        const o = appState.orders.find((x) => x.docId === el.dataset.id);
+        if (el.value === 'ملغي' && o && o.status !== 'ملغي') { el.value = o.status; cancelWhoOpen(o); }
+        else updateOrderStatus(el.dataset.id, el.value);
+      }
       else if (el.dataset.change === 'cfg-en') saveConfigItemEn(el);
       else if (el.dataset.change.startsWith('fin-')) finChange(el);
       else if (el.dataset.change === 'product-pos') {
