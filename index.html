@@ -9,7 +9,7 @@
     If you edit ANY inline script, the hash changes and the browser will block it:
     run  node tools/update-csp.mjs  (or let the GitHub Action do it on push).
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-+Uz4SzMfn0CG9K2ANUfnzbzWB22LWxa2TLQAU+3DvPY=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CObxRtmkGkVHT+qnL9SzFiyyzcssWFqk5BQo7b1DD28=' 'sha256-fEmZWu1+Mz1Mqao78fVLg2BAuMuCGYQ6hU//AbzJ08Q=' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://wasleh-37af8.firebaseapp.com https://www.google.com; frame-src https://wasleh-37af8.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <!-- install on the phone (PWA): manifest + icons; sw.js keeps the store working without internet -->
   <link rel="manifest" href="manifest.webmanifest" />
@@ -839,6 +839,14 @@
 
             <button
               type="button"
+              data-admin-tab="promoters"
+              class="admin-tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 cursor-pointer"
+            >
+              <span>📣 المعلنين والمروّجين</span>
+            </button>
+
+            <button
+              type="button"
               data-admin-tab="products"
               class="admin-tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 cursor-pointer"
             >
@@ -1000,6 +1008,33 @@
           <p class="text-[11px] text-slate-400 -mt-3">الزائر بنتعرف عليه من رقم هاتفه، واللي مسجل بحساب Google من حسابه. الطلبيات الملغية مش محسوبة بالمجموع.</p>
 
           <div id="adminCustomersList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB: PROMOTERS (links ?ref=<code>) ==================== -->
+        <section id="adminTab-promoters" class="admin-tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-black text-base sm:text-lg">المعلنين والمروّجين 📣</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">كل مروّج إله رابط خاص. أي حدا بفوت من رابطه بنحسبه زائر إله (مرة وحدة لكل جهاز)، وإذا طلب خلال 30 يوم من آخر مرة فات من الرابط، الطلب بنحسب إله.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="adminMonthSelectPromoters" aria-label="اختر الشهر" class="admin-month-select px-4 py-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-white/15 text-sm font-black focus:outline-none focus:border-brand cursor-pointer"></select>
+              <button type="button" data-action="promoter-refresh" class="px-3.5 py-2.5 rounded-xl glass-card font-black text-xs cursor-pointer" title="حدّث عدد الزوار">🔄</button>
+            </div>
+          </div>
+          <div id="promotersKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+          <form id="promoterForm" class="glass-card rounded-3xl p-4 sm:p-6 space-y-3" novalidate>
+            <h4 class="font-black text-sm sm:text-base">➕ مروّج جديد</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="promoterName" type="text" maxlength="60" placeholder="الاسم (مثلاً: أحمد - إنستغرام)" aria-label="اسم المروّج" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+              <input id="promoterCode" type="text" maxlength="24" placeholder="كود الرابط (اختياري): ahmad" aria-label="كود الرابط" class="font-num px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+              <input id="promoterPhone" type="tel" maxlength="20" placeholder="رقمه (اختياري): 07XXXXXXXX" aria-label="رقم المروّج" class="font-num px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+              <input id="promoterNote" type="text" maxlength="200" placeholder="ملاحظة (اختياري): وين بنشر، الاتفاق..." aria-label="ملاحظة" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-white/15 text-sm font-bold focus:outline-none focus:border-brand" />
+            </div>
+            <p class="text-[11px] font-bold text-slate-400">الكود: حروف إنجليزي صغيرة وأرقام و- (من 2 لـ 24). إذا تركته فاضي بنعمله لحاله.</p>
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl brand-gradient-bg hover:brightness-110 text-white font-black text-sm cursor-pointer">أضف واعمل الرابط</button>
+          </form>
+          <div id="promotersList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- ==================== TAB 2: PRODUCTS, IMAGES & INVENTORY ==================== -->
@@ -2614,14 +2649,14 @@
   <script type="module">
     // Real Firebase SDK v10.12.2 Integration (Connected to wasleh-37af8)
     let initializeApp, getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut;
-    let getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit;
+    let getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit, getCountFromServer;
     const FIREBASE_SDK_BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
     async function loadFirebaseSdk() {
       const base = FIREBASE_SDK_BASE;
       const [a, au, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
       ({ initializeApp } = a);
       ({ getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } = au);
-      ({ getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit } = fs);
+      ({ getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment, query, where, runTransaction, serverTimestamp, deleteField, writeBatch, orderBy, limit, getCountFromServer } = fs);
     }
 
     // ---- Firebase App Check (reCAPTCHA). Proves requests come from YOUR site, not a script.
@@ -2895,6 +2930,8 @@
       scratchPrizes: [],  // scratchPrizes
       scratchCards: [],   // admin: every scratch card
       scratchCodes: [],   // admin: the prize codes (promoCodes with srcOrder)
+      promoters: [],      // admin: promoters/{code} (links ?ref=<code>)
+      promoterVisits: {}, // admin: {code: {all, period, key}} unique visitors, counted on the server
       orderCancels: {},   // admin: who cancelled each order {orderId: {by, atMs, reason}} (adminPrivate/orderCancels)
       myCards: {},        // the customer's cards {orderId: card or null}
       myPrizeCodes: {},   // the customer's prize codes {code: promo}
@@ -3476,6 +3513,7 @@
         createdAtMs: Math.max(0, Math.floor(num(o.createdAtMs))),
         deliveredAtMs: Math.max(0, Math.floor(num(o.deliveredAtMs))),
         uid: o.uid === null || o.uid === undefined ? null : str(o.uid, 128),
+        ref: /^[a-z0-9-]{2,24}$/.test(String(o.ref || '')) ? o.ref : '',
         items: Array.isArray(o.items) ? o.items.slice(0, 50).map(sanitizeOrderItem) : [],
         ...(o.productsTotal === undefined ? {} : { productsTotal: num(o.productsTotal) }),
         shippingFee: num(o.shippingFee),
@@ -3807,6 +3845,12 @@
         appState.authMode = 'preview';
         appState.products = SEED_PRODUCTS.map((p, i) => sanitizeProduct(p, 'local_' + i));
         const demo = buildPreviewOrders();
+        demo.orders.forEach((o, i) => { if (i % 6 === 1) o.ref = 'ahmad'; else if (i % 9 === 4) o.ref = 'sara'; });
+        appState.promoters = [
+          sanitizePromoter({ name: 'أحمد - إنستغرام', phone: '0791234567', note: 'ستوري كل خميس', active: true, createdAtMs: Date.now() - 40 * 864e5 }, 'ahmad'),
+          sanitizePromoter({ name: 'سارة - تيك توك', phone: '', note: '', active: true, createdAtMs: Date.now() - 20 * 864e5 }, 'sara')
+        ];
+        appState.promoterVisits = { ahmad: { all: 320, period: 85, key: 'demo' }, sara: { all: 140, period: 52, key: 'demo' } };
         appState.orders = demo.orders;
         appState.costs = demo.costs;
         appState.customers = demo.customers;
@@ -3844,6 +3888,7 @@
     }
 
     async function handleUserChanged(user) {
+      refRecordVisit(user);
       const email = userEmail(user);
       const key = `${user.uid}|${user.isAnonymous}|${email}`;
       if (key === lastIdentityKey) return;
@@ -3910,6 +3955,16 @@
           (error) => console.error('Customer overrides listener error:', error)
         ));
         attachCostsListener();
+        privateUnsubs.push(onSnapshot(
+          promotersCol(),
+          (snapshot) => {
+            const had = appState.promoters.map((x) => x.code).join();
+            appState.promoters = snapshot.docs.map((d) => sanitizePromoter(d.data(), d.id));
+            renderPromotersAdmin();
+            if (appState.promoters.map((x) => x.code).join() !== had) promoterCountVisits();
+          },
+          (error) => console.error('Promoters listener error:', error)
+        ));
         privateUnsubs.push(onSnapshot(
           ratingsColRef(),
           (snapshot) => {
@@ -4893,6 +4948,218 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
+
+    // ---------------- PROMOTERS: <site>/?ref=<code> ----------------
+    // promoters/{code} = {name, phone, note, active, createdAtMs} (admin only, the code is the doc id).
+    // A visitor opening a ?ref link adds ONE doc promoters/{code}/visits/{uid} (= unique visitors; the rules allow
+    // only that, for an active promoter), and the code is kept on the device for REF_DAYS (the last link wins):
+    // an order placed in that time carries `ref`. Stats = the orders with that ref + the server count of visits.
+    var REF_KEY = 'wasleh_ref';
+    var REF_DAYS = 30;
+    var REF_RE = /^[a-z0-9-]{2,24}$/;
+    var refLanding = (() => {
+      try {
+        const u = new URL(location.href);
+        if (!u.searchParams.has('ref')) return '';
+        const r = (u.searchParams.get('ref') || '').trim().toLowerCase();
+        u.searchParams.delete('ref'); history.replaceState(null, '', u.toString());
+        if (!REF_RE.test(r)) return '';
+        localStorage.setItem(REF_KEY, JSON.stringify({ code: r, atMs: Date.now() }));
+        return r;
+      } catch (e) { return ''; }
+    })();
+    var refVisitDone = false;
+    function refCurrent() {
+      try {
+        const r = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
+        if (r && REF_RE.test(String(r.code)) && Date.now() - Number(r.atMs) < REF_DAYS * 864e5) return r.code;
+      } catch (e) { /* ignore */ }
+      return '';
+    }
+    function promotersCol() { return collection(db, 'artifacts', appId, 'public', 'data', 'promoters'); }
+    function refRecordVisit(user) {
+      if (!refLanding || refVisitDone || !user || !appState.firebaseReady || !db) return;
+      refVisitDone = true;
+      const seenKey = 'wasleh_ref_seen_' + refLanding; // this device was already counted for this link
+      try { if (localStorage.getItem(seenKey) === user.uid) return; localStorage.setItem(seenKey, user.uid); } catch (e) { /* ignore */ }
+      // create only: a second visit from the same device is refused by the rules (counted once)
+      setDoc(doc(promotersCol(), refLanding, 'visits', user.uid), { at: serverTimestamp() }).catch(() => { /* already counted, or the link is stopped */ });
+    }
+    function sanitizePromoter(d, code) {
+      d = d || {};
+      return { code: str(code, 24), name: str(d.name, 60) || str(code, 24), phone: str(d.phone, 20), note: str(d.note, 200), active: d.active !== false, createdAtMs: Math.max(0, Math.floor(num(d.createdAtMs))) };
+    }
+    function promoterName(code) { const p = appState.promoters.find((x) => x.code === code); return p ? p.name : code + ' (محذوف)'; }
+    function promoterLink(code) { return location.origin + location.pathname.replace(/index\.html$/, '') + '?ref=' + encodeURIComponent(code); }
+    function promoterStats(code, key) {
+      const os = appState.orders.filter((o) => o.ref === code && (key === 'all' || monthKeyOf(o.createdAtMs) === key));
+      const live = os.filter((o) => o.status !== 'ملغي');
+      const delivered = os.filter((o) => o.status === 'تم التسليم');
+      const sum = (list) => round2(list.reduce((a, o) => a + num(o.productsTotal), 0));
+      // profit before expenses (sales − cost of goods), from the delivered orders; partial = an item has no cost price
+      let profit = 0, partial = false;
+      delivered.forEach((o) => { const r = computeOrderProfit(o); profit += r.profit; if (!r.complete) partial = true; });
+      return { orders: os, count: live.length, cancelled: os.length - live.length, delivered: delivered.length, sales: sum(live), deliveredSales: sum(delivered), profit: round2(profit), partial };
+    }
+    var promoterCounting = false;
+    async function promoterCountVisits(force) {
+      if (!appState.firebaseReady || !db || !getCountFromServer || !appState.adminUnlocked) return;
+      if (promoterCounting && !force) return;
+      promoterCounting = true;
+      const key = appState.adminMonth || 'all';
+      const from = key === 'all' ? 0 : ammanDayMs(key + '-01'), to = key === 'all' ? 0 : ammanDayMs(shiftMonth(key, 1) + '-01');
+      try {
+        await Promise.all(appState.promoters.map(async (p) => {
+          try {
+            const col = collection(promotersCol(), p.code, 'visits');
+            const all = (await getCountFromServer(col)).data().count;
+            const period = key === 'all' ? all : (await getCountFromServer(query(col, where('at', '>=', new Date(from)), where('at', '<', new Date(to))))).data().count;
+            appState.promoterVisits[p.code] = { all, period, key };
+          } catch (err) { console.error('Visits count error:', err); }
+        }));
+      } finally { promoterCounting = false; }
+      renderPromotersAdmin();
+      if (force) showToast('تحدّث عدد الزوار ✓');
+    }
+    function promoterVisitsOf(code, key) {
+      const v = appState.promoterVisits[code];
+      if (!v) return null;
+      if (v.key === 'demo') return key === 'all' ? v.all : v.period;
+      return v.key === key ? v.period : null;
+    }
+    function renderPromotersAdmin() {
+      const box = document.getElementById('promotersList');
+      if (!box) return;
+      const key = appState.adminMonth || 'all';
+      const list = appState.promoters.slice().sort((a, b) => b.createdAtMs - a.createdAtMs);
+      let tv = 0, tvKnown = true, to = 0, ts = 0;
+      const cards = list.map((p) => {
+        const st = promoterStats(p.code, key);
+        const v = promoterVisitsOf(p.code, key);
+        if (v === null) tvKnown = false; else tv += v;
+        to += st.count; ts += st.sales;
+        const link = promoterLink(p.code);
+        const conv = v ? Math.round((st.count / v) * 1000) / 10 : 0;
+        const phone = normalizeJoPhone(p.phone || '');
+        const wa = phone ? `https://wa.me/962${phone.slice(1)}?text=${encodeURIComponent(`مرحبا ${p.name} 👋 هاد رابطك الخاص لمتجر وصلة، انشره وكل طلب بيجي منه بينحسبلك: ${link}`)}` : '';
+        const stat = (label, value, cls) => `<div class="px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-white/5"><div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${label}</div><div class="font-num text-lg font-black ${cls}">${value}</div></div>`;
+        const orders = st.orders.slice(0, 20).map((o) => `
+            <li class="flex items-center justify-between gap-2"><span class="font-num" dir="ltr">#${escapeHtml(o.orderNumber)}</span><span>${escapeHtml(o.status)}</span><span class="font-num">${num(o.productsTotal).toFixed(2)} د.أ</span></li>`).join('');
+        return `
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 ${p.active ? '' : 'opacity-70'}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-base">${escapeHtml(p.name)}</div>
+                <div class="text-[11px] font-bold text-slate-400">${p.phone ? `<span class="font-num" dir="ltr">${escapeHtml(p.phone)}</span>` : ''}${p.phone && p.note ? ' · ' : ''}${escapeHtml(p.note)}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-black ${p.active ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/20 text-slate-400'}">${p.active ? 'شغّال' : 'موقّف'}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" readonly value="${escapeHtml(link)}" aria-label="رابط المروّج" dir="ltr" class="font-num flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold" />
+              <button type="button" data-action="promoter-copy" data-code="${escapeHtml(p.code)}" class="px-3 py-2 rounded-xl bg-brand text-obsidian font-black text-xs cursor-pointer whitespace-nowrap">📋 انسخ</button>
+              ${wa ? `<a href="${escapeHtml(wa)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-500 text-white font-black text-xs whitespace-nowrap">واتساب</a>` : ''}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${stat('👀 زوار', v === null ? '…' : v, 'text-sky-500')}
+              ${stat('🛒 طلبات', st.count, 'text-brand')}
+              ${stat('✅ انسلّمت', st.delivered, 'text-emerald-500')}
+              ${stat('💰 المبيعات (د.أ)', st.sales.toFixed(2), 'text-amber-500')}
+            </div>
+            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              نسبة اللي طلبوا من الزوار: <span class="font-num">${v ? conv + '%' : '—'}</span>
+              · ملغية: <span class="font-num">${st.cancelled}</span>
+              · مبيعات الطلبات المسلّمة: <span class="font-num">${st.deliveredSales.toFixed(2)}</span> د.أ
+              · ربحها قبل المصاريف: <span class="font-num ${st.profit < 0 ? 'text-rose-500' : 'text-emerald-500'}" dir="ltr">${st.profit.toFixed(2)}</span> د.أ${st.partial ? ' ⚠️ (في قطعة ما إلها سعر تكلفة)' : ''}
+              ${key !== 'all' && appState.promoterVisits[p.code] && appState.promoterVisits[p.code].key !== 'demo' ? ` · كل الزوار من البداية: <span class="font-num">${appState.promoterVisits[p.code].all}</span>` : ''}
+            </div>
+            ${st.orders.length ? `<details class="text-xs"><summary class="cursor-pointer font-black">طلباته (<span class="font-num">${st.orders.length}</span>)</summary><ul class="mt-2 space-y-1 font-bold">${orders}</ul>${st.orders.length > 20 ? '<div class="text-slate-400 mt-1">… وأكثر</div>' : ''}</details>` : ''}
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-action="promoter-toggle" data-code="${escapeHtml(p.code)}" class="px-3.5 py-2 rounded-xl glass-card font-black text-xs cursor-pointer">${p.active ? '⏸ وقّف الرابط' : '▶️ شغّل الرابط'}</button>
+              <button type="button" data-action="promoter-del" data-code="${escapeHtml(p.code)}" class="px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-black text-xs cursor-pointer">🗑 حذف</button>
+            </div>
+          </div>`;
+      }).join('');
+      box.innerHTML = cards || `<div class="glass-card rounded-3xl p-6 text-center text-sm font-bold text-slate-400 lg:col-span-2">لسا ما في مروّجين. أضف أول واحد من فوق 👆</div>`;
+      const kp = document.getElementById('promotersKpis');
+      if (kp) kp.innerHTML = [
+        ['المروّجين', String(list.length), 'border-r-indigo-500', 'text-indigo-500'],
+        ['👀 زوار من روابطهم', tvKnown ? String(tv) : '…', 'border-r-sky-500', 'text-sky-500'],
+        ['🛒 طلبات عن طريقهم', String(to), 'border-r-brand', 'text-brand'],
+        ['💰 مبيعاتهم (د.أ)', round2(ts).toFixed(2), 'border-r-amber-500', 'text-amber-500']
+      ].map(([label, value, border, text]) => `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-r-4 ${border}">
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400">${label}</div>
+          <div class="font-num text-xl sm:text-2xl font-black ${text} mt-1">${value}</div>
+        </div>`).join('');
+    }
+    async function promoterCopy(code) {
+      const link = promoterLink(code);
+      try { await navigator.clipboard.writeText(link); showToast('انسخ الرابط ✓ ابعته للمروّج'); }
+      catch (e) { showToast(link); }
+    }
+    async function promoterSave(code, data) {
+      if (appState.firebaseReady && db) await setDoc(doc(promotersCol(), code), data);
+      else {
+        appState.promoters = appState.promoters.filter((x) => x.code !== code).concat([sanitizePromoter(data, code)]);
+        if (!appState.promoterVisits[code]) appState.promoterVisits[code] = { all: 0, period: 0, key: 'demo' };
+        renderPromotersAdmin();
+      }
+    }
+    async function promoterToggle(code) {
+      const p = appState.promoters.find((x) => x.code === code);
+      if (!p) return;
+      try {
+        await promoterSave(code, { name: p.name, phone: p.phone, note: p.note, active: !p.active, createdAtMs: p.createdAtMs });
+        finLog(p.active ? 'توقيف رابط مروّج' : 'تشغيل رابط مروّج', `${p.name} (${code})`);
+        showToast(p.active ? 'وقّفنا الرابط: الزوار الجداد ما بنحسبوا' : 'الرابط شغّال ✓');
+      } catch (e) { console.error(e); showToast('ما زبط الحفظ'); }
+    }
+    function promoterDelete(code) {
+      const p = appState.promoters.find((x) => x.code === code);
+      if (!p) return;
+      openConfirmModal('حذف المروّج', `بننحذف "${p.name}" وعدد زواره، ورابطه بطّل يشتغل. طلباته بتضل زي ما هي (وبتبيّن "${code} (محذوف)").`, async () => {
+        try {
+          if (appState.firebaseReady && db) {
+            const vs = await getDocs(collection(promotersCol(), code, 'visits'));
+            for (let i = 0; i < vs.docs.length; i += 400) {
+              const b = writeBatch(db);
+              vs.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
+              await b.commit();
+            }
+            await deleteDoc(doc(promotersCol(), code));
+          } else {
+            appState.promoters = appState.promoters.filter((x) => x.code !== code);
+            delete appState.promoterVisits[code];
+            renderPromotersAdmin();
+          }
+          finLog('حذف مروّج', `${p.name} (${code})`);
+          showToast('انحذف المروّج');
+        } catch (e) { console.error(e); showToast('ما زبط الحذف'); }
+      });
+    }
+    document.getElementById('promoterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!appState.adminUnlocked) return;
+      const name = $('promoterName').value.trim().replace(/\s+/g, ' ');
+      let code = $('promoterCode').value.trim().toLowerCase();
+      const phoneRaw = $('promoterPhone').value.trim();
+      const note = $('promoterNote').value.trim().slice(0, 200);
+      if (name.length < 2 || name.length > 60) { showToast('اكتب اسم المروّج (من 2 لـ 60 حرف)'); return; }
+      if (!code) {
+        const latin = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 16);
+        code = latin.length >= 2 && !appState.promoters.some((x) => x.code === latin) ? latin : 'p' + Math.random().toString(36).slice(2, 8);
+      }
+      if (!REF_RE.test(code)) { showToast('الكود: حروف إنجليزي صغيرة وأرقام و- بس (من 2 لـ 24)'); return; }
+      if (appState.promoters.some((x) => x.code === code)) { showToast('هالكود مستعمل لمروّج ثاني، اختار غيره'); return; }
+      const phone = phoneRaw ? normalizeJoPhone(phoneRaw) : '';
+      if (phoneRaw && !phone) { showToast('رقم الهاتف لازم يكون أردني: 07XXXXXXXX'); return; }
+      try {
+        await promoterSave(code, { name, phone, note, active: true, createdAtMs: Date.now() });
+        finLog('إضافة مروّج', `${name} (${code})`);
+        $('promoterForm').reset();
+        showToast('انضاف المروّج ✓ انسخ رابطه وابعتله إياه');
+      } catch (err) { console.error(err); showToast('ما زبط الحفظ، جرّب مرة ثانية'); }
+    });
 
     // ---------------- CANCELLED ORDERS: who cancelled + a warning when the same customer orders again ----------------
     // adminPrivate/orderCancels = {orders: {orderId: {by: 'customer' | 'admin', atMs, reason}}} (admin only, never on the order).
@@ -5955,7 +6222,9 @@
           createdAtText: timeFormatted,
           uid: live ? auth.currentUser.uid : (appState.customer ? appState.customer.uid : 'guest'),
           customerEmail: appState.customer && !(live && auth.currentUser.isAnonymous) ? str(appState.customer.email, 120) : '',
-          isGuest: live ? Boolean(auth.currentUser.isAnonymous) : !appState.customer
+          isGuest: live ? Boolean(auth.currentUser.isAnonymous) : !appState.customer,
+          // came through a promoter's link (?ref=) in the last REF_DAYS days
+          ...(refCurrent() ? { ref: refCurrent() } : {})
         };
 
         if (live) {
@@ -6041,6 +6310,7 @@
       renderPromoAdmin();
       renderBdayAdmin();
       renderScratchAdmin();
+      renderPromotersAdmin();
       renderBackupCard();
     }
 
@@ -6060,6 +6330,7 @@
 
         document.querySelectorAll('.admin-tab-panel').forEach((panel) => panel.classList.add('hidden'));
         document.getElementById(`adminTab-${target}`).classList.remove('hidden');
+        if (target === 'promoters') { renderMonthSelects(); renderPromotersAdmin(); promoterCountVisits(); }
       });
     });
 
@@ -6153,6 +6424,7 @@
             ${priceCheckBannerHtml(check)}
             ${promoCheckBannerHtml(promoProblem)}
             ${cancelHistoryHtml(ord)}
+            ${ord.ref ? `<div class="px-3.5 py-2 rounded-2xl bg-violet-500/10 border border-violet-500/30 text-[11px] font-black text-violet-600 dark:text-violet-300">📣 إجا عن طريق المروّج: ${escapeHtml(promoterName(ord.ref))}</div>` : ''}
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2">
@@ -7117,7 +7389,7 @@
       const cur = months[0];
       if (!appState.adminMonth || (appState.adminMonth !== 'all' && !months.includes(appState.adminMonth))) appState.adminMonth = cur;
       const opts = months.map((k) => `<option value="${k}">${escapeHtml(monthLabel(k))}${k === cur ? ' — الشهر الحالي' : ''}</option>`).join('') + `<option value="all">كل الشهور</option>`;
-      ['adminMonthSelectOrders', 'adminMonthSelectProfits'].forEach((id) => {
+      ['adminMonthSelectOrders', 'adminMonthSelectProfits', 'adminMonthSelectPromoters'].forEach((id) => {
         const s = document.getElementById(id);
         if (!s) return;
         if (s.dataset.opts !== opts) { s.innerHTML = opts; s.dataset.opts = opts; }
@@ -7278,6 +7550,8 @@
         appState.adminMonth = e.target.value;
         renderAdminOrdersTab();
         renderAdminProfitsTab();
+        renderPromotersAdmin();
+        if (e.target.id === 'adminMonthSelectPromoters') promoterCountVisits();
       });
     });
 
@@ -10590,11 +10864,11 @@
     // One JSON file with every collection the admin can read, by doc id ({format: 'wasleh-backup', version 2, data}).
     // Restoring only CREATES what is missing now (deleted since the backup): nothing that exists is changed,
     // and every write still goes through the rules (closed finance months, birthday checks...).
-    var BACKUP_LIST = ['storeConfig', 'products', 'orders', 'promoCodes', 'birthdays', 'scratchPrizes', 'scratchCards', 'customers', 'ratings', 'adminPrivate', 'finance', 'finLog'];
+    var BACKUP_LIST = ['storeConfig', 'products', 'orders', 'promoCodes', 'birthdays', 'scratchPrizes', 'scratchCards', 'customers', 'ratings', 'adminPrivate', 'finance', 'finLog', 'promoters'];
     var BACKUP_SINGLE = { birthdayOffers: ['main'], scratchConfig: ['main'] }; // get only, no list
     // what restore may write back (the others are only kept in the file: the rules let only the buyer create them)
-    var BACKUP_RESTORE = ['adminPrivate', 'storeConfig', 'products', 'customers', 'orders', 'promoCodes', 'birthdays', 'birthdayOffers', 'scratchConfig', 'scratchPrizes', 'finance'];
-    var BACKUP_LABELS = { storeConfig: 'الإعدادات', products: 'المنتجات', orders: 'الطلبات', promoCodes: 'أكواد الخصم', birthdays: 'أعياد الميلاد', birthdayOffers: 'عروض الميلاد', scratchConfig: 'إعدادات اكشط واربح', scratchPrizes: 'جوائز اكشط واربح', scratchCards: 'كروت اكشط واربح', customers: 'الزباين', ratings: 'التقييمات', adminPrivate: 'التكاليف والمالية الخاصة', finance: 'حركات المالية', finLog: 'سجل التغييرات', promoUses: 'استعمالات الأكواد' };
+    var BACKUP_RESTORE = ['adminPrivate', 'storeConfig', 'products', 'customers', 'orders', 'promoCodes', 'birthdays', 'birthdayOffers', 'scratchConfig', 'scratchPrizes', 'finance', 'promoters'];
+    var BACKUP_LABELS = { storeConfig: 'الإعدادات', products: 'المنتجات', orders: 'الطلبات', promoCodes: 'أكواد الخصم', birthdays: 'أعياد الميلاد', birthdayOffers: 'عروض الميلاد', scratchConfig: 'إعدادات اكشط واربح', scratchPrizes: 'جوائز اكشط واربح', scratchCards: 'كروت اكشط واربح', customers: 'الزباين', ratings: 'التقييمات', adminPrivate: 'التكاليف والمالية الخاصة', finance: 'حركات المالية', finLog: 'سجل التغييرات', promoters: 'المروّجين', promoUses: 'استعمالات الأكواد' };
     var BACKUP_KEY = 'wasleh_last_backup_ms';
     var backupReminded = false;
     function bkEncode(v) {
@@ -12616,6 +12890,10 @@
         case 'qv-share': shareProduct(id); break;
         case 'cancel-who': if (appState.adminUnlocked) cancelWhoPick(el.dataset.by); break;
         case 'cancel-who-close': cancelWhoClose(); break;
+        case 'promoter-copy': if (appState.adminUnlocked) promoterCopy(el.dataset.code); break;
+        case 'promoter-toggle': if (appState.adminUnlocked) promoterToggle(el.dataset.code); break;
+        case 'promoter-del': if (appState.adminUnlocked) promoterDelete(el.dataset.code); break;
+        case 'promoter-refresh': if (appState.adminUnlocked) promoterCountVisits(true); break;
         case 'pwa-install': pwaInstall(); break;
         case 'add-to-cart': addProductToCart(id, undefined, 1); break;
         case 'qv-variant': selectQvVariant(el, idx); break;

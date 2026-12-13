@@ -24,6 +24,8 @@ rules_version = '2';
 //                              nothing dated in a closed month (adminPrivate/finance.closedThrough)
 //                              can be added, changed or deleted
 //    finLog/{id}               admin change log: admin reads and adds, nobody edits or deletes
+//    promoters/{code}          promoters (links ?ref=<code>): admin only
+//      /visits/{uid}           one visit per visitor (create only, their own uid, active promoter); admin reads
 //  Anything else: denied.
 //
 //  Keep ADMIN_EMAILS in index.html in sync with isAdmin() below.
@@ -366,6 +368,28 @@ service cloud.firestore {
         allow read, write: if validApp(appId) && isAdmin();
       }
 
+      // ---------- promoters (links <site>/?ref=<code>): admin only. A visitor (anonymous too) may add ONE
+      // visit with their own uid to an active promoter: create only, so the same device counts once.
+      match /promoters/{code} {
+        allow read, delete: if validApp(appId) && isAdmin();
+        allow create, update: if validApp(appId) && isAdmin()
+          && code.matches('^[a-z0-9-]{2,24}$') && validPromoter(request.resource.data);
+        match /visits/{uid} {
+          allow read, delete: if validApp(appId) && isAdmin();
+          allow create: if validApp(appId) && signedIn() && request.auth.uid == uid
+            && request.resource.data.keys().hasOnly(['at'])
+            && request.resource.data.at == request.time
+            && get(/databases/$(database)/documents/artifacts/$(appId)/public/data/promoters/$(code)).data.active == true;
+        }
+      }
+      function validPromoter(d) {
+        return d.keys().hasOnly(['name', 'phone', 'note', 'active', 'createdAtMs'])
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
+          && d.phone is string && d.phone.size() <= 20
+          && d.note is string && d.note.size() <= 200
+          && d.active is bool && d.createdAtMs is int;
+      }
+
       // ---------- finance entries (expenses, purchases, transfers...): admin only, never customers
       match /finance/{entryId} {
         allow read: if validApp(appId) && isAdmin();
@@ -473,7 +497,7 @@ service cloud.firestore {
                'orderNumber', 'customerName', 'customerPhone', 'governorate', 'address',
                'paymentMethod', 'items', 'productsTotal', 'shippingFee', 'grandTotal',
                'status', 'createdAtMs', 'createdAtText', 'uid', 'customerEmail',
-               'isGuest', 'promoCode', 'promoType', 'promoValue', 'discount', 'stockTake'
+               'isGuest', 'promoCode', 'promoType', 'promoValue', 'discount', 'stockTake', 'ref'
              ])
           // who (unitCost / costLocked / stockRestored etc. are impossible thanks to hasOnly)
           && o.uid == request.auth.uid
@@ -491,6 +515,8 @@ service cloud.firestore {
           // the promo fields (a code itself is checked by the promoCodes/{code} rule of this same commit)
           && promoFieldsOk(appId, o, orderId)
           && (!('createdAtText' in o) || o.createdAtText.matches('^.{0,60}$'))
+          // the promoter's link the customer came from (promoters/{code}); only its shape is checked
+          && (!('ref' in o) || o.ref.matches('^[a-z0-9-]{2,24}$'))
           // items & money (the admin panel re-checks every price against the catalog)
           // each line's shape here; that stockTake matches the lines is checked by the customers/{uid}
           // rule of this same commit (see orderLinesOk), which has its own 1000-expression budget
